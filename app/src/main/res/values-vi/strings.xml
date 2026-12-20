@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cube3 Module Store</string>
+
+    <string name="checks_title">Đang kiểm tra Fire TV Cube của bạn</string>
+    <string name="checks_running">Đang kiểm tra…</string>
+    <string name="check_device">Thiết bị: %1$s</string>
+    <string name="check_device_bad">App này chỉ hỗ trợ Fire TV Cube thế hệ 3 (gazelle).</string>
+    <string name="check_root">Quyền root cho app này</string>
+    <string name="check_root_bad">Mở Magisk, vào mục Superuser và cho phép Cube3 Module Store, rồi bấm Kiểm tra lại.</string>
+    <string name="check_magisk">Magisk: %1$s</string>
+    <string name="check_magisk_missing">không tìm thấy</string>
+    <string name="check_magisk_bad">Cần Magisk 30.0 trở lên. Hãy root Cube theo hướng dẫn mở khóa trên XDA trước.</string>
+    <string name="check_zygisk_on">Zygisk: đang bật</string>
+    <string name="check_zygisk_off">Zygisk: đang tắt (module FEL cho Nuvio, Stremio và Kodi cần Zygisk)</string>
+    <string name="check_dvfel_on">Driver Dolby Vision FEL (/dev/dvfel): có</string>
+    <string name="check_dvfel_off">Driver Dolby Vision FEL (/dev/dvfel): không có</string>
+    <string name="check_firmware">Firmware: %1$s</string>
+    <string name="check_again">Kiểm tra lại</string>
+    <string name="open_store">Vào cửa hàng</string>
+
+    <string name="installed_modules">Đã cài</string>
+    <string name="refresh">Làm mới</string>
+    <string name="loading_catalog">Đang tải danh sách module…</string>
+    <string name="catalog_offline">Không có mạng. Đang hiện danh sách module đã lưu trên máy.</string>
+    <string name="catalog_error">Không tải được danh sách module: %1$s</string>
+    <string name="catalog_empty">Danh sách module đang trống.</string>
+    <string name="badge_installed">Đã cài</string>
+    <string name="badge_update">Có bản mới</string>
+    <string name="badge_pending">Khởi động lại để xong</string>
+    <string name="badge_experimental">Thử nghiệm</string>
+    <string name="version_label">Phiên bản %1$s</string>
+    <string name="by_author">của %1$s</string>
+    <string name="cat_video">Video và Dolby Vision</string>
+    <string name="cat_audio">Âm thanh</string>
+    <string name="cat_launcher">Launcher</string>
+    <string name="cat_system">Hệ thống</string>
+    <string name="cat_tools">Công cụ</string>
+    <string name="cat_other">Khác</string>
+    <string name="app_update_available">Đã có Cube3 Module Store %1$s.</string>
+    <string name="app_update_install">Cập nhật app</string>
+    <string name="app_update_busy">Đang cập nhật…</string>
+    <string name="app_update_failed">Cập nhật app không thành công: %1$s</string>
+
+    <string name="install">Cài đặt</string>
+    <string name="update_to">Cập nhật lên %1$s</string>
+    <string name="reinstall">Cài lại</string>
+    <string name="disable">Tắt</string>
+    <string name="enable">Bật</string>
+    <string name="remove">Gỡ</string>
+    <string name="undo_remove">Giữ lại module</string>
+    <string name="run_action">Chạy Action</string>
+    <string name="back">Quay lại</string>
+    <string name="label_author">Tác giả</string>
+    <string name="label_license">Giấy phép</string>
+    <string name="label_source">Mã nguồn</string>
+    <string name="label_credits">Ghi công</string>
+    <string name="label_notes">Sau khi cài</string>
+    <string name="label_firmware">Firmware đã thử</string>
+    <string name="label_installed_version">Đang cài: %1$s</string>
+    <string name="label_requirements">Yêu cầu</string>
+    <string name="req_device">Thiết bị: %1$s</string>
+    <string name="req_magisk">Magisk mã phiên bản %1$d trở lên</string>
+    <string name="req_zygisk">Bật Zygisk trong Magisk</string>
+    <string name="req_dvfel">Driver Dolby Vision FEL (cài Fire TV AV trước)</string>
+    <string name="req_module">Module %1$s đã cài và đang bật</string>
+    <string name="req_conflict">Module %1$s đã tắt hoặc đã gỡ</string>
+    <string name="state_disabled">Sẽ tắt sau khi khởi động lại</string>
+    <string name="state_remove">Sẽ gỡ sau khi khởi động lại</string>
+    <string name="own_updater_note">Module này có trình cập nhật riêng. Hãy mở app Fire TV AV, vào mục Updates để cập nhật module và module đi kèm cùng lúc.</string>
+    <string name="upstream_newer">Tác giả đã phát hành %1$s. Bản này sẽ hiện ở đây khi danh sách của cửa hàng được cập nhật.</string>
+
+    <string name="installing_title">Đang cài %1$s</string>
+    <string name="action_title">Đang chạy Action của %1$s</string>
+    <string name="phase_downloading">Đang tải %1$s / %2$s</string>
+    <string name="phase_installing">Magisk đang cài module…</string>
+    <string name="phase_done">Xong. Khởi động lại Cube để áp dụng thay đổi.</string>
+    <string name="phase_action_done">Đã chạy xong.</string>
+    <string name="phase_failed">Không thành công: %1$s</string>
+    <string name="phase_failed_log">Không thành công. Xem log của Magisk ở trên.</string>
+    <string name="checksum_failed">Tệp tải về không khớp mã kiểm tra, nên đã bị xóa và không có gì được cài.</string>
+    <string name="restart_now">Khởi động lại ngay</string>
+    <string name="later">Để sau</string>
+
+    <string name="reboot_banner">Khởi động lại Cube để áp dụng các thay đổi module.</string>
+    <string name="restart">Khởi động lại</string>
+    <string name="reboot_confirm_title">Khởi động lại Cube ngay bây giờ?</string>
+    <string name="reboot_confirm_body">Nội dung đang phát sẽ dừng. Các module bạn vừa đổi sẽ có tác dụng sau khi khởi động lại.</string>
+    <string name="cancel">Hủy</string>
+
+    <string name="warning_title">Trước khi cài module</string>
+    <string name="warning_body">Module Magisk thay đổi cách Fire OS hoạt động. Một module lỗi có thể làm Cube không khởi động được.\n\n• Hãy để bật ADB debugging để có thể cứu máy bằng lệnh: adb shell magisk --remove-modules\n• Tắt module trước khi đổi firmware.\n• Module có nhãn Thử nghiệm có thể không chạy trên mọi Cube.</string>
+    <string name="warning_accept">Tôi đã hiểu</string>
+
+    <string name="installed_title">Module đã cài</string>
+    <string name="installed_empty">Chưa có module Magisk nào được cài.</string>
+    <string name="details">Chi tiết</string>
+    <string name="not_in_store">Không có trong cửa hàng</string>
+</resources>

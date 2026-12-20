@@ -1,0 +1,337 @@
+package io.github.daivietpda.cube3store.ui
+
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.daivietpda.cube3store.BuildConfig
+import io.github.daivietpda.cube3store.data.AppRelease
+import io.github.daivietpda.cube3store.data.Catalog
+import io.github.daivietpda.cube3store.data.CatalogModule
+import io.github.daivietpda.cube3store.data.ChecksumMismatchException
+import io.github.daivietpda.cube3store.data.DeviceState
+import io.github.daivietpda.cube3store.data.InstalledModule
+import io.github.daivietpda.cube3store.data.Network
+import io.github.daivietpda.cube3store.data.UpdateJson
+import io.github.daivietpda.cube3store.root.Magisk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** The device must be a Fire TV Cube 3rd gen. */
+const val SUPPORTED_DEVICE = "gazelle"
+const val MIN_MAGISK = 30000
+const val APK_NAME = "Cube3ModuleStore.apk"
+
+sealed interface Screen {
+    data object Checks : Screen
+    data object Store : Screen
+    data class Detail(val id: String) : Screen
+    data object Install : Screen
+    data object Installed : Screen
+}
+
+data class EnvInfo(
+    val device: String,
+    val firmware: String,
+    val root: Boolean,
+    val magiskVersion: String?,
+    val magiskCode: Int,
+    val zygisk: Boolean,
+    val dvfel: Boolean,
+) {
+    val deviceOk get() = device == SUPPORTED_DEVICE
+    val magiskOk get() = magiskCode >= MIN_MAGISK
+    val canEnter get() = deviceOk && root && magiskOk
+}
+
+enum class InstallPhase { DOWNLOADING, INSTALLING, DONE, FAILED }
+
+data class InstallProgress(
+    val moduleId: String,
+    val moduleName: String,
+    val phase: InstallPhase,
+    val downloaded: Long = 0,
+    val total: Long = 0,
+    val log: List<String> = emptyList(),
+    val error: String? = null,
+    val checksumFailed: Boolean = false,
+    val isAction: Boolean = false,
+)
+
+data class UiState(
+    val screen: Screen = Screen.Checks,
+    val checking: Boolean = true,
+    val env: EnvInfo? = null,
+    val catalog: Catalog? = null,
+    val catalogFromCache: Boolean = false,
+    val catalogError: String? = null,
+    val loadingCatalog: Boolean = false,
+    val installed: List<InstalledModule> = emptyList(),
+    val upstream: Map<String, UpdateJson> = emptyMap(),
+    val busy: Boolean = false,
+    val install: InstallProgress? = null,
+    val rebootNeeded: Boolean = false,
+    val warningFor: String? = null,
+    val confirmReboot: Boolean = false,
+    val appUpdate: AppRelease? = null,
+    val appUpdateBusy: Boolean = false,
+    val appUpdateError: String? = null,
+) {
+    val deviceState: DeviceState
+        get() = DeviceState(
+            device = env?.device ?: "",
+            magiskVersionCode = env?.magiskCode ?: 0,
+            zygiskEnabled = env?.zygisk ?: false,
+            dvfelPresent = env?.dvfel ?: false,
+            installed = installed,
+        )
+
+    fun module(id: String): CatalogModule? = catalog?.modules?.firstOrNull { it.id == id }
+    fun installedModule(id: String): InstalledModule? = installed.firstOrNull { it.id == id }
+}
+
+class StoreViewModel(app: Application) : AndroidViewModel(app) {
+    private val net = Network(app)
+    private val prefs = app.getSharedPreferences("cube3store", Context.MODE_PRIVATE)
+
+    private val _state = MutableStateFlow(UiState())
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    init {
+        runChecks()
+    }
+
+    fun runChecks() {
+        _state.update { it.copy(checking = true) }
+        viewModelScope.launch {
+            val env = withContext(Dispatchers.IO) {
+                val root = Magisk.hasRoot()
+                EnvInfo(
+                    device = Magisk.device,
+                    firmware = Magisk.firmware(),
+                    root = root,
+                    magiskVersion = if (root) Magisk.versionName() else null,
+                    magiskCode = if (root) Magisk.versionCode() else 0,
+                    zygisk = root && Magisk.zygiskEnabled(),
+                    dvfel = root && Magisk.dvfelPresent(),
+                )
+            }
+            _state.update { it.copy(checking = false, env = env) }
+            if (env.canEnter) enterStore()
+        }
+    }
+
+    fun enterStore() {
+        _state.update { it.copy(screen = Screen.Store) }
+        refresh()
+    }
+
+    fun refresh() {
+        _state.update { it.copy(loadingCatalog = true, catalogError = null) }
+        viewModelScope.launch {
+            refreshInstalled()
+            try {
+                val (catalog, fromCache) = net.loadCatalog(BuildConfig.CATALOG_URL)
+                _state.update { it.copy(catalog = catalog, catalogFromCache = fromCache, loadingCatalog = false) }
+                checkUpstream(catalog)
+            } catch (e: Exception) {
+                _state.update { it.copy(loadingCatalog = false, catalogError = e.message ?: e.javaClass.simpleName) }
+            }
+            checkAppUpdate()
+        }
+    }
+
+    private suspend fun refreshInstalled() {
+        val list = withContext(Dispatchers.IO) { runCatching { Magisk.listModules() }.getOrDefault(emptyList()) }
+        _state.update { s ->
+            s.copy(installed = list, rebootNeeded = s.rebootNeeded || list.any { it.updatePending })
+        }
+    }
+
+    /** Reads each installed module's updateJson to see if its author has published something newer. */
+    private suspend fun checkUpstream(catalog: Catalog) {
+        val installedIds = _state.value.installed.map { it.id }.toSet()
+        val found = mutableMapOf<String, UpdateJson>()
+        for (m in catalog.modules) {
+            val url = m.updateJson ?: continue
+            if (m.id !in installedIds || !url.startsWith("https://")) continue
+            net.fetchUpdateJson(url)?.let { found[m.id] = it }
+        }
+        _state.update { it.copy(upstream = found) }
+    }
+
+    private suspend fun checkAppUpdate() {
+        val release = net.latestAppRelease(BuildConfig.LATEST_RELEASE_API, APK_NAME) ?: return
+        val current = BuildConfig.VERSION_NAME.removeSuffix("-debug")
+        if (compareVersions(release.versionName, current) > 0) {
+            _state.update { it.copy(appUpdate = release) }
+        }
+    }
+
+    fun open(screen: Screen) {
+        _state.update { it.copy(screen = screen) }
+        if (screen == Screen.Installed) viewModelScope.launch { refreshInstalled() }
+    }
+
+    fun back(): Boolean {
+        val s = _state.value
+        val target: Screen = when (s.screen) {
+            is Screen.Detail, Screen.Installed -> Screen.Store
+            Screen.Install -> {
+                val p = s.install
+                if (p != null && (p.phase == InstallPhase.DOWNLOADING || p.phase == InstallPhase.INSTALLING)) {
+                    return true
+                }
+                when {
+                    p == null -> Screen.Store
+                    s.module(p.moduleId) != null -> Screen.Detail(p.moduleId)
+                    else -> Screen.Installed
+                }
+            }
+            Screen.Store, Screen.Checks -> return false
+        }
+        _state.update { it.copy(screen = target) }
+        if (target == Screen.Installed) viewModelScope.launch { refreshInstalled() }
+        return true
+    }
+
+    // Install flow
+
+    fun requestInstall(id: String) {
+        if (!prefs.getBoolean(KEY_WARNING_SEEN, false)) {
+            _state.update { it.copy(warningFor = id) }
+        } else {
+            install(id)
+        }
+    }
+
+    fun acceptWarning() {
+        val id = _state.value.warningFor ?: return
+        prefs.edit().putBoolean(KEY_WARNING_SEEN, true).apply()
+        _state.update { it.copy(warningFor = null) }
+        install(id)
+    }
+
+    fun dismissWarning() = _state.update { it.copy(warningFor = null) }
+
+    private fun install(id: String) {
+        val module = _state.value.module(id) ?: return
+        val name = module.name.get(language())
+        _state.update {
+            it.copy(screen = Screen.Install, install = InstallProgress(id, name, InstallPhase.DOWNLOADING))
+        }
+        viewModelScope.launch {
+            val zip = File(getApplication<Application>().cacheDir, "modules/${module.id}.zip")
+            try {
+                net.download(module.zipUrl, zip, module.sha256) { done, total ->
+                    _state.update { s -> s.copy(install = s.install?.copy(downloaded = done, total = total)) }
+                }
+                _state.update { s -> s.copy(install = s.install?.copy(phase = InstallPhase.INSTALLING)) }
+                val ok = withContext(Dispatchers.IO) {
+                    Magisk.installModule(zip, module.id) { line ->
+                        _state.update { s -> s.copy(install = s.install?.let { p -> p.copy(log = p.log + line) }) }
+                    }
+                }
+                _state.update { s ->
+                    s.copy(
+                        install = s.install?.copy(phase = if (ok) InstallPhase.DONE else InstallPhase.FAILED),
+                        rebootNeeded = s.rebootNeeded || ok,
+                    )
+                }
+            } catch (e: ChecksumMismatchException) {
+                _state.update { s ->
+                    s.copy(install = s.install?.copy(phase = InstallPhase.FAILED, checksumFailed = true, error = e.message))
+                }
+            } catch (e: Exception) {
+                _state.update { s ->
+                    s.copy(install = s.install?.copy(phase = InstallPhase.FAILED, error = e.message ?: e.javaClass.simpleName))
+                }
+            } finally {
+                zip.delete()
+                refreshInstalled()
+            }
+        }
+    }
+
+    // Manage installed modules
+
+    fun setDisabled(id: String, disabled: Boolean) = manage { Magisk.setDisabled(id, disabled) }
+
+    fun setRemove(id: String, remove: Boolean) = manage { Magisk.setRemove(id, remove) }
+
+    private fun manage(action: () -> Boolean) {
+        _state.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) { runCatching(action).getOrDefault(false) }
+            refreshInstalled()
+            _state.update { it.copy(busy = false, rebootNeeded = it.rebootNeeded || ok) }
+        }
+    }
+
+    fun runAction(id: String) {
+        val name = _state.value.installedModule(id)?.name ?: id
+        _state.update { it.copy(screen = Screen.Install, install = InstallProgress(id, name, InstallPhase.INSTALLING, isAction = true)) }
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    Magisk.runAction(id) { line ->
+                        _state.update { s -> s.copy(install = s.install?.let { p -> p.copy(log = p.log + line) }) }
+                    }
+                }.getOrDefault(false)
+            }
+            _state.update { s -> s.copy(install = s.install?.copy(phase = if (ok) InstallPhase.DONE else InstallPhase.FAILED)) }
+        }
+    }
+
+    // Reboot
+
+    fun askReboot() = _state.update { it.copy(confirmReboot = true) }
+    fun cancelReboot() = _state.update { it.copy(confirmReboot = false) }
+    fun reboot() {
+        _state.update { it.copy(confirmReboot = false) }
+        viewModelScope.launch(Dispatchers.IO) { Magisk.reboot() }
+    }
+
+    // App self-update
+
+    fun installAppUpdate() {
+        val release = _state.value.appUpdate ?: return
+        _state.update { it.copy(appUpdateBusy = true, appUpdateError = null) }
+        viewModelScope.launch {
+            val apk = File(getApplication<Application>().cacheDir, "update/$APK_NAME")
+            try {
+                net.download(release.apkUrl, apk, release.sha256) { _, _ -> }
+                val ok = withContext(Dispatchers.IO) { Magisk.installApk(apk) }
+                if (!ok) _state.update { it.copy(appUpdateError = "pm install failed") }
+            } catch (e: Exception) {
+                _state.update { it.copy(appUpdateError = e.message ?: e.javaClass.simpleName) }
+            } finally {
+                apk.delete()
+                _state.update { it.copy(appUpdateBusy = false) }
+            }
+        }
+    }
+
+    companion object {
+        private const val KEY_WARNING_SEEN = "warning_seen"
+
+        fun language(): String = java.util.Locale.getDefault().language
+    }
+}
+
+/** Compares dotted version strings such as 1.2.10 and 1.2.9. */
+fun compareVersions(a: String, b: String): Int {
+    val pa = a.split('.', '-').map { it.toIntOrNull() ?: 0 }
+    val pb = b.split('.', '-').map { it.toIntOrNull() ?: 0 }
+    for (i in 0 until maxOf(pa.size, pb.size)) {
+        val c = pa.getOrElse(i) { 0 }.compareTo(pb.getOrElse(i) { 0 })
+        if (c != 0) return c
+    }
+    return 0
+}

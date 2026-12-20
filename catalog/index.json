@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "updated": "2026-12-20",
+  "modules": [
+    {
+      "id": "firetv_passthrough",
+      "name": { "en": "Fire TV AV (passthrough + DV FEL)", "vi": "Fire TV AV (passthrough + DV FEL)" },
+      "description": {
+        "en": "Audio passthrough for DD, DD+ (Atmos), TrueHD and DTS-HD MA/DTS:X, plus hardware Dolby Vision profile 7 FEL on supported Cube 3 builds. Installs the Fire TV AV settings app. Provides the dvfel.ko driver that the FEL patch modules need.",
+        "vi": "Passthrough âm thanh DD, DD+ (Atmos), TrueHD và DTS-HD MA/DTS:X, kèm Dolby Vision profile 7 FEL bằng phần cứng trên các bản firmware Cube 3 được hỗ trợ. Cài kèm app cài đặt Fire TV AV. Cung cấp driver dvfel.ko mà các module FEL cần."
+      },
+      "category": "audio",
+      "author": "signde",
+      "license": "MIT (original code); kernel helpers GPL; bundled Frida LGPL",
+      "source": "https://github.com/signde/firetv-passthrough",
+      "credits": {
+        "en": "Made by signde, with contributions from en6ads. Downloaded unchanged from the author's GitHub release.",
+        "vi": "Tác giả signde, có đóng góp của en6ads. Tải nguyên bản từ GitHub release của tác giả."
+      },
+      "version": "0.2.10-experimental",
+      "versionCode": 30,
+      "zipUrl": "https://github.com/signde/firetv-passthrough/releases/download/v0.2.10/firetv-av-v0.2.10.zip",
+      "sha256": "a7250575e102eb0c97715b12a1439f69fbcdf8bbe825803dc3e81dbc15e4cc5b",
+      "size": 16267415,
+      "devices": ["gazelle"],
+      "firmware": ["PS7702.4965", "PS7711.5272", "PS7712.5371", "PS7713.5443", "PS7714.5503", "PS7715.5585", "PS7716.5665", "PS7717.5741", "PS7718.5826"],
+      "requires": [],
+      "conflicts": [],
+      "ownUpdater": true,
+      "minMagisk": 30000,
+      "notes": {
+        "en": "Set Fire OS audio to Best Available and enable passthrough in your player. Restart, then wait about a minute before playing. The installer checks your firmware itself and stops if it is not supported.",
+        "vi": "Đặt âm thanh Fire OS thành Best Available và bật passthrough trong trình phát. Khởi động lại, đợi khoảng một phút rồi mới phát. Trình cài tự kiểm tra firmware và dừng nếu firmware không được hỗ trợ."
+      },
+      "status": "experimental"
+    },
+    {
+      "id": "cube3_nuvio_fel",
+      "name": { "en": "Nuvio DV FEL", "vi": "Nuvio DV FEL" },
+      "description": {
+        "en": "Dolby Vision profile 7 FEL in Nuvio's built-in ExoPlayer on Fire TV Cube 3. Nothing in Nuvio's APK is changed; remove the module and Nuvio is stock again.",
+        "vi": "Dolby Vision profile 7 FEL trong ExoPlayer có sẵn của Nuvio trên Fire TV Cube 3. Không sửa APK của Nuvio; gỡ module là Nuvio trở lại như cũ."
+      },
+      "category": "video",
+      "author": "kushmint, daivietpda",
+      "license": "GPL-2.0-or-later",
+      "source": "https://github.com/daivietpda/Cube3-NuvioPatchModule",
+      "credits": {
+        "en": "Adapted from kushmint's ONN4k-NuvioPatchModule, using the dvfel.ko interface and libdvfelplay from signde/firetv-passthrough.",
+        "vi": "Chuyển thể từ ONN4k-NuvioPatchModule của kushmint, dùng giao diện dvfel.ko và libdvfelplay từ signde/firetv-passthrough."
+      },
+      "version": "2026.12.18.1",
+      "versionCode": 2026121801,
+      "zipUrl": "https://github.com/daivietpda/Cube3-NuvioPatchModule/releases/download/v2026.12.18.1/cube3-nuvio-fel-2026.12.18.1.zip",
+      "sha256": "1c85be2e4b90f28efb994888b143544404ce41eb0d264b08efc430d333cb5316",
+      "size": 525137,
+      "updateJson": "https://raw.githubusercontent.com/daivietpda/Cube3-NuvioPatchModule/main/update.json",
+      "devices": ["gazelle"],
+      "requires": ["zygisk", "dvfel"],
+      "conflicts": [],
+      "minMagisk": 30000,
+      "notes": {
+        "en": "In Nuvio's player settings, set Dolby Vision Handling to Off (native).",
+        "vi": "Trong cài đặt trình phát của Nuvio, đặt Dolby Vision Handling thành Off (native)."
+      },
+      "status": "experimental"
+    },
+    {
+      "id": "cube3_stremio_fel",
+      "name": { "en": "Stremio DV FEL", "vi": "Stremio DV FEL" },
+      "description": {
+        "en": "Dolby Vision profile 7 FEL in Stremio's built-in ExoPlayer on Fire TV Cube 3.",
+        "vi": "Dolby Vision profile 7 FEL trong ExoPlayer có sẵn của Stremio trên Fire TV Cube 3."
+      },
+      "category": "video",
+      "author": "kushmint, daivietpda",
+      "license": "GPL-2.0-or-later",
+      "source": "https://github.com/daivietpda/Cube3-StremioPatchModule",
+      "credits": {
+        "en": "Based on kushmint's Zygisk MediaCodec hook modules, using the dvfel.ko interface and libdvfelplay from signde/firetv-passthrough.",
+        "vi": "Dựa trên các module hook MediaCodec bằng Zygisk của kushmint, dùng giao diện dvfel.ko và libdvfelplay từ signde/firetv-passthrough."
+      },
+      "version": "2026.12.18.1",
+      "versionCode": 2026121801,
+      "zipUrl": "https://github.com/daivietpda/Cube3-StremioPatchModule/releases/download/v2026.12.18.1/cube3-stremio-fel-2026.12.18.1.zip",
+      "sha256": "c6c0f8fc1381d0d5e7338112ae7b5853ecdf027bea98891d61da34e8d7c898f8",
+      "size": 524638,
+      "updateJson": "https://raw.githubusercontent.com/daivietpda/Cube3-StremioPatchModule/main/update.json",
+      "devices": ["gazelle"],
+      "requires": ["zygisk", "dvfel"],
+      "conflicts": [],
+      "minMagisk": 30000,
+      "notes": { "en": "", "vi": "" },
+      "status": "experimental"
+    },
+    {
+      "id": "cube3_kodi_fel",
+      "name": { "en": "Kodi DV FEL", "vi": "Kodi DV FEL" },
+      "description": {
+        "en": "Dolby Vision profile 7 FEL in stock Kodi 22 (org.xbmc.kodi) on Fire TV Cube 3.",
+        "vi": "Dolby Vision profile 7 FEL trong Kodi 22 bản gốc (org.xbmc.kodi) trên Fire TV Cube 3."
+      },
+      "category": "video",
+      "author": "kushmint, daivietpda",
+      "license": "GPL-2.0-or-later",
+      "source": "https://github.com/daivietpda/Cube3-KodiPatchModule",
+      "credits": {
+        "en": "Based on kushmint's Zygisk MediaCodec hook modules, using the dvfel.ko interface and libdvfelplay from signde/firetv-passthrough.",
+        "vi": "Dựa trên các module hook MediaCodec bằng Zygisk của kushmint, dùng giao diện dvfel.ko và libdvfelplay từ signde/firetv-passthrough."
+      },
+      "version": "2026.12.18.1",
+      "versionCode": 2026121801,
+      "zipUrl": "https://github.com/daivietpda/Cube3-KodiPatchModule/releases/download/v2026.12.18.1/cube3-kodi-fel-2026.12.18.1.zip",
+      "sha256": "1d929b8e9be9a42c900d4771cf7682326a417899d0e2d7ca9ef666ae9ca91c74",
+      "size": 524657,
+      "updateJson": "https://raw.githubusercontent.com/daivietpda/Cube3-KodiPatchModule/main/update.json",
+      "devices": ["gazelle"],
+      "requires": ["zygisk", "dvfel"],
+      "conflicts": [],
+      "minMagisk": 30000,
+      "notes": {
+        "en": "In Kodi, turn off Dolby Vision compatibility mode.",
+        "vi": "Trong Kodi, tắt chế độ tương thích Dolby Vision."
+      },
+      "status": "experimental"
+    }
+  ]
+}

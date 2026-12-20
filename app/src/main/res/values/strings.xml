@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cube3 Module Store</string>
+
+    <!-- Checks -->
+    <string name="checks_title">Checking your Fire TV Cube</string>
+    <string name="checks_running">Checking…</string>
+    <string name="check_device">Device: %1$s</string>
+    <string name="check_device_bad">This app only supports the Fire TV Cube 3rd gen (gazelle).</string>
+    <string name="check_root">Root access for this app</string>
+    <string name="check_root_bad">Open Magisk, go to Superuser and allow Cube3 Module Store, then press Check again.</string>
+    <string name="check_magisk">Magisk: %1$s</string>
+    <string name="check_magisk_missing">not found</string>
+    <string name="check_magisk_bad">Magisk 30.0 or newer is needed. Root the Cube with the XDA unlock guide first.</string>
+    <string name="check_zygisk_on">Zygisk: on</string>
+    <string name="check_zygisk_off">Zygisk: off (the Nuvio, Stremio and Kodi FEL modules need it)</string>
+    <string name="check_dvfel_on">Dolby Vision FEL driver (/dev/dvfel): found</string>
+    <string name="check_dvfel_off">Dolby Vision FEL driver (/dev/dvfel): not found</string>
+    <string name="check_firmware">Firmware: %1$s</string>
+    <string name="check_again">Check again</string>
+    <string name="open_store">Open store</string>
+
+    <!-- Store -->
+    <string name="installed_modules">Installed</string>
+    <string name="refresh">Refresh</string>
+    <string name="loading_catalog">Loading module list…</string>
+    <string name="catalog_offline">No connection. Showing the module list saved on this device.</string>
+    <string name="catalog_error">Could not load the module list: %1$s</string>
+    <string name="catalog_empty">The module list is empty.</string>
+    <string name="badge_installed">Installed</string>
+    <string name="badge_update">Update available</string>
+    <string name="badge_pending">Restart to finish</string>
+    <string name="badge_experimental">Experimental</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="by_author">by %1$s</string>
+    <string name="cat_video">Video and Dolby Vision</string>
+    <string name="cat_audio">Audio</string>
+    <string name="cat_launcher">Launcher</string>
+    <string name="cat_system">System</string>
+    <string name="cat_tools">Tools</string>
+    <string name="cat_other">Other</string>
+    <string name="app_update_available">Cube3 Module Store %1$s is available.</string>
+    <string name="app_update_install">Update app</string>
+    <string name="app_update_busy">Updating…</string>
+    <string name="app_update_failed">App update failed: %1$s</string>
+
+    <!-- Detail -->
+    <string name="install">Install</string>
+    <string name="update_to">Update to %1$s</string>
+    <string name="reinstall">Reinstall</string>
+    <string name="disable">Turn off</string>
+    <string name="enable">Turn on</string>
+    <string name="remove">Remove</string>
+    <string name="undo_remove">Keep module</string>
+    <string name="run_action">Run action</string>
+    <string name="back">Back</string>
+    <string name="label_author">Author</string>
+    <string name="label_license">License</string>
+    <string name="label_source">Source</string>
+    <string name="label_credits">Credits</string>
+    <string name="label_notes">After installing</string>
+    <string name="label_firmware">Tested firmware</string>
+    <string name="label_installed_version">Installed: %1$s</string>
+    <string name="label_requirements">Requirements</string>
+    <string name="req_device">Device: %1$s</string>
+    <string name="req_magisk">Magisk version code %1$d or newer</string>
+    <string name="req_zygisk">Zygisk turned on in Magisk</string>
+    <string name="req_dvfel">Dolby Vision FEL driver (install Fire TV AV first)</string>
+    <string name="req_module">Module %1$s installed and on</string>
+    <string name="req_conflict">Module %1$s turned off or removed</string>
+    <string name="state_disabled">Off after restart</string>
+    <string name="state_remove">Removed after restart</string>
+    <string name="own_updater_note">This module has its own updater. Open the Fire TV AV app and use Updates to keep it and its companion in step.</string>
+    <string name="upstream_newer">The author has published %1$s. It will appear here once the store\'s list is updated.</string>
+
+    <!-- Install -->
+    <string name="installing_title">Installing %1$s</string>
+    <string name="action_title">Running action for %1$s</string>
+    <string name="phase_downloading">Downloading %1$s of %2$s</string>
+    <string name="phase_installing">Magisk is installing the module…</string>
+    <string name="phase_done">Done. Restart the Cube to apply the change.</string>
+    <string name="phase_action_done">Finished.</string>
+    <string name="phase_failed">It did not work: %1$s</string>
+    <string name="phase_failed_log">It did not work. See Magisk\'s log above.</string>
+    <string name="checksum_failed">The downloaded file does not match the expected checksum, so it was deleted and nothing was installed.</string>
+    <string name="restart_now">Restart now</string>
+    <string name="later">Later</string>
+
+    <!-- Reboot -->
+    <string name="reboot_banner">Restart the Cube to apply your module changes.</string>
+    <string name="restart">Restart</string>
+    <string name="reboot_confirm_title">Restart the Cube now?</string>
+    <string name="reboot_confirm_body">Anything playing will stop. Modules you changed take effect after the restart.</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- First install warning -->
+    <string name="warning_title">Before you install a module</string>
+    <string name="warning_body">Magisk modules change how Fire OS works. A bad module can stop the Cube from starting.\n\n• Keep ADB debugging on, so you can recover with: adb shell magisk --remove-modules\n• Turn modules off before you change firmware.\n• Modules marked Experimental may not work on every Cube.</string>
+    <string name="warning_accept">I understand</string>
+
+    <!-- Installed -->
+    <string name="installed_title">Installed modules</string>
+    <string name="installed_empty">No Magisk modules are installed.</string>
+    <string name="details">Details</string>
+    <string name="not_in_store">Not in the store</string>
+</resources>

@@ -1,0 +1,75 @@
+# Cube3 Module Store
+
+A small store app for the **Amazon Fire TV Cube 3rd gen (gazelle)** rooted with Magisk. It lets people without a computer install, update, turn off and remove Magisk modules with the remote.
+
+*Tiếng Việt ở bên dưới.*
+
+## What it does
+
+- Checks the device: Cube 3, root access, Magisk 30+, Zygisk, the Dolby Vision FEL driver.
+- Shows the modules in [`catalog/index.json`](catalog/index.json), grouped by category.
+- Downloads each zip from its author's own GitHub release, checks its SHA-256, then installs it with `magisk --install-module`.
+- Lists every installed module (from `/data/adb/modules`), with turn off, turn on, remove and keep.
+- Tells you when a newer version is in the catalog, and reads each module's `updateJson`.
+- Asks before restarting the Cube.
+
+## Modules in the store
+
+| Module | Author | License | Source |
+| --- | --- | --- | --- |
+| Fire TV AV (passthrough + DV FEL) | signde | MIT, GPL kernel helpers, LGPL Frida | [signde/firetv-passthrough](https://github.com/signde/firetv-passthrough) |
+| Nuvio DV FEL | kushmint, daivietpda | GPL-2.0-or-later | [Cube3-NuvioPatchModule](https://github.com/daivietpda/Cube3-NuvioPatchModule) |
+| Stremio DV FEL | kushmint, daivietpda | GPL-2.0-or-later | [Cube3-StremioPatchModule](https://github.com/daivietpda/Cube3-StremioPatchModule) |
+| Kodi DV FEL | kushmint, daivietpda | GPL-2.0-or-later | [Cube3-KodiPatchModule](https://github.com/daivietpda/Cube3-KodiPatchModule) |
+
+The store does not rehost anyone's zip. It downloads the exact file from the author's release and credits the author on the module page. The FEL modules need Fire TV AV (for `dvfel.ko`) and Zygisk.
+
+## Install
+
+A Downloader code will be published here after the first release. Until then, debug builds are available from the **Build** workflow runs (Actions tab, artifact `Cube3ModuleStore-debug`; you need to be signed in to GitHub to download it):
+
+```sh
+adb connect <cube-ip>:5555
+adb install -r Cube3ModuleStore-debug.apk
+```
+
+The debug build and the signed release build have different signatures. Uninstall the debug build once before installing a release.
+
+## If a module stops the Cube from starting
+
+Keep ADB debugging on. From a computer:
+
+```sh
+adb wait-for-device shell magisk --remove-modules
+```
+
+## Development
+
+- Kotlin, Jetpack Compose for TV, [libsu](https://github.com/topjohnwu/libsu) for root, OkHttp, kotlinx.serialization.
+- `minSdk 28` (Fire OS 7), `targetSdk 35`. Package `io.github.daivietpda.cube3store`.
+- `./gradlew testDebugUnitTest assembleDebug`
+- `python3 scripts/check_catalog.py catalog/index.json` checks the catalog and verifies every zip.
+
+### Releasing
+
+Push a tag like `v0.1.0`. The **Release** workflow builds a signed `Cube3ModuleStore.apk` and attaches it to a GitHub Release. It needs these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+
+The stable download link for the newest release (for the Downloader code) is:
+
+`https://github.com/daivietpda/Cube3-ModuleStore/releases/latest/download/Cube3ModuleStore.apk`
+
+### Adding a module to the catalog
+
+Add an entry to `catalog/index.json` with the release zip URL and its SHA-256, then let the **Catalog check** workflow confirm the zip downloads, matches, and that its `module.prop` id and versionCode agree. Only add modules whose author agrees and whose license allows it.
+
+---
+
+## Tiếng Việt
+
+Cube3 Module Store là app cửa hàng module Magisk cho **Fire TV Cube thế hệ 3 (gazelle)** đã root. Người không có máy tính vẫn cài, cập nhật, tắt và gỡ module được bằng remote.
+
+- App tải zip từ đúng release của tác giả, kiểm tra SHA-256, rồi cài bằng `magisk --install-module`.
+- Module FEL cho Nuvio, Stremio và Kodi cần Fire TV AV (để có `dvfel.ko`) và Zygisk.
+- Bản debug lấy từ tab Actions, workflow **Build**, mục artifact `Cube3ModuleStore-debug` (cần đăng nhập GitHub). Mã Downloader sẽ có sau bản phát hành đầu tiên.
+- Bản debug và bản release khác chữ ký: gỡ bản debug một lần trước khi cài bản release.
+- Nếu module làm Cube không khởi động được, chạy `adb wait-for-device shell magisk --remove-modules` từ máy tính.
