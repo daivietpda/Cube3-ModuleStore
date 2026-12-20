@@ -132,18 +132,18 @@
         "vi": "Đặt tiếng Việt làm ngôn ngữ mặc định và Việt Nam làm khu vực mỗi lần khởi động, giống MoreLocale 2. Đặt luôn mã quốc gia Wi-Fi là VN và múi giờ Asia/Ho_Chi_Minh. Không sửa /system; gỡ module là Cube trở về cài đặt cũ."
       },
       "category": "system",
-      "author": "Cube3 (daivietpda)",
+      "author": "daivietpda",
       "license": "MIT",
       "source": "https://github.com/daivietpda/Cube3-ViVnLocaleModule",
       "credits": {
-        "en": "Made by Cube3 (daivietpda).",
-        "vi": "Tác giả Cube3 (daivietpda)."
+        "en": "Made by daivietpda.",
+        "vi": "Tác giả daivietpda."
       },
-      "version": "v1.0.0",
-      "versionCode": 100,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ViVnLocaleModule/releases/download/v1.0.0/firetv-vi-vn-locale-v1.0.0.zip",
-      "sha256": "fafceea39b0660d7870548829b175ca2aa42f774b7f4c0e4390be0867c4e9c7b",
-      "size": 2543,
+      "version": "v1.0.1",
+      "versionCode": 101,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ViVnLocaleModule/releases/download/v1.0.1/firetv-vi-vn-locale-v1.0.1.zip",
+      "sha256": "6c73a850480318a3434fd30c2cb19be89d8f731c1cb5e2e374c6e12be2c6989a",
+      "size": 2545,
       "updateJson": "https://raw.githubusercontent.com/daivietpda/Cube3-ViVnLocaleModule/main/update.json",
       "devices": ["gazelle"],
       "requires": [],
