@@ -123,6 +123,37 @@
         "vi": "Trong Kodi, tắt chế độ tương thích Dolby Vision."
       },
       "status": "experimental"
+    },
+    {
+      "id": "firetv_vi_vn_locale",
+      "name": { "en": "Vietnamese language & region (vi-VN)", "vi": "Ngôn ngữ & khu vực tiếng Việt (vi-VN)" },
+      "description": {
+        "en": "Makes Vietnamese the default language and Vietnam the region at boot, similar to MoreLocale 2. Also sets the Wi-Fi country to VN and the time zone to Asia/Ho_Chi_Minh. Nothing in /system is changed; remove the module and the Cube goes back to its own settings.",
+        "vi": "Đặt tiếng Việt làm ngôn ngữ mặc định và Việt Nam làm khu vực mỗi lần khởi động, giống MoreLocale 2. Đặt luôn mã quốc gia Wi-Fi là VN và múi giờ Asia/Ho_Chi_Minh. Không sửa /system; gỡ module là Cube trở về cài đặt cũ."
+      },
+      "category": "system",
+      "author": "Cube3 (daivietpda)",
+      "license": "MIT",
+      "source": "https://github.com/daivietpda/Cube3-ViVnLocaleModule",
+      "credits": {
+        "en": "Made by Cube3 (daivietpda).",
+        "vi": "Tác giả Cube3 (daivietpda)."
+      },
+      "version": "v1.0.0",
+      "versionCode": 100,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ViVnLocaleModule/releases/download/v1.0.0/firetv-vi-vn-locale-v1.0.0.zip",
+      "sha256": "fafceea39b0660d7870548829b175ca2aa42f774b7f4c0e4390be0867c4e9c7b",
+      "size": 2543,
+      "updateJson": "https://raw.githubusercontent.com/daivietpda/Cube3-ViVnLocaleModule/main/update.json",
+      "devices": ["gazelle"],
+      "requires": [],
+      "conflicts": [],
+      "minMagisk": 20400,
+      "notes": {
+        "en": "Restart the Cube after installing for every app to pick up the new language.",
+        "vi": "Khởi động lại Cube sau khi cài để mọi app nhận ngôn ngữ mới."
+      },
+      "status": "stable"
     }
   ]
 }
