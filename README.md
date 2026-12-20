@@ -27,14 +27,18 @@ The store does not rehost anyone's zip. It downloads the exact file from the aut
 
 ## Install
 
-A Downloader code will be published here after the first release. Until then, debug builds are available from the **Build** workflow runs (Actions tab, artifact `Cube3ModuleStore-debug`; you need to be signed in to GitHub to download it):
+**On the Cube, with the Downloader app:** enter the code **`2611205`**. It always gets the newest release.
+
+The code points to `https://github.com/daivietpda/Cube3-ModuleStore/releases/latest/download/Cube3ModuleStore.apk` ([all releases](https://github.com/daivietpda/Cube3-ModuleStore/releases)). Each release also has a `Cube3ModuleStore.apk.sha256` file to check the download against.
+
+**From a computer:**
 
 ```sh
 adb connect <cube-ip>:5555
-adb install -r Cube3ModuleStore-debug.apk
+adb install -r Cube3ModuleStore.apk
 ```
 
-The debug build and the signed release build have different signatures. Uninstall the debug build once before installing a release.
+Debug builds are available from the **Build** workflow runs (Actions tab, artifact `Cube3ModuleStore-debug`; you need to be signed in to GitHub to download it). The debug build and the signed release build have different signatures: uninstall the debug build once before installing a release.
 
 ## If a module stops the Cube from starting
 
@@ -71,6 +75,7 @@ Cube3 Module Store là app cửa hàng module Magisk cho **Fire TV Cube thế h�
 
 - App tải zip từ đúng release của tác giả, kiểm tra SHA-256, rồi cài bằng `magisk --install-module`.
 - Module FEL cho Nuvio, Stremio và Kodi cần Fire TV AV (để có `dvfel.ko`) và Zygisk.
-- Bản debug lấy từ tab Actions, workflow **Build**, mục artifact `Cube3ModuleStore-debug` (cần đăng nhập GitHub). Mã Downloader sẽ có sau bản phát hành đầu tiên.
+- **Cài bằng app Downloader trên Cube: nhập mã `2611205`.** Mã này luôn tải bản phát hành mới nhất (`releases/latest/download/Cube3ModuleStore.apk`).
+- Bản debug lấy từ tab Actions, workflow **Build**, mục artifact `Cube3ModuleStore-debug` (cần đăng nhập GitHub).
 - Bản debug và bản release khác chữ ký: gỡ bản debug một lần trước khi cài bản release.
 - Nếu module làm Cube không khởi động được, chạy `adb wait-for-device shell magisk --remove-modules` từ máy tính.
