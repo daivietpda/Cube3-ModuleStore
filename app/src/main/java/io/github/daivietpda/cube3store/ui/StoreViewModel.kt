@@ -14,6 +14,7 @@ import io.github.daivietpda.cube3store.data.InstalledModule
 import io.github.daivietpda.cube3store.data.Network
 import io.github.daivietpda.cube3store.data.UpdateJson
 import io.github.daivietpda.cube3store.root.Magisk
+import io.github.daivietpda.cube3store.root.RootResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,12 +40,15 @@ sealed interface Screen {
 data class EnvInfo(
     val device: String,
     val firmware: String,
-    val root: Boolean,
-    val magiskVersion: String?,
-    val magiskCode: Int,
-    val zygisk: Boolean,
-    val dvfel: Boolean,
+    val magiskApp: Boolean,
+    /** Null until root has been requested. */
+    val rootResult: RootResult? = null,
+    val magiskVersion: String? = null,
+    val magiskCode: Int = 0,
+    val zygisk: Boolean = false,
+    val dvfel: Boolean = false,
 ) {
+    val root get() = rootResult == RootResult.GRANTED
     val deviceOk get() = device == SUPPORTED_DEVICE
     val magiskOk get() = magiskCode >= MIN_MAGISK
     val canEnter get() = deviceOk && root && magiskOk
@@ -66,7 +70,7 @@ data class InstallProgress(
 
 data class UiState(
     val screen: Screen = Screen.Checks,
-    val checking: Boolean = true,
+    val checking: Boolean = false,
     val env: EnvInfo? = null,
     val catalog: Catalog? = null,
     val catalogFromCache: Boolean = false,
@@ -104,24 +108,37 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     init {
-        runChecks()
+        // Read what needs no root first. Only ask Magisk on start if it said yes before;
+        // otherwise wait for the button, so the prompt is not missed on the TV.
+        _state.update { it.copy(env = passiveEnv(), checking = false) }
+        if (prefs.getBoolean(KEY_ROOT_GRANTED, false)) requestRoot()
     }
 
-    fun runChecks() {
+    private fun passiveEnv() = EnvInfo(
+        device = Magisk.device,
+        firmware = Magisk.firmware(),
+        magiskApp = Magisk.magiskAppInstalled(getApplication()),
+    )
+
+    /** Asks Magisk for root (again), then reads Magisk, Zygisk and the FEL driver. */
+    fun requestRoot() {
+        if (_state.value.checking) return
         _state.update { it.copy(checking = true) }
         viewModelScope.launch {
             val env = withContext(Dispatchers.IO) {
-                val root = Magisk.hasRoot()
-                EnvInfo(
-                    device = Magisk.device,
-                    firmware = Magisk.firmware(),
-                    root = root,
-                    magiskVersion = if (root) Magisk.versionName() else null,
-                    magiskCode = if (root) Magisk.versionCode() else 0,
-                    zygisk = root && Magisk.zygiskEnabled(),
-                    dvfel = root && Magisk.dvfelPresent(),
-                )
+                val base = passiveEnv()
+                when (val result = Magisk.requestRoot()) {
+                    RootResult.GRANTED -> base.copy(
+                        rootResult = result,
+                        magiskVersion = Magisk.versionName(),
+                        magiskCode = Magisk.versionCode(),
+                        zygisk = Magisk.zygiskEnabled(),
+                        dvfel = Magisk.dvfelPresent(),
+                    )
+                    else -> base.copy(rootResult = result)
+                }
             }
+            prefs.edit().putBoolean(KEY_ROOT_GRANTED, env.root).apply()
             _state.update { it.copy(checking = false, env = env) }
             if (env.canEnter) enterStore()
         }
@@ -320,6 +337,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         private const val KEY_WARNING_SEEN = "warning_seen"
+        private const val KEY_ROOT_GRANTED = "root_granted"
 
         fun language(): String = java.util.Locale.getDefault().language
     }

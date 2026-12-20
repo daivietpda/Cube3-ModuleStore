@@ -3,11 +3,9 @@
     <string name="app_name">Cube3 Module Store</string>
 
     <string name="checks_title">Đang kiểm tra Fire TV Cube của bạn</string>
-    <string name="checks_running">Đang kiểm tra…</string>
     <string name="check_device">Thiết bị: %1$s</string>
     <string name="check_device_bad">App này chỉ hỗ trợ Fire TV Cube thế hệ 3 (gazelle).</string>
     <string name="check_root">Quyền root cho app này</string>
-    <string name="check_root_bad">Mở Magisk, vào mục Superuser và cho phép Cube3 Module Store, rồi bấm Kiểm tra lại.</string>
     <string name="check_magisk">Magisk: %1$s</string>
     <string name="check_magisk_missing">không tìm thấy</string>
     <string name="check_magisk_bad">Cần Magisk 30.0 trở lên. Hãy root Cube theo hướng dẫn mở khóa trên XDA trước.</string>
@@ -96,4 +94,13 @@
     <string name="installed_empty">Chưa có module Magisk nào được cài.</string>
     <string name="details">Chi tiết</string>
     <string name="not_in_store">Không có trong cửa hàng</string>
+    <string name="check_magisk_app_on">App Magisk: đã cài</string>
+    <string name="check_magisk_app_off">App Magisk: không thấy dưới tên thường (có thể đã bị ẩn)</string>
+    <string name="root_waiting">Đang chờ Magisk… hãy chọn Grant trên hộp thoại</string>
+    <string name="root_explain">Bấm nút bên dưới. Magisk sẽ hiện hộp thoại trên TV: chọn Grant trong khoảng 10 giây.</string>
+    <string name="root_denied">Magisk từ chối cấp root. Mở Magisk, vào Superuser và bật Cube3 Module Store. Kiểm tra thêm Cài đặt của Magisk: Superuser access phải là Apps and ADB (hoặc Apps only). Sau đó bấm Xin root lại.</string>
+    <string name="root_timed_out">Không ai trả lời hộp thoại của Magisk kịp. Bấm Xin root lại và chọn Grant khi hộp thoại hiện ra.</string>
+    <string name="root_no_su">Không tìm thấy su: Magisk chưa được cài hoặc chưa chạy trên Cube này.</string>
+    <string name="root_request">Xin quyền root</string>
+    <string name="root_request_again">Xin root lại</string>
 </resources>

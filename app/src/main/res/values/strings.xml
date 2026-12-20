@@ -4,11 +4,9 @@
 
     <!-- Checks -->
     <string name="checks_title">Checking your Fire TV Cube</string>
-    <string name="checks_running">Checking…</string>
     <string name="check_device">Device: %1$s</string>
     <string name="check_device_bad">This app only supports the Fire TV Cube 3rd gen (gazelle).</string>
     <string name="check_root">Root access for this app</string>
-    <string name="check_root_bad">Open Magisk, go to Superuser and allow Cube3 Module Store, then press Check again.</string>
     <string name="check_magisk">Magisk: %1$s</string>
     <string name="check_magisk_missing">not found</string>
     <string name="check_magisk_bad">Magisk 30.0 or newer is needed. Root the Cube with the XDA unlock guide first.</string>
@@ -103,4 +101,13 @@
     <string name="installed_empty">No Magisk modules are installed.</string>
     <string name="details">Details</string>
     <string name="not_in_store">Not in the store</string>
+    <string name="check_magisk_app_on">Magisk app: installed</string>
+    <string name="check_magisk_app_off">Magisk app: not found under its usual name (it may be hidden)</string>
+    <string name="root_waiting">Waiting for Magisk… choose Grant on the prompt</string>
+    <string name="root_explain">Press the button below. Magisk will show a prompt on the TV: choose Grant within about 10 seconds.</string>
+    <string name="root_denied">Magisk refused root. Open Magisk, go to Superuser and turn on Cube3 Module Store. Also check Magisk Settings: Superuser access must be Apps and ADB (or Apps only). Then press Request root again.</string>
+    <string name="root_timed_out">Nobody answered Magisk\'s prompt in time. Press Request root again and choose Grant when the prompt appears.</string>
+    <string name="root_no_su">su was not found: Magisk is not installed or not active on this Cube.</string>
+    <string name="root_request">Request root</string>
+    <string name="root_request_again">Request root again</string>
 </resources>

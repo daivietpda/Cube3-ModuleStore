@@ -53,6 +53,7 @@ import io.github.daivietpda.cube3store.data.Requirement
 import io.github.daivietpda.cube3store.data.RequirementCheck
 import io.github.daivietpda.cube3store.data.Requirements
 import io.github.daivietpda.cube3store.data.UpdateJson
+import io.github.daivietpda.cube3store.root.RootResult
 
 private val lang: String get() = StoreViewModel.language()
 
@@ -66,7 +67,7 @@ fun StoreApp(vm: StoreViewModel) {
 
     Surface(modifier = Modifier.fillMaxSize()) {
         when (val screen = state.screen) {
-            Screen.Checks -> ChecksScreen(state, onRetry = vm::runChecks, onContinue = vm::enterStore)
+            Screen.Checks -> ChecksScreen(state, onRequestRoot = vm::requestRoot, onContinue = vm::enterStore)
             Screen.Store -> StoreScreen(state, vm)
             is Screen.Detail -> {
                 val module = state.module(screen.id)
@@ -222,39 +223,66 @@ private val CATEGORY_ORDER = listOf("video", "audio", "launcher", "system", "too
 // Checks
 
 @Composable
-private fun ChecksScreen(state: UiState, onRetry: () -> Unit, onContinue: () -> Unit) {
+private fun ChecksScreen(state: UiState, onRequestRoot: () -> Unit, onContinue: () -> Unit) {
     val env = state.env
-    val focus = rememberInitialFocus(state.checking)
+    val focus = rememberInitialFocus(state.checking to env?.rootResult)
     Page(title = stringResource(R.string.checks_title)) {
-        if (state.checking || env == null) {
-            Text(stringResource(R.string.checks_running), style = MaterialTheme.typography.bodyLarge)
-            return@Page
-        }
+        if (env == null) return@Page
         StatusLine(stringResource(R.string.check_device, env.device), env.deviceOk)
         if (!env.deviceOk) Text(stringResource(R.string.check_device_bad), color = Bad)
-        StatusLine(stringResource(R.string.check_root), env.root)
-        if (!env.root) Text(stringResource(R.string.check_root_bad), color = Bad)
         StatusLine(
-            stringResource(R.string.check_magisk, env.magiskVersion ?: stringResource(R.string.check_magisk_missing)),
-            env.magiskOk,
-        )
-        if (env.root && !env.magiskOk) Text(stringResource(R.string.check_magisk_bad), color = Bad)
-        StatusLine(
-            stringResource(if (env.zygisk) R.string.check_zygisk_on else R.string.check_zygisk_off),
-            null,
-        )
-        StatusLine(
-            stringResource(if (env.dvfel) R.string.check_dvfel_on else R.string.check_dvfel_off),
-            null,
+            stringResource(if (env.magiskApp) R.string.check_magisk_app_on else R.string.check_magisk_app_off),
+            if (env.magiskApp) true else null,
         )
         StatusLine(stringResource(R.string.check_firmware, env.firmware), null)
+
+        Spacer(Modifier.height(12.dp))
+        when {
+            state.checking -> {
+                StatusLine(stringResource(R.string.root_waiting), null)
+                Text(stringResource(R.string.root_explain), color = Muted)
+            }
+            env.rootResult == null -> {
+                StatusLine(stringResource(R.string.check_root), null)
+                Text(stringResource(R.string.root_explain), color = Muted)
+            }
+            else -> {
+                StatusLine(stringResource(R.string.check_root), env.root)
+                when (env.rootResult) {
+                    RootResult.DENIED -> Text(stringResource(R.string.root_denied), color = Bad)
+                    RootResult.TIMED_OUT -> Text(stringResource(R.string.root_timed_out), color = Bad)
+                    RootResult.NO_SU -> Text(stringResource(R.string.root_no_su), color = Bad)
+                    RootResult.GRANTED, null -> Unit
+                }
+                if (env.root) {
+                    StatusLine(
+                        stringResource(R.string.check_magisk, env.magiskVersion ?: stringResource(R.string.check_magisk_missing)),
+                        env.magiskOk,
+                    )
+                    if (!env.magiskOk) Text(stringResource(R.string.check_magisk_bad), color = Bad)
+                    StatusLine(stringResource(if (env.zygisk) R.string.check_zygisk_on else R.string.check_zygisk_off), null)
+                    StatusLine(stringResource(if (env.dvfel) R.string.check_dvfel_on else R.string.check_dvfel_off), null)
+                }
+            }
+        }
         Spacer(Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = onRetry, modifier = Modifier.focusRequester(focus)) {
-                Text(stringResource(R.string.check_again))
-            }
-            if (env.canEnter) {
-                Button(onClick = onContinue) { Text(stringResource(R.string.open_store)) }
+            if (!env.root) {
+                Button(
+                    onClick = onRequestRoot,
+                    enabled = !state.checking,
+                    modifier = Modifier.focusRequester(focus),
+                ) {
+                    Text(stringResource(if (env.rootResult == null) R.string.root_request else R.string.root_request_again))
+                }
+            } else if (env.canEnter) {
+                Button(onClick = onContinue, modifier = Modifier.focusRequester(focus)) {
+                    Text(stringResource(R.string.open_store))
+                }
+            } else {
+                Button(onClick = onRequestRoot, enabled = !state.checking, modifier = Modifier.focusRequester(focus)) {
+                    Text(stringResource(R.string.check_again))
+                }
             }
         }
     }

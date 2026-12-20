@@ -1,6 +1,9 @@
 package io.github.daivietpda.cube3store.root
 
+import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
 import io.github.daivietpda.cube3store.data.CatalogParser
@@ -8,6 +11,20 @@ import io.github.daivietpda.cube3store.data.InstalledModule
 import io.github.daivietpda.cube3store.data.ModulePropParser
 import java.io.File
 import java.util.concurrent.Executor
+
+/** Outcome of asking Magisk for root. */
+enum class RootResult {
+    GRANTED,
+
+    /** Magisk said no quickly: a saved deny, or Superuser access set to ADB only or off. */
+    DENIED,
+
+    /** Nobody answered Magisk's prompt in time. */
+    TIMED_OUT,
+
+    /** No su binary: Magisk is not installed or not active. */
+    NO_SU,
+}
 
 /** Everything that needs root goes through here. All calls block: run them off the main thread. */
 object Magisk {
@@ -37,8 +54,46 @@ object Magisk {
 
     private fun requireId(id: String) = require(CatalogParser.isValidId(id)) { "Invalid module id: $id" }
 
-    /** Opens the shell. The first call shows Magisk's root prompt. */
-    fun hasRoot(): Boolean = runCatching { Shell.getShell().isRoot }.getOrDefault(false)
+    private val SU_PATHS = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/debug_ramdisk/su")
+
+    /** Magisk's prompt auto-denies after about 10 seconds; a refusal that slow means nobody answered. */
+    private const val PROMPT_TIMEOUT_MS = 8_000L
+
+    fun suPresent(): Boolean = SU_PATHS.any { File(it).exists() }
+
+    /** True when the Magisk app is installed under its normal package name (a hidden Magisk is not found). */
+    fun magiskAppInstalled(context: Context): Boolean =
+        try {
+            context.packageManager.getPackageInfo("com.topjohnwu.magisk", 0)
+            true
+        } catch (e: PackageManager.NameNotFoundException) {
+            false
+        }
+
+    /**
+     * Asks Magisk for root. Closes any cached shell first, so pressing the button again after
+     * the user allows the app in Magisk really asks again instead of reusing a non-root shell.
+     */
+    fun requestRoot(): RootResult {
+        Shell.getCachedShell()?.let { runCatching { it.close() } }
+        val start = SystemClock.elapsedRealtime()
+        val root = runCatching { Shell.getShell().isRoot }.getOrDefault(false)
+        val elapsed = SystemClock.elapsedRealtime() - start
+        return when {
+            root -> RootResult.GRANTED
+            // Only blame a missing su after trying: apps cannot always see Magisk's su path.
+            !suPresent() && elapsed < PROMPT_TIMEOUT_MS -> RootResult.NO_SU
+            elapsed >= PROMPT_TIMEOUT_MS -> RootResult.TIMED_OUT
+            else -> RootResult.DENIED
+        }
+    }
+
+    /** Reads a system property without root, so no Magisk prompt is triggered. */
+    fun getprop(name: String): String =
+        runCatching {
+            val p = ProcessBuilder("getprop", name).redirectErrorStream(true).start()
+            p.inputStream.bufferedReader().use { it.readText() }.trim().also { p.waitFor() }
+        }.getOrDefault("")
 
     private fun out(cmd: String): List<String> = Shell.cmd(cmd).exec().out
 
@@ -54,10 +109,7 @@ object Magisk {
 
     val device: String get() = Build.DEVICE
 
-    fun firmware(): String {
-        val name = runCatching { out("getprop ro.build.version.name").firstOrNull()?.trim() }.getOrNull()
-        return name?.ifBlank { null } ?: Build.DISPLAY
-    }
+    fun firmware(): String = getprop("ro.build.version.name").ifBlank { Build.DISPLAY }
 
     fun listModules(): List<InstalledModule> = ModulePropParser.parseListing(out(LIST_SCRIPT))
 
