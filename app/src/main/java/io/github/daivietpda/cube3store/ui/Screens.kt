@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -100,19 +101,23 @@ fun StoreApp(vm: StoreViewModel) {
 
 // Shared pieces
 
+private val PAGE_MARGIN = 28.dp
+
 @Composable
 private fun Page(
     title: String,
     actions: @Composable RowScope.() -> Unit = {},
+    /** Part of the page margin that the content draws itself (a focus ring needs room), so the header joins it. */
+    inset: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // TV overscan-safe padding.
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 28.dp, vertical = 20.dp),
+            .padding(horizontal = PAGE_MARGIN - inset, vertical = 16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = inset)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineMedium,
@@ -122,7 +127,7 @@ private fun Page(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), content = actions)
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(6.dp))
         content()
     }
 }
@@ -354,27 +359,34 @@ private fun StoreScreen(state: UiState, vm: StoreViewModel) {
             Button(onClick = { vm.open(Screen.Installed) }) { Text(stringResource(R.string.installed_modules)) }
             OutlinedButton(onClick = vm::refresh) { Text(stringResource(R.string.refresh)) }
         },
+        inset = CARD_ROW_INSET,
     ) {
-        if (state.rebootNeeded) RebootBanner(vm::askReboot)
+        if (state.rebootNeeded) Box(Modifier.padding(horizontal = CARD_ROW_INSET)) { RebootBanner(vm::askReboot) }
         state.appUpdate?.let { rel ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = CARD_ROW_INSET, end = CARD_ROW_INSET, bottom = 12.dp)) {
                 Text(stringResource(R.string.app_update_available, rel.versionName), modifier = Modifier.weight(1f))
                 Button(onClick = vm::installAppUpdate, enabled = !state.appUpdateBusy) {
                     Text(stringResource(if (state.appUpdateBusy) R.string.app_update_busy else R.string.app_update_install))
                 }
             }
-            state.appUpdateError?.let { Text(stringResource(R.string.app_update_failed, it), color = Bad) }
+            state.appUpdateError?.let {
+                Text(stringResource(R.string.app_update_failed, it), color = Bad, modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
+            }
         }
         when {
             state.loadingCatalog && catalog == null ->
-                Text(stringResource(R.string.loading_catalog))
+                Text(stringResource(R.string.loading_catalog), modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
             catalog == null ->
-                Text(stringResource(R.string.catalog_error, state.catalogError ?: ""), color = Bad)
+                Text(
+                    stringResource(R.string.catalog_error, state.catalogError ?: ""),
+                    color = Bad,
+                    modifier = Modifier.padding(horizontal = CARD_ROW_INSET),
+                )
             catalog.modules.isEmpty() ->
-                Text(stringResource(R.string.catalog_empty))
+                Text(stringResource(R.string.catalog_empty), modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
             else -> {
                 if (state.catalogFromCache) {
-                    Text(stringResource(R.string.catalog_offline), color = Muted)
+                    Text(stringResource(R.string.catalog_offline), color = Muted, modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
                     Spacer(Modifier.height(8.dp))
                 }
                 val groups = catalog.modules
@@ -382,8 +394,8 @@ private fun StoreScreen(state: UiState, vm: StoreViewModel) {
                     .toSortedMap(compareBy { CATEGORY_ORDER.indexOf(it) })
                 val firstId = groups.values.first().first().id
                 LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    contentPadding = PaddingValues(bottom = 8.dp),
                 ) {
                     groups.forEach { (category, modules) ->
                         item(key = "cat-$category") {
@@ -391,14 +403,13 @@ private fun StoreScreen(state: UiState, vm: StoreViewModel) {
                                 // Same start inset as the card row so the heading lines up with the cards.
                                 Text(
                                     categoryLabel(category),
-                                    style = MaterialTheme.typography.titleLarge,
+                                    style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(start = CARD_ROW_INSET),
                                 )
-                                Spacer(Modifier.height(2.dp))
                                 LazyRow(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     // Room for the focused card to grow without being clipped by the row.
-                                    contentPadding = PaddingValues(vertical = 8.dp, horizontal = CARD_ROW_INSET),
+                                    contentPadding = PaddingValues(vertical = 10.dp, horizontal = CARD_ROW_INSET),
                                 ) {
                                     items(modules, key = { it.id }) { m ->
                                         ModuleCard(
@@ -425,11 +436,12 @@ private fun ModuleCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(onClick = onClick, modifier = modifier.width(260.dp)) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp).height(92.dp)) {
+    Card(onClick = onClick, modifier = modifier.width(280.dp)) {
+        // Minimum height, not fixed: a name that still wraps makes only its own row taller.
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp).heightIn(min = 80.dp)) {
             Text(
                 module.name.get(lang),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
