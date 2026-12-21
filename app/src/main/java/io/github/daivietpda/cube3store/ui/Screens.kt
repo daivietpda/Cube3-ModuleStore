@@ -110,7 +110,7 @@ private fun Page(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 48.dp, vertical = 27.dp),
+            .padding(horizontal = 28.dp, vertical = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
@@ -122,7 +122,7 @@ private fun Page(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), content = actions)
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(10.dp))
         content()
     }
 }
@@ -342,6 +342,8 @@ private fun ChecksHelp(state: UiState, env: EnvInfo) {
 
 // Store
 
+private val CARD_ROW_INSET = 12.dp
+
 @Composable
 private fun StoreScreen(state: UiState, vm: StoreViewModel) {
     val catalog = state.catalog
@@ -380,17 +382,23 @@ private fun StoreScreen(state: UiState, vm: StoreViewModel) {
                     .toSortedMap(compareBy { CATEGORY_ORDER.indexOf(it) })
                 val firstId = groups.values.first().first().id
                 LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp),
                 ) {
                     groups.forEach { (category, modules) ->
                         item(key = "cat-$category") {
                             Column {
-                                Text(categoryLabel(category), style = MaterialTheme.typography.titleLarge)
-                                Spacer(Modifier.height(8.dp))
+                                // Same start inset as the card row so the heading lines up with the cards.
+                                Text(
+                                    categoryLabel(category),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.padding(start = CARD_ROW_INSET),
+                                )
+                                Spacer(Modifier.height(2.dp))
                                 LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                    contentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    // Room for the focused card to grow without being clipped by the row.
+                                    contentPadding = PaddingValues(vertical = 8.dp, horizontal = CARD_ROW_INSET),
                                 ) {
                                     items(modules, key = { it.id }) { m ->
                                         ModuleCard(
@@ -417,15 +425,14 @@ private fun ModuleCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(onClick = onClick, modifier = modifier.width(300.dp)) {
-        Column(modifier = Modifier.padding(16.dp).height(132.dp)) {
+    Card(onClick = onClick, modifier = modifier.width(260.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp).height(92.dp)) {
             Text(
                 module.name.get(lang),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(4.dp))
             Text(
                 stringResource(R.string.by_author, module.author),
                 style = MaterialTheme.typography.bodySmall,
