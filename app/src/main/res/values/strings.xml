@@ -101,13 +101,18 @@
     <string name="installed_empty">No Magisk modules are installed.</string>
     <string name="details">Details</string>
     <string name="not_in_store">Not in the store</string>
-    <string name="check_magisk_app_on">Magisk app: installed</string>
     <string name="check_magisk_app_off">Magisk app: not found under its usual name (it may be hidden)</string>
     <string name="root_waiting">Waiting for Magisk… choose Grant on the prompt</string>
     <string name="root_explain">Press the button below. Magisk will show a prompt on the TV: choose Grant within about 10 seconds.</string>
-    <string name="root_denied">Magisk refused root. Open Magisk, go to Superuser and turn on Cube3 Module Store. Also check Magisk Settings: Superuser access must be Apps and ADB (or Apps only). Then press Request root again.</string>
+    <string name="root_denied">Magisk refused root right away, without showing a prompt.</string>
     <string name="root_timed_out">Nobody answered Magisk\'s prompt in time. Press Request root again and choose Grant when the prompt appears.</string>
     <string name="root_no_su">su was not found: Magisk is not installed or not active on this Cube.</string>
     <string name="root_request">Request root</string>
     <string name="root_request_again">Request root again</string>
+    <string name="check_magisk_app_version">Magisk app: %1$s</string>
+    <string name="check_magisk_core">Magisk core (running): %1$s</string>
+    <string name="magisk_mismatch">The Magisk app is %1$s but the Magisk core running on this Cube is %2$s. When they differ, Magisk may not show the root prompt. Open Magisk and update the core so both match (Install, then Direct install), and restart the Cube. Or install the Magisk app version that matches the core.</string>
+    <string name="root_denied_steps">Try these in the Magisk app, then press Request root again:\n1. Superuser tab: if Cube3 Module Store is listed, turn it on.\n2. Settings, Superuser access: pick another option, then pick Apps and ADB again, so the choice is saved.\n3. Settings, Automatic response: choose Prompt.\n4. If you just updated Magisk, restart the Cube.</string>
+    <string name="root_denied_adb">Still refused? If adb shell on this Cube already runs as root, you can allow this app (user id %1$d) from a computer:</string>
+    <string name="root_timed_out_versions">If no prompt appeared at all, open Magisk: on its home screen the installed Magisk and the App should show the same version. If they differ, update Magisk and restart the Cube.</string>
 </resources>

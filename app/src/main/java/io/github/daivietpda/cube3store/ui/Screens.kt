@@ -228,63 +228,115 @@ private fun ChecksScreen(state: UiState, onRequestRoot: () -> Unit, onContinue: 
     val focus = rememberInitialFocus(state.checking to env?.rootResult)
     Page(title = stringResource(R.string.checks_title)) {
         if (env == null) return@Page
-        StatusLine(stringResource(R.string.check_device, env.device), env.deviceOk)
-        if (!env.deviceOk) Text(stringResource(R.string.check_device_bad), color = Bad)
-        StatusLine(
-            stringResource(if (env.magiskApp) R.string.check_magisk_app_on else R.string.check_magisk_app_off),
-            if (env.magiskApp) true else null,
-        )
-        StatusLine(stringResource(R.string.check_firmware, env.firmware), null)
+        // Status on the left, help on the right, so long help still fits on a TV screen.
+        Row(horizontalArrangement = Arrangement.spacedBy(32.dp), modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.weight(0.45f)) {
+                StatusLine(stringResource(R.string.check_device, env.device), env.deviceOk)
+                if (!env.deviceOk) Text(stringResource(R.string.check_device_bad), color = Bad)
+                val app = env.magiskApp
+                if (app != null) {
+                    StatusLine(stringResource(R.string.check_magisk_app_version, app.toString()), !env.versionMismatch)
+                } else {
+                    StatusLine(stringResource(R.string.check_magisk_app_off), null)
+                }
+                // Before root, show the core only if it answered without root.
+                if (!env.root && env.core != null) {
+                    StatusLine(stringResource(R.string.check_magisk_core, env.core.toString()), !env.versionMismatch)
+                }
+                StatusLine(stringResource(R.string.check_firmware, env.firmware), null)
 
-        Spacer(Modifier.height(12.dp))
-        when {
-            state.checking -> {
-                StatusLine(stringResource(R.string.root_waiting), null)
-                Text(stringResource(R.string.root_explain), color = Muted)
-            }
-            env.rootResult == null -> {
-                StatusLine(stringResource(R.string.check_root), null)
-                Text(stringResource(R.string.root_explain), color = Muted)
-            }
-            else -> {
-                StatusLine(stringResource(R.string.check_root), env.root)
-                when (env.rootResult) {
-                    RootResult.DENIED -> Text(stringResource(R.string.root_denied), color = Bad)
-                    RootResult.TIMED_OUT -> Text(stringResource(R.string.root_timed_out), color = Bad)
-                    RootResult.NO_SU -> Text(stringResource(R.string.root_no_su), color = Bad)
-                    RootResult.GRANTED, null -> Unit
+                Spacer(Modifier.height(12.dp))
+                when {
+                    state.checking -> StatusLine(stringResource(R.string.root_waiting), null)
+                    env.rootResult == null -> StatusLine(stringResource(R.string.check_root), null)
+                    else -> {
+                        StatusLine(stringResource(R.string.check_root), env.root)
+                        if (env.root) {
+                            StatusLine(
+                                stringResource(
+                                    R.string.check_magisk,
+                                    env.core?.toString() ?: stringResource(R.string.check_magisk_missing),
+                                ),
+                                env.magiskOk && !env.versionMismatch,
+                            )
+                            StatusLine(stringResource(if (env.zygisk) R.string.check_zygisk_on else R.string.check_zygisk_off), null)
+                            StatusLine(stringResource(if (env.dvfel) R.string.check_dvfel_on else R.string.check_dvfel_off), null)
+                        }
+                    }
                 }
-                if (env.root) {
-                    StatusLine(
-                        stringResource(R.string.check_magisk, env.magiskVersion ?: stringResource(R.string.check_magisk_missing)),
-                        env.magiskOk,
-                    )
-                    if (!env.magiskOk) Text(stringResource(R.string.check_magisk_bad), color = Bad)
-                    StatusLine(stringResource(if (env.zygisk) R.string.check_zygisk_on else R.string.check_zygisk_off), null)
-                    StatusLine(stringResource(if (env.dvfel) R.string.check_dvfel_on else R.string.check_dvfel_off), null)
+                Spacer(Modifier.height(20.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (!env.root) {
+                        Button(
+                            onClick = onRequestRoot,
+                            enabled = !state.checking,
+                            modifier = Modifier.focusRequester(focus),
+                        ) {
+                            Text(stringResource(if (env.rootResult == null) R.string.root_request else R.string.root_request_again))
+                        }
+                    } else if (env.canEnter) {
+                        Button(onClick = onContinue, modifier = Modifier.focusRequester(focus)) {
+                            Text(stringResource(R.string.open_store))
+                        }
+                    } else {
+                        Button(onClick = onRequestRoot, enabled = !state.checking, modifier = Modifier.focusRequester(focus)) {
+                            Text(stringResource(R.string.check_again))
+                        }
+                    }
                 }
+            }
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier
+                    .weight(0.55f)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                ChecksHelp(state, env)
             }
         }
-        Spacer(Modifier.height(20.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (!env.root) {
-                Button(
-                    onClick = onRequestRoot,
-                    enabled = !state.checking,
-                    modifier = Modifier.focusRequester(focus),
-                ) {
-                    Text(stringResource(if (env.rootResult == null) R.string.root_request else R.string.root_request_again))
-                }
-            } else if (env.canEnter) {
-                Button(onClick = onContinue, modifier = Modifier.focusRequester(focus)) {
-                    Text(stringResource(R.string.open_store))
-                }
-            } else {
-                Button(onClick = onRequestRoot, enabled = !state.checking, modifier = Modifier.focusRequester(focus)) {
-                    Text(stringResource(R.string.check_again))
-                }
-            }
+    }
+}
+
+@Composable
+private fun HelpText(text: String, color: Color = MaterialTheme.colorScheme.onSurface) {
+    Text(text, color = color, style = MaterialTheme.typography.bodyMedium)
+}
+
+/** The explanation next to the checks: what to do now, or why root failed and how to fix it. */
+@Composable
+private fun ChecksHelp(state: UiState, env: EnvInfo) {
+    val app = env.magiskApp
+    val core = env.core
+    if (env.versionMismatch && app != null && core != null) {
+        HelpText(stringResource(R.string.magisk_mismatch, app.name, core.name), Bad)
+    }
+    if (env.root && env.magiskOk.not()) HelpText(stringResource(R.string.check_magisk_bad), Bad)
+    if (state.checking || env.rootResult == null) {
+        HelpText(stringResource(R.string.root_explain), Muted)
+        return
+    }
+    when (env.rootResult) {
+        RootResult.DENIED -> {
+            HelpText(stringResource(R.string.root_denied), Bad)
+            HelpText(stringResource(R.string.root_denied_steps))
+            HelpText(stringResource(R.string.root_denied_adb, env.uid), Muted)
+            Text(
+                text = "adb shell \"magisk --sqlite 'REPLACE INTO policies (uid,policy,until,logging,notification) VALUES(${env.uid},2,0,1,1)'\"",
+                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                    .padding(10.dp),
+            )
         }
+        RootResult.TIMED_OUT -> {
+            HelpText(stringResource(R.string.root_timed_out), Bad)
+            // With a known mismatch the red text above already says why; otherwise point at it.
+            if (!env.versionMismatch) HelpText(stringResource(R.string.root_timed_out_versions), Muted)
+        }
+        RootResult.NO_SU -> HelpText(stringResource(R.string.root_no_su), Bad)
+        RootResult.GRANTED, null -> Unit
     }
 }
 

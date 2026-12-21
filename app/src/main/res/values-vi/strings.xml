@@ -94,13 +94,18 @@
     <string name="installed_empty">Chưa có module Magisk nào được cài.</string>
     <string name="details">Chi tiết</string>
     <string name="not_in_store">Không có trong cửa hàng</string>
-    <string name="check_magisk_app_on">App Magisk: đã cài</string>
     <string name="check_magisk_app_off">App Magisk: không thấy dưới tên thường (có thể đã bị ẩn)</string>
     <string name="root_waiting">Đang chờ Magisk… hãy chọn Grant trên hộp thoại</string>
     <string name="root_explain">Bấm nút bên dưới. Magisk sẽ hiện hộp thoại trên TV: chọn Grant trong khoảng 10 giây.</string>
-    <string name="root_denied">Magisk từ chối cấp root. Mở Magisk, vào Superuser và bật Cube3 Module Store. Kiểm tra thêm Cài đặt của Magisk: Superuser access phải là Apps and ADB (hoặc Apps only). Sau đó bấm Xin root lại.</string>
+    <string name="root_denied">Magisk từ chối root ngay lập tức, không hiện hộp thoại hỏi.</string>
     <string name="root_timed_out">Không ai trả lời hộp thoại của Magisk kịp. Bấm Xin root lại và chọn Grant khi hộp thoại hiện ra.</string>
     <string name="root_no_su">Không tìm thấy su: Magisk chưa được cài hoặc chưa chạy trên Cube này.</string>
     <string name="root_request">Xin quyền root</string>
     <string name="root_request_again">Xin root lại</string>
+    <string name="check_magisk_app_version">App Magisk: %1$s</string>
+    <string name="check_magisk_core">Lõi Magisk (đang chạy): %1$s</string>
+    <string name="magisk_mismatch">App Magisk là bản %1$s nhưng lõi Magisk đang chạy trên Cube này là bản %2$s. Khi hai bản lệch nhau, Magisk có thể không hiện hộp thoại xin root. Mở Magisk và cập nhật lõi cho khớp (Install, rồi Direct install), sau đó khởi động lại Cube. Hoặc cài app Magisk đúng bản với lõi.</string>
+    <string name="root_denied_steps">Thử các bước sau trong app Magisk, rồi bấm Xin root lại:\n1. Thẻ Superuser: nếu thấy Cube3 Module Store thì bật lên.\n2. Settings, Superuser access: chọn một mục khác, rồi chọn lại Apps and ADB để lựa chọn được lưu.\n3. Settings, Automatic response: chọn Prompt.\n4. Nếu vừa cập nhật Magisk, hãy khởi động lại Cube.</string>
+    <string name="root_denied_adb">Vẫn bị từ chối? Nếu adb shell trên Cube này đã chạy bằng root, bạn có thể cho phép app này (user id %1$d) từ máy tính:</string>
+    <string name="root_timed_out_versions">Nếu hộp thoại không hề hiện ra, mở Magisk: ở màn hình chính, bản Magisk đã cài và bản App phải giống nhau. Nếu khác, hãy cập nhật Magisk rồi khởi động lại Cube.</string>
 </resources>
