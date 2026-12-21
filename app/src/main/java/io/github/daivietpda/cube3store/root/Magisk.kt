@@ -8,9 +8,12 @@ import com.topjohnwu.superuser.CallbackList
 import com.topjohnwu.superuser.Shell
 import io.github.daivietpda.cube3store.data.CatalogParser
 import io.github.daivietpda.cube3store.data.InstalledModule
+import io.github.daivietpda.cube3store.data.MagiskVersion
+import io.github.daivietpda.cube3store.data.MagiskVersions
 import io.github.daivietpda.cube3store.data.ModulePropParser
 import java.io.File
 import java.util.concurrent.Executor
+import java.util.concurrent.TimeUnit
 
 /** Outcome of asking Magisk for root. */
 enum class RootResult {
@@ -61,14 +64,50 @@ object Magisk {
 
     fun suPresent(): Boolean = SU_PATHS.any { File(it).exists() }
 
-    /** True when the Magisk app is installed under its normal package name (a hidden Magisk is not found). */
-    fun magiskAppInstalled(context: Context): Boolean =
+    /** Paths where the magisk binary may be visible to a normal app. "magisk" alone uses PATH. */
+    private val MAGISK_BINS = listOf("magisk", "/system/bin/magisk", "/debug_ramdisk/magisk", "/sbin/magisk")
+
+    /**
+     * The Magisk app's version, when it is installed under its normal package name
+     * (a hidden Magisk is not found, so this returns null).
+     */
+    fun magiskApp(context: Context): MagiskVersion? =
         try {
-            context.packageManager.getPackageInfo("com.topjohnwu.magisk", 0)
-            true
+            val info = context.packageManager.getPackageInfo("com.topjohnwu.magisk", 0)
+            val code = info.longVersionCode
+            MagiskVersion(info.versionName?.ifBlank { null } ?: MagiskVersions.nameFromCode(code), code)
         } catch (e: PackageManager.NameNotFoundException) {
-            false
+            null
         }
+
+    /** This app's Linux user id, which Magisk uses to store its root decision. */
+    val appUid: Int get() = android.os.Process.myUid()
+
+    /**
+     * Asks the running Magisk core for its version without root, so it works even when the
+     * root prompt never appears. Best effort: returns null when no magisk binary is visible
+     * to this app or the core does not answer. Never asks Magisk for root.
+     */
+    fun coreVersionWithoutRoot(): MagiskVersion? {
+        for (bin in MAGISK_BINS) {
+            val code = runPlain(bin, "-V") ?: continue
+            val version = MagiskVersions.fromOutput(runPlain(bin, "-v").orEmpty(), code)
+            if (version != null) return version
+        }
+        return null
+    }
+
+    /** Runs one command without root and returns its output, or null on error or after 3 seconds. */
+    private fun runPlain(vararg cmd: String): String? =
+        runCatching {
+            val p = ProcessBuilder(*cmd).redirectErrorStream(true).start()
+            if (!p.waitFor(3, TimeUnit.SECONDS)) {
+                p.destroy()
+                return@runCatching null
+            }
+            val text = p.inputStream.bufferedReader().use { it.readText() }
+            if (p.exitValue() == 0) text else null
+        }.getOrNull()
 
     /**
      * Asks Magisk for root. Closes any cached shell first, so pressing the button again after
@@ -97,9 +136,9 @@ object Magisk {
 
     private fun out(cmd: String): List<String> = Shell.cmd(cmd).exec().out
 
-    fun versionName(): String? = out("magisk -v").firstOrNull()?.trim()?.ifBlank { null }
-
-    fun versionCode(): Int = out("magisk -V").firstOrNull()?.trim()?.toIntOrNull() ?: 0
+    /** The core's version, read with root. */
+    fun coreVersion(): MagiskVersion? =
+        MagiskVersions.fromOutput(out("magisk -v").joinToString("\n"), out("magisk -V").joinToString("\n"))
 
     fun zygiskEnabled(): Boolean =
         out("magisk --sqlite \"SELECT value FROM settings WHERE key='zygisk'\"")

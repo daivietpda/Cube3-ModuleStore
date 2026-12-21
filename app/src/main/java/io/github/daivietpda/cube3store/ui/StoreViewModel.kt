@@ -11,6 +11,8 @@ import io.github.daivietpda.cube3store.data.CatalogModule
 import io.github.daivietpda.cube3store.data.ChecksumMismatchException
 import io.github.daivietpda.cube3store.data.DeviceState
 import io.github.daivietpda.cube3store.data.InstalledModule
+import io.github.daivietpda.cube3store.data.MagiskVersion
+import io.github.daivietpda.cube3store.data.MagiskVersions
 import io.github.daivietpda.cube3store.data.Network
 import io.github.daivietpda.cube3store.data.UpdateJson
 import io.github.daivietpda.cube3store.root.Magisk
@@ -40,18 +42,25 @@ sealed interface Screen {
 data class EnvInfo(
     val device: String,
     val firmware: String,
-    val magiskApp: Boolean,
+    /** The Magisk app's version; null when it is not found (missing or hidden). */
+    val magiskApp: MagiskVersion?,
+    /** This app's user id, shown in the help for an instant refusal. */
+    val uid: Int = 0,
     /** Null until root has been requested. */
     val rootResult: RootResult? = null,
-    val magiskVersion: String? = null,
-    val magiskCode: Int = 0,
+    /** The running Magisk core: read with root, or without root when the core answers. */
+    val core: MagiskVersion? = null,
     val zygisk: Boolean = false,
     val dvfel: Boolean = false,
 ) {
     val root get() = rootResult == RootResult.GRANTED
     val deviceOk get() = device == SUPPORTED_DEVICE
+    val magiskCode: Int get() = core?.code?.toInt() ?: 0
     val magiskOk get() = magiskCode >= MIN_MAGISK
     val canEnter get() = deviceOk && root && magiskOk
+
+    /** The Magisk app and core are different versions, which can stop the root prompt. */
+    val versionMismatch get() = MagiskVersions.mismatch(magiskApp, core)
 }
 
 enum class InstallPhase { DOWNLOADING, INSTALLING, DONE, FAILED }
@@ -111,13 +120,22 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         // Read what needs no root first. Only ask Magisk on start if it said yes before;
         // otherwise wait for the button, so the prompt is not missed on the TV.
         _state.update { it.copy(env = passiveEnv(), checking = false) }
-        if (prefs.getBoolean(KEY_ROOT_GRANTED, false)) requestRoot()
+        if (prefs.getBoolean(KEY_ROOT_GRANTED, false)) {
+            requestRoot()
+        } else {
+            // Ask the core for its version without root, so a mismatch shows before the button.
+            viewModelScope.launch {
+                val core = withContext(Dispatchers.IO) { Magisk.coreVersionWithoutRoot() } ?: return@launch
+                _state.update { s -> s.copy(env = s.env?.let { if (it.core == null) it.copy(core = core) else it }) }
+            }
+        }
     }
 
     private fun passiveEnv() = EnvInfo(
         device = Magisk.device,
         firmware = Magisk.firmware(),
-        magiskApp = Magisk.magiskAppInstalled(getApplication()),
+        magiskApp = Magisk.magiskApp(getApplication()),
+        uid = Magisk.appUid,
     )
 
     /** Asks Magisk for root (again), then reads Magisk, Zygisk and the FEL driver. */
@@ -130,12 +148,12 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
                 when (val result = Magisk.requestRoot()) {
                     RootResult.GRANTED -> base.copy(
                         rootResult = result,
-                        magiskVersion = Magisk.versionName(),
-                        magiskCode = Magisk.versionCode(),
+                        core = Magisk.coreVersion(),
                         zygisk = Magisk.zygiskEnabled(),
                         dvfel = Magisk.dvfelPresent(),
                     )
-                    else -> base.copy(rootResult = result)
+                    // No root: the core may still tell its version, which explains a missing prompt.
+                    else -> base.copy(rootResult = result, core = Magisk.coreVersionWithoutRoot())
                 }
             }
             prefs.edit().putBoolean(KEY_ROOT_GRANTED, env.root).apply()
