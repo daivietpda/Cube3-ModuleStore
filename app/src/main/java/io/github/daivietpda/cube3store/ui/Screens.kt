@@ -42,6 +42,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Button
 import androidx.tv.material3.Card
+import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Surface
@@ -347,7 +348,7 @@ private fun ChecksHelp(state: UiState, env: EnvInfo) {
 
 // Store
 
-private val CARD_ROW_INSET = 12.dp
+private val CARD_ROW_INSET = 6.dp
 
 @Composable
 private fun StoreScreen(state: UiState, vm: StoreViewModel) {
@@ -436,7 +437,12 @@ private fun ModuleCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(onClick = onClick, modifier = modifier.width(280.dp)) {
+    // No focus zoom: the default 1.1x growth pushed the focused card out past the left margin.
+    Card(
+        onClick = onClick,
+        modifier = modifier.width(280.dp),
+        scale = CardDefaults.scale(focusedScale = 1f),
+    ) {
         // Minimum height, not fixed: a name that still wraps makes only its own row taller.
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp).heightIn(min = 80.dp)) {
             Text(
