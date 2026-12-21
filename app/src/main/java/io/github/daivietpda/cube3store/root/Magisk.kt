@@ -62,6 +62,9 @@ object Magisk {
     /** Magisk's prompt auto-denies after about 10 seconds; a refusal that slow means nobody answered. */
     private const val PROMPT_TIMEOUT_MS = 8_000L
 
+    /** How long to wait for someone to answer Magisk's prompt before giving up. */
+    private const val PROBE_TIMEOUT_MS = 20_000L
+
     fun suPresent(): Boolean = SU_PATHS.any { File(it).exists() }
 
     /** Paths where the magisk binary may be visible to a normal app. "magisk" alone uses PATH. */
@@ -116,6 +119,14 @@ object Magisk {
     fun requestRoot(): RootResult {
         Shell.getCachedShell()?.let { runCatching { it.close() } }
         val start = SystemClock.elapsedRealtime()
+        // Shell.getShell() blocks with no limit when Magisk never shows its prompt (for example
+        // when the Magisk app and core differ). Probe with a plain su process we can kill first.
+        when (probeSu()) {
+            Probe.NO_SU -> return if (suPresent()) RootResult.DENIED else RootResult.NO_SU
+            Probe.TIMED_OUT -> return RootResult.TIMED_OUT
+            Probe.DENIED -> return RootResult.DENIED
+            Probe.OK -> Unit
+        }
         val root = runCatching { Shell.getShell().isRoot }.getOrDefault(false)
         val elapsed = SystemClock.elapsedRealtime() - start
         return when {
@@ -124,6 +135,29 @@ object Magisk {
             !suPresent() && elapsed < PROMPT_TIMEOUT_MS -> RootResult.NO_SU
             elapsed >= PROMPT_TIMEOUT_MS -> RootResult.TIMED_OUT
             else -> RootResult.DENIED
+        }
+    }
+
+    private enum class Probe { OK, DENIED, TIMED_OUT, NO_SU }
+
+    /** Runs `su -c id`, giving up (and killing it) after [PROBE_TIMEOUT_MS] if nobody answers. */
+    private fun probeSu(): Probe {
+        val p = try {
+            ProcessBuilder("su", "-c", "id").redirectErrorStream(true).start()
+        } catch (e: java.io.IOException) {
+            return Probe.NO_SU
+        }
+        return try {
+            if (!p.waitFor(PROBE_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
+                p.destroyForcibly()
+                Probe.TIMED_OUT
+            } else if (p.exitValue() == 0 && p.inputStream.bufferedReader().readText().contains("uid=0")) {
+                Probe.OK
+            } else {
+                Probe.DENIED
+            }
+        } finally {
+            p.destroy()
         }
     }
 
