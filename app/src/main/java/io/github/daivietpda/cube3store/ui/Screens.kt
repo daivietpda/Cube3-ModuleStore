@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,6 +42,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Button
 import androidx.tv.material3.Card
+import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Surface
@@ -100,19 +102,23 @@ fun StoreApp(vm: StoreViewModel) {
 
 // Shared pieces
 
+private val PAGE_MARGIN = 28.dp
+
 @Composable
 private fun Page(
     title: String,
     actions: @Composable RowScope.() -> Unit = {},
+    /** Part of the page margin that the content draws itself (a focus ring needs room), so the header joins it. */
+    inset: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     // TV overscan-safe padding.
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 48.dp, vertical = 27.dp),
+            .padding(horizontal = PAGE_MARGIN - inset, vertical = 16.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = inset)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineMedium,
@@ -122,7 +128,7 @@ private fun Page(
             )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), content = actions)
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(6.dp))
         content()
     }
 }
@@ -342,6 +348,8 @@ private fun ChecksHelp(state: UiState, env: EnvInfo) {
 
 // Store
 
+private val CARD_ROW_INSET = 6.dp
+
 @Composable
 private fun StoreScreen(state: UiState, vm: StoreViewModel) {
     val catalog = state.catalog
@@ -352,27 +360,34 @@ private fun StoreScreen(state: UiState, vm: StoreViewModel) {
             Button(onClick = { vm.open(Screen.Installed) }) { Text(stringResource(R.string.installed_modules)) }
             OutlinedButton(onClick = vm::refresh) { Text(stringResource(R.string.refresh)) }
         },
+        inset = CARD_ROW_INSET,
     ) {
-        if (state.rebootNeeded) RebootBanner(vm::askReboot)
+        if (state.rebootNeeded) Box(Modifier.padding(horizontal = CARD_ROW_INSET)) { RebootBanner(vm::askReboot) }
         state.appUpdate?.let { rel ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = CARD_ROW_INSET, end = CARD_ROW_INSET, bottom = 12.dp)) {
                 Text(stringResource(R.string.app_update_available, rel.versionName), modifier = Modifier.weight(1f))
                 Button(onClick = vm::installAppUpdate, enabled = !state.appUpdateBusy) {
                     Text(stringResource(if (state.appUpdateBusy) R.string.app_update_busy else R.string.app_update_install))
                 }
             }
-            state.appUpdateError?.let { Text(stringResource(R.string.app_update_failed, it), color = Bad) }
+            state.appUpdateError?.let {
+                Text(stringResource(R.string.app_update_failed, it), color = Bad, modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
+            }
         }
         when {
             state.loadingCatalog && catalog == null ->
-                Text(stringResource(R.string.loading_catalog))
+                Text(stringResource(R.string.loading_catalog), modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
             catalog == null ->
-                Text(stringResource(R.string.catalog_error, state.catalogError ?: ""), color = Bad)
+                Text(
+                    stringResource(R.string.catalog_error, state.catalogError ?: ""),
+                    color = Bad,
+                    modifier = Modifier.padding(horizontal = CARD_ROW_INSET),
+                )
             catalog.modules.isEmpty() ->
-                Text(stringResource(R.string.catalog_empty))
+                Text(stringResource(R.string.catalog_empty), modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
             else -> {
                 if (state.catalogFromCache) {
-                    Text(stringResource(R.string.catalog_offline), color = Muted)
+                    Text(stringResource(R.string.catalog_offline), color = Muted, modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
                     Spacer(Modifier.height(8.dp))
                 }
                 val groups = catalog.modules
@@ -380,17 +395,22 @@ private fun StoreScreen(state: UiState, vm: StoreViewModel) {
                     .toSortedMap(compareBy { CATEGORY_ORDER.indexOf(it) })
                 val firstId = groups.values.first().first().id
                 LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    contentPadding = PaddingValues(bottom = 8.dp),
                 ) {
                     groups.forEach { (category, modules) ->
                         item(key = "cat-$category") {
                             Column {
-                                Text(categoryLabel(category), style = MaterialTheme.typography.titleLarge)
-                                Spacer(Modifier.height(8.dp))
+                                // Same start inset as the card row so the heading lines up with the cards.
+                                Text(
+                                    categoryLabel(category),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(start = CARD_ROW_INSET),
+                                )
                                 LazyRow(
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                    contentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    // Room for the focused card to grow without being clipped by the row.
+                                    contentPadding = PaddingValues(vertical = 10.dp, horizontal = CARD_ROW_INSET),
                                 ) {
                                     items(modules, key = { it.id }) { m ->
                                         ModuleCard(
@@ -417,15 +437,20 @@ private fun ModuleCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(onClick = onClick, modifier = modifier.width(300.dp)) {
-        Column(modifier = Modifier.padding(16.dp).height(132.dp)) {
+    // No focus zoom: the default 1.1x growth pushed the focused card out past the left margin.
+    Card(
+        onClick = onClick,
+        modifier = modifier.width(280.dp),
+        scale = CardDefaults.scale(focusedScale = 1f),
+    ) {
+        // Minimum height, not fixed: a name that still wraps makes only its own row taller.
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp).heightIn(min = 80.dp)) {
             Text(
                 module.name.get(lang),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(4.dp))
             Text(
                 stringResource(R.string.by_author, module.author),
                 style = MaterialTheme.typography.bodySmall,
