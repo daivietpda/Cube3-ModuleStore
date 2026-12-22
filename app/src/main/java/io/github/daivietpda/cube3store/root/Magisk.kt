@@ -124,7 +124,12 @@ object Magisk {
         when (probeSu()) {
             Probe.NO_SU -> return if (suPresent()) RootResult.DENIED else RootResult.NO_SU
             Probe.TIMED_OUT -> return RootResult.TIMED_OUT
-            Probe.DENIED -> return RootResult.DENIED
+            // Magisk auto-denies an unanswered prompt after about 10 seconds: that is a timeout.
+            Probe.DENIED -> return if (SystemClock.elapsedRealtime() - start >= PROMPT_TIMEOUT_MS) {
+                RootResult.TIMED_OUT
+            } else {
+                RootResult.DENIED
+            }
             Probe.OK -> Unit
         }
         val root = runCatching { Shell.getShell().isRoot }.getOrDefault(false)
