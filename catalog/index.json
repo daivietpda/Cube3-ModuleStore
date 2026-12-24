@@ -200,18 +200,18 @@
         "en": "Made by daivietpda. Google Voice Search belongs to Google and is not included.",
         "vi": "Tác giả daivietpda. Google Voice Search là của Google và không kèm trong module."
       },
-      "version": "v0.3.1",
-      "versionCode": 9,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-google-voice-v0.3.1/cube3-google-voice-v0.3.1.zip",
-      "sha256": "f868e773be806d93c45c7690c1784521c773d249e3858fd5fa1b0a15430fb754",
-      "size": 22040,
+      "version": "v0.4.0",
+      "versionCode": 10,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-google-voice-v0.4.0/cube3-google-voice-v0.4.0.zip",
+      "sha256": "0a25054f40ef4ee3e1d9a67e59f80e26ed2d39875ae5c7d9ead3ec7dcea5126f",
+      "size": 23897,
       "devices": ["gazelle"],
       "requires": ["zygisk"],
       "conflicts": [],
       "minMagisk": 30000,
       "notes": {
-        "en": "Before installing, open the Downloader app, enter code 7088764 and download the Google Voice Search 2.2 APK (from APKMirror). Do not install it and do not delete it. Then install this module and restart the Cube. If the button does nothing after a restart, press another key first so the remote reconnects.",
-        "vi": "Trước khi cài, mở app Downloader, nhập mã 7088764 và tải APK Google Voice Search 2.2 (từ APKMirror). Không cài và không xoá file APK đó. Sau đó cài module này rồi khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại."
+        "en": "Before installing, open the Downloader app, enter code 7088764 and download the Google Voice Search 2.2 APK (from APKMirror). Do not install it and do not delete it. Then install this module and restart the Cube. If the button does nothing after a restart, press another key first so the remote reconnects. Run the module's Action to turn the opening sound off or on.",
+        "vi": "Trước khi cài, mở app Downloader, nhập mã 7088764 và tải APK Google Voice Search 2.2 (từ APKMirror). Không cài và không xoá file APK đó. Sau đó cài module này rồi khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại. Chạy Action của module để tắt hoặc bật tiếng khi mở Google."
       },
       "status": "experimental"
     }
