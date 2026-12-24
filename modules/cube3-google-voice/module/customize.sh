@@ -19,8 +19,9 @@ case "$(pm path $PKG 2>/dev/null)" in
     abort "! Google Voice Search must be uninstalled first" ;;
 esac
 
+OLD=/data/adb/modules/cube3_google_voice
 APK=
-for f in /data/adb/modules/cube3_google_voice/system/app/Katniss/Katniss.apk \
+for f in $OLD/system/app/Katniss/Katniss.apk \
          /data/media/0/Download/*.apk /data/media/0/Downloader/*.apk /data/media/0/*.apk; do
   [ -f "$f" ] && [ "$(stat -c %s "$f")" = $APK_SIZE ] || continue
   [ "$(sha256sum "$f" | cut -d' ' -f1)" = $APK_SHA256 ] || continue
@@ -45,9 +46,16 @@ APP=$MODPATH/system/app/Katniss
 mkdir -p "$APP/lib/arm"
 cp "$APK" "$APP/Katniss.apk" || abort "! Could not copy the APK"
 unzip -qoj "$APK" 'lib/armeabi-v7a/*' -d "$APP/lib/arm" || abort "! Could not unpack the APK's libraries"
+# An update keeps the settings.
+for f in mic.conf sound.conf; do
+  [ -f "$OLD/$f" ] && cp "$OLD/$f" "$MODPATH/$f"
+done
 set_perm_recursive "$MODPATH/system" 0 0 0755 0644
 set_perm "$MODPATH/service.sh" 0 0 0755
+set_perm "$MODPATH/action.sh" 0 0 0755
 set_perm "$MODPATH/voicekey" 0 0 0755
 
 ui_print "- Restart the Cube, then hold the Alexa button and talk into the remote"
 ui_print "- Khoi dong lai Cube, roi giu nut Alexa va noi vao remote"
+ui_print "- This module's action turns the opening sound off or on"
+ui_print "- Thao tac (Action) cua module de tat hoac bat tieng khi mo Google"

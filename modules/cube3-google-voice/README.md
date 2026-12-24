@@ -30,7 +30,10 @@ Updates reuse the copy inside the installed module, so the APK in `Download` is 
 
 ## Settings
 
-`mic.conf` in the module folder (`/data/adb/modules/cube3_google_voice`) holds `remote` (default, as described above) or `cube`, which always listens through the Cube and has not been tested. It is read when Google Voice Search starts, and an update resets it.
+- **Opening sound:** run the module's **Action** (in the Cube3 Module Store or Magisk) to turn off the sound Google makes when it opens, and again to turn it back on. It works at once, without a restart. From a shell: `sh /data/adb/modules/cube3_google_voice/action.sh on` (or `off`, `status`). It is on after install. *Tiếng Việt:* chạy **Action** của module để tắt hoặc bật lại tiếng "bing" khi mở Google.
+- **Microphone:** `mic.conf` in the module folder (`/data/adb/modules/cube3_google_voice`) holds `remote` (default, as described above) or `cube`, which always listens through the Cube and has not been tested. It is read when Google Voice Search starts.
+
+An update keeps both settings.
 
 Removing the module and restarting gives the button back to Alexa.
 
@@ -39,6 +42,7 @@ Removing the module and restarting gives the button back to Alexa.
 - **Permission.** At every boot Fire OS takes the microphone permission away from apps that are not system apps. The module adds the app as a system app and grants the permission.
 - **Button.** `jni/voicekey.cpp` watches the button and opens Google Voice Search as it goes down, ending the screensaver first. It sets `debug.ignore.search_intent`, which makes Fire OS skip Alexa for that button. When it is not running, the button belongs to Alexa again.
 - **Microphone.** Fire OS connects the app to the remote, which only sends sound while the button is held. `jni/google_voice.cpp` is a Zygisk library, loaded into Google Voice Search only. It adds silence once the remote stops sending, so Google knows you have finished, and switches to the Cube's microphones when the button is not held.
+- **Opening sound.** When it is off, the same library hands the app `silence.wav` in place of its own `voice_open.wav`. The APK is not changed, and the app's other sounds stay.
 
 ## Build
 

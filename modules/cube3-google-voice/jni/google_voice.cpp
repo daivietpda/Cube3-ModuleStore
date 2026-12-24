@@ -11,6 +11,7 @@
 #include <jni.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/system_properties.h>
 #include <time.h>
 #include <unistd.h>
@@ -22,14 +23,18 @@
 static constexpr char kPackage[] = "com.google.android.katniss";
 static constexpr jint kGetDevicesInputs = 1;  // AudioManager.GET_DEVICES_INPUTS
 static constexpr jint kTypeBuiltinMic = 15;   // AudioDeviceInfo.TYPE_BUILTIN_MIC
+static constexpr jlong kOpenSoundBytes = 12722;  // res/raw/voice_open.wav, no other sound has this size
 
 static constexpr long long kHeldMs = 3000;  // a finished press still counts this long
 static constexpr long long kGapMs = 300;    // no sound from the remote for this long: released
 
 using NativeStart = jint (*)(JNIEnv *, jobject, jint, jint);
 using NativeRead = jint (*)(JNIEnv *, jobject, jbyteArray, jint, jint, jboolean);
+using NativeLoad = jint (*)(JNIEnv *, jobject, jobject, jlong, jlong, jint);
 static NativeStart orig_start = nullptr;
 static NativeRead orig_read = nullptr;
+static NativeLoad orig_load = nullptr;
+static int silence_fd = -1;  // silence.wav, while the opening sound is off
 static bool remote_allowed = false;
 static volatile bool from_remote = false;
 static volatile jint sample_rate = 16000;
@@ -143,6 +148,23 @@ static jint hooked_start(JNIEnv *env, jobject self, jint sync_event, jint sessio
     return orig_start(env, self, sync_event, session);
 }
 
+// Loads silence.wav in place of the opening sound, so Katniss carries on as usual.
+static jint hooked_load(JNIEnv *env, jobject self, jobject fd, jlong offset, jlong length, jint priority) {
+    struct stat st;
+    if (length == kOpenSoundBytes && !fstat(silence_fd, &st)) {
+        jclass cls = env->FindClass("java/io/FileDescriptor");
+        jobject silence = env->NewObject(cls, env->GetMethodID(cls, "<init>", "()V"));
+        jfieldID descriptor = env->GetFieldID(cls, "descriptor", "I");
+        if (!failed(env, "FileDescriptor")) {
+            env->SetIntField(silence, descriptor, silence_fd);
+            jint id = orig_load(env, self, silence, 0, st.st_size, priority);
+            LOG("opening sound replaced by silence: %s", id ? "ok" : "FAILED");
+            return id;
+        }
+    }
+    return orig_load(env, self, fd, offset, length, priority);
+}
+
 class GoogleVoice : public zygisk::ModuleBase {
 public:
     void onLoad(zygisk::Api *a, JNIEnv *e) override { api = a; env = e; }
@@ -156,7 +178,14 @@ public:
             main_process = target && name[n] == '\0';
             env->ReleaseStringUTFChars(args->nice_name, name);
         }
-        if (main_process) remote_allowed = !cube_mic_only();
+        // mic.conf: "remote" (default) listens to the remote while its button is held
+        // and to the Cube otherwise, "cube" always listens to the Cube.
+        if (main_process) remote_allowed = !conf_is("mic.conf", "cube");
+        // sound.conf: "off" silences the sound Katniss makes when it opens.
+        if (target && conf_is("sound.conf", "off")) {
+            silence_fd = open_file("silence.wav");
+            if (silence_fd >= 0) api->exemptFd(silence_fd);
+        }
         if (!target) api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
     }
 
@@ -170,22 +199,41 @@ public:
         // Without the read hook the remote would leave Google waiting for silence.
         if (!orig_read) remote_allowed = false;
         LOG("AudioRecord hooks: start %s, read %s", orig_start ? "ok" : "FAILED", orig_read ? "ok" : "FAILED");
-        if (!orig_start && !orig_read) api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
+        if (silence_fd >= 0) hook_sounds();
+        if (!orig_start && !orig_read && !orig_load) api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
     }
 
 private:
-    // mic.conf: "remote" (default) listens to the remote while its button is held
-    // and to the Cube otherwise, "cube" always listens to the Cube.
-    bool cube_mic_only() {
+    void hook_sounds() {
+        // Looking up a method initialises SoundPool, which registers the functions to hook.
+        static constexpr char kLoad[] = "(Ljava/io/FileDescriptor;JJI)I";
+        jclass pool = env->FindClass("android/media/SoundPool");
+        if (failed(env, "find SoundPool")) return;
+        env->GetMethodID(pool, "_load", kLoad);
+        if (failed(env, "SoundPool._load lookup")) return;
+        JNINativeMethod m[] = {{"_load", kLoad, (void *) hooked_load}};
+        api->hookJniNativeMethods(env, "android/media/SoundPool", m, 1);
+        orig_load = (NativeLoad) m[0].fnPtr;
+        if (!orig_load) LOG("SoundPool hook FAILED");
+    }
+
+    // Opens a file in the module folder.
+    int open_file(const char *file) {
         int dir = api->getModuleDir();
-        if (dir < 0) return false;
-        int fd = openat(dir, "mic.conf", O_RDONLY | O_CLOEXEC);
+        if (dir < 0) return -1;
+        int fd = openat(dir, file, O_RDONLY | O_CLOEXEC);
         close(dir);
+        return fd;
+    }
+
+    // Whether a settings file in the module folder starts with this value.
+    bool conf_is(const char *file, const char *value) {
+        int fd = open_file(file);
         if (fd < 0) return false;
         char buf[16] = {};
         ssize_t n = read(fd, buf, sizeof(buf) - 1);
         close(fd);
-        return n > 0 && !strncmp(buf, "cube", 4);
+        return n > 0 && !strncmp(buf, value, strlen(value));
     }
 
     zygisk::Api *api = nullptr;
