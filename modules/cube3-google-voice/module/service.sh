@@ -1,0 +1,18 @@
+#!/system/bin/sh
+MODDIR=${0%/*}
+PKG=com.google.android.katniss
+# Magisk runs this script twice on the Cube: one copy is enough.
+exec 9>/dev/.cube3_google_voice.lock
+flock -n 9 || exit 0
+
+until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done
+pm path $PKG >/dev/null 2>&1 || exit 0
+# Fire OS keeps the microphone permission of system apps, but does not grant it.
+pm grant $PKG android.permission.RECORD_AUDIO
+
+# Give the button back to Alexa whenever voicekey is not running.
+while [ -x "$MODDIR/voicekey" ]; do
+  "$MODDIR/voicekey"
+  setprop debug.ignore.search_intent false
+  sleep 5
+done

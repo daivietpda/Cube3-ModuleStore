@@ -1,0 +1,47 @@
+# Fire TV Cube 3 - Google Voice Search
+
+A Magisk module for the Fire TV Cube 3rd gen (`gazelle`) that makes the remote's Alexa button open Google Voice Search 2.2 instead of Alexa. Used on one Cube 3 (Fire OS PS7718.5826N, Magisk 30.7); marked experimental in the store catalog.
+
+- **Hold the button and talk into the remote**, as with Alexa. This also works with the Cube's own microphones muted, from the screensaver and while the Cube is asleep.
+- **Tap the button (under half a second)** and Google listens through the Cube's own microphones instead.
+- Saying "Alexa" to the Cube still calls Alexa.
+
+Google Play Services is not needed.
+
+## Install
+
+**Google's app is not included.** You need your own APK of Google Voice Search 2.2 for Android TV:
+
+| | |
+| --- | --- |
+| Package | `com.google.android.katniss` |
+| Version | 2.2.0.138699360 (32-bit ARM) |
+| SHA-256 | `afdfc6adf679dc094a24285c85b7bcd1f3bed7b11f04fc037332c320af85fa4e` |
+
+1. Put the APK in the Cube's `Download` folder. Any file name will do. **Do not install it**: as a normal app it gets no microphone.
+2. Turn on Zygisk, install the module from the Cube3 Module Store or Magisk, and restart. The installer checks the APK, copies it and stops if it is missing or another version.
+3. If the button does nothing right after a restart, press any other key first so the remote reconnects.
+
+Updates reuse the copy inside the installed module, so the APK in `Download` is only needed once.
+
+*Tiếng Việt:* Zip không kèm app của Google. Chép APK Google Voice Search 2.2 (đúng bản ở bảng trên) vào thư mục `Download` của Cube, **không cài APK đó**, rồi cài module và khởi động lại. Giữ nút Alexa và nói vào remote; bấm nhanh thì app nghe bằng micro trên thân Cube.
+
+## Settings
+
+`mic.conf` in the module folder (`/data/adb/modules/cube3_google_voice`) holds `remote` (default, as described above) or `cube`, which always listens through the Cube and has not been tested. It is read when Google Voice Search starts, and an update resets it.
+
+Removing the module and restarting gives the button back to Alexa.
+
+## How it works
+
+- **Permission.** At every boot Fire OS takes the microphone permission away from apps that are not system apps. The module adds the app as a system app and grants the permission.
+- **Button.** `jni/voicekey.cpp` watches the button and opens Google Voice Search as it goes down, ending the screensaver first. It sets `debug.ignore.search_intent`, which makes Fire OS skip Alexa for that button. When it is not running, the button belongs to Alexa again.
+- **Microphone.** Fire OS connects the app to the remote, which only sends sound while the button is held. `jni/google_voice.cpp` is a Zygisk library, loaded into Google Voice Search only. It adds silence once the remote stops sending, so Google knows you have finished, and switches to the Cube's microphones when the button is not held.
+
+## Build
+
+`./build.sh` makes the zip in `dist/`. It needs the Android NDK and python3.
+
+## License
+
+MIT, see [LICENSE](LICENSE). `jni/zygisk.hpp` is John Wu's Zygisk API header under its own license. Google Voice Search belongs to Google and is not part of this repository. This project is not affiliated with Google or Amazon.
