@@ -1,6 +1,12 @@
 # Fire TV Cube 3 - Internal Speaker (test build)
 
-**Not heard on a real Cube yet.** This branch holds the test build only; it is not in the store catalog.
+**Test build, heard on one Cube 3** (Fire OS 7.7.1.8, Magisk 30.7). It is not in the store catalog.
+
+Reported on that Cube with the speaker on:
+
+- YouTube plays from the Cube and the TV goes silent. Off brings the sound back to the TV.
+- A Dolby film in Nuvio plays from the Cube.
+- Spotify pauses when the TV is turned off; pressing play on the phone wakes the Cube and continues there. It also plays with the HDMI cable unplugged.
 
 A Magisk module for the Fire TV Cube 3rd gen (`gazelle`) that sends media sound to the Cube's own speaker, and back to the TV, with the module's **Action** button. It changes nothing in `/system` or `/vendor`. It is off after install.
 
@@ -24,7 +30,7 @@ Then install the zip in `dist/`, restart, and:
 adb shell su -c "sh /data/adb/modules/cube3_speaker/action.sh on"      # or off, status
 ```
 
-To check: sound from the speaker, the TV silent or not, volume keys, HDMI replug, sleep and wake, off, disable, remove, and DD/DD+ sound with Fire TV AV installed (a bitstream cannot play on the speaker, so the player may need PCM).
+Still to check: disable, remove, and Dolby in other players (a bitstream cannot play on the speaker, so a player may need PCM).
 
 ## Build and test
 
