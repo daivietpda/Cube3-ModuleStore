@@ -1,6 +1,6 @@
 id=cube3_google_voice
 name=Fire TV Cube 3 - Google Voice Search
-version=v0.4.0
-versionCode=10
+version=v0.4.1
+versionCode=11
 author=daivietpda
-description=The remote's Alexa button opens Google Voice Search 2.2 instead of Alexa. Hold it and talk into the remote, or tap it and talk to the Cube. The action turns the opening sound off or on. Needs Zygisk and the Google Voice Search 2.2 APK in the Download folder (Downloader app code 7088764).
+description=The remote's Alexa button opens Google Voice Search 2.2 instead of Alexa. Hold it and talk into the remote, or tap it and talk to the Cube. The action turns the opening sound off or on. Needs Zygisk and the Google Voice Search 2.2 APK on the Cube (Downloader app code 7088764).

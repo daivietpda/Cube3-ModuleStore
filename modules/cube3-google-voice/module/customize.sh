@@ -3,7 +3,8 @@
 [ "$API" -ge 28 ] || abort "! Needs Fire OS 7 or newer"
 
 # Google's app is not in this zip. Use the user's own copy of exactly version 2.2:
-# from the module that is already installed, or from the Download folder.
+# from the module that is already installed, or from any folder of the storage
+# (the Downloader app saves to Download/Downloader).
 PKG=com.google.android.katniss
 CODE=7088764  # Downloader app code for its APKMirror page, see README.md
 APK_SIZE=28859021
@@ -12,28 +13,25 @@ APK_SHA256=afdfc6adf679dc094a24285c85b7bcd1f3bed7b11f04fc037332c320af85fa4e
 case "$(pm path $PKG 2>/dev/null)" in
   *:/data/*)
     ui_print "! Google Voice Search is installed as a normal app, which gets no microphone."
-    ui_print "! Uninstall it, keep its APK in the Download folder, then install this module again."
+    ui_print "! Uninstall it, keep its APK on the Cube, then install this module again."
     ui_print "! No APK left? Get it with code $CODE in the Downloader app."
-    ui_print "! Hay go app Google Voice Search, giu file APK trong thu muc Download, roi cai lai module."
+    ui_print "! Hay go app Google Voice Search, giu lai file APK tren Cube, roi cai lai module."
     ui_print "! Neu khong con file APK: nhap ma $CODE trong app Downloader de tai lai."
     abort "! Google Voice Search must be uninstalled first" ;;
 esac
 
 OLD=/data/adb/modules/cube3_google_voice
-APK=
-for f in $OLD/system/app/Katniss/Katniss.apk \
-         /data/media/0/Download/*.apk /data/media/0/Downloader/*.apk /data/media/0/*.apk; do
-  [ -f "$f" ] && [ "$(stat -c %s "$f")" = $APK_SIZE ] || continue
-  [ "$(sha256sum "$f" | cut -d' ' -f1)" = $APK_SHA256 ] || continue
-  APK=$f
+APK=$(find $OLD/system/app/Katniss /data/media/0 -type f -size ${APK_SIZE}c 2>/dev/null | while IFS= read -r f; do
+  [ "$(sha256sum < "$f" | cut -d' ' -f1)" = $APK_SHA256 ] || continue
+  echo "$f"
   break
-done
+done)
 if [ -z "$APK" ]; then
-  ui_print "! This module needs the Google Voice Search 2.2 APK in the Cube's Download folder."
+  ui_print "! This module needs the Google Voice Search 2.2 APK on the Cube."
   ui_print "! 1. In the Downloader app, enter code $CODE and download the APK (from APKMirror)."
   ui_print "! 2. Do not install it and do not delete it."
   ui_print "! 3. Install this module again."
-  ui_print "! Can co APK Google Voice Search 2.2 trong thu muc Download cua Cube."
+  ui_print "! Can co file APK Google Voice Search 2.2 tren Cube."
   ui_print "! 1. Mo app Downloader, nhap ma $CODE, tai APK (tu APKMirror)."
   ui_print "! 2. Khong cai va khong xoa file do."
   ui_print "! 3. Cai lai module nay."

@@ -20,13 +20,13 @@ Google Play Services is not needed.
 | Download | [APKMirror](https://www.apkmirror.com/apk/google-inc/google-app-for-android-tv-android-tv/google-app-for-android-tv-android-tv-2-2-2-0-138699360-release/google-app-for-android-tv-2-2-0-138699360-android-apk-download/) |
 | Downloader app code | **`7088764`** (opens the APKMirror page above) |
 
-1. On the Cube, open the Downloader app, enter **`7088764`** and download the APK from the page that opens. **Do not install it, and do not delete it**: as a normal app it gets no microphone. From a computer, copy the APK to the Cube's `Download` folder instead. Any file name will do.
+1. On the Cube, open the Downloader app, enter **`7088764`** and download the APK from the page that opens. **Do not install it, and do not delete it**: as a normal app it gets no microphone. You do not have to move it: the installer finds it in any folder and under any name. You can also copy the APK over from a computer.
 2. Turn on Zygisk, install the module from the Cube3 Module Store or Magisk, and restart. The installer checks the APK, copies it and stops if it is missing or another version.
 3. If the button does nothing right after a restart, press any other key first so the remote reconnects.
 
-Updates reuse the copy inside the installed module, so the APK in `Download` is only needed once.
+Updates reuse the copy inside the installed module, so the downloaded APK is only needed once.
 
-*Tiếng Việt:* Zip không kèm app của Google. Trên Cube, mở app Downloader, nhập mã **`7088764`** rồi tải APK Google Voice Search 2.2 từ trang APKMirror hiện ra. **Không cài và không xoá file APK đó.** Sau đó cài module và khởi động lại. Giữ nút Alexa và nói vào remote; bấm nhanh thì app nghe bằng micro trên thân Cube.
+*Tiếng Việt:* Zip không kèm app của Google. Trên Cube, mở app Downloader, nhập mã **`7088764`** rồi tải APK Google Voice Search 2.2 từ trang APKMirror hiện ra. **Không cài và không xoá file APK đó**, cũng không cần chép đi đâu: trình cài tự tìm thấy. Sau đó cài module và khởi động lại. Giữ nút Alexa và nói vào remote; bấm nhanh thì app nghe bằng micro trên thân Cube.
 
 ## Settings
 
