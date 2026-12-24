@@ -200,18 +200,18 @@
         "en": "Made by daivietpda. Google Voice Search belongs to Google and is not included.",
         "vi": "Tác giả daivietpda. Google Voice Search là của Google và không kèm trong module."
       },
-      "version": "v0.3.0",
-      "versionCode": 8,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-google-voice-v0.3.0/cube3-google-voice-v0.3.0.zip",
-      "sha256": "df929a2fa38955ac06ea15689fcfc1f570bc5e41c0d3ddbe3ff034788eea89b0",
-      "size": 21849,
+      "version": "v0.3.1",
+      "versionCode": 9,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-google-voice-v0.3.1/cube3-google-voice-v0.3.1.zip",
+      "sha256": "f868e773be806d93c45c7690c1784521c773d249e3858fd5fa1b0a15430fb754",
+      "size": 22040,
       "devices": ["gazelle"],
       "requires": ["zygisk"],
       "conflicts": [],
       "minMagisk": 30000,
       "notes": {
-        "en": "Before installing, put the Google Voice Search 2.2 APK (com.google.android.katniss 2.2.0.138699360) in the Cube's Download folder, without installing it. Restart the Cube after installing the module. If the button does nothing after a restart, press another key first so the remote reconnects.",
-        "vi": "Trước khi cài, chép APK Google Voice Search 2.2 (com.google.android.katniss 2.2.0.138699360) vào thư mục Download của Cube, không cài APK đó. Cài module xong thì khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại."
+        "en": "Before installing, open the Downloader app, enter code 7088764 and download the Google Voice Search 2.2 APK (from APKMirror). Do not install it and do not delete it. Then install this module and restart the Cube. If the button does nothing after a restart, press another key first so the remote reconnects.",
+        "vi": "Trước khi cài, mở app Downloader, nhập mã 7088764 và tải APK Google Voice Search 2.2 (từ APKMirror). Không cài và không xoá file APK đó. Sau đó cài module này rồi khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại."
       },
       "status": "experimental"
     }
