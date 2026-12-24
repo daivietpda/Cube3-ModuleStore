@@ -22,6 +22,7 @@ A small store app for the **Amazon Fire TV Cube 3rd gen (gazelle)** rooted with 
 | Stremio DV FEL | kushmint, daivietpda | GPL-2.0-or-later | [Cube3-StremioPatchModule](https://github.com/daivietpda/Cube3-StremioPatchModule) |
 | Kodi DV FEL | kushmint, daivietpda | GPL-2.0-or-later | [Cube3-KodiPatchModule](https://github.com/daivietpda/Cube3-KodiPatchModule) |
 | Vietnamese language & region (vi-VN) | daivietpda | MIT | [Cube3-ViVnLocaleModule](https://github.com/daivietpda/Cube3-ViVnLocaleModule) |
+| Internal Speaker (test build) | daivietpda | MIT | [modules/cube3-speaker](modules/cube3-speaker) |
 
 The store does not rehost anyone's zip. It downloads the exact file from the author's release and credits the author on the module page. The FEL modules need Fire TV AV (for `dvfel.ko`) and Zygisk.
 

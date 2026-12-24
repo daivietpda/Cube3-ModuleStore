@@ -1,6 +1,6 @@
 # Fire TV Cube 3 - Internal Speaker (test build)
 
-**Test build, heard on one Cube 3** (Fire OS 7.7.1.8, Magisk 30.7). It is not in the store catalog.
+**Test build, heard on one Cube 3** (Fire OS 7.7.1.8, Magisk 30.7). It is in the store catalog, marked experimental.
 
 Reported on that Cube with the speaker on:
 

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-20",
+  "updated": "2026-12-24",
   "modules": [
     {
       "id": "firetv_passthrough",
@@ -154,6 +154,36 @@
         "vi": "Khởi động lại Cube sau khi cài để mọi app nhận ngôn ngữ mới."
       },
       "status": "stable"
+    },
+    {
+      "id": "cube3_speaker",
+      "name": { "en": "Internal Speaker", "vi": "Loa trong" },
+      "description": {
+        "en": "Plays the Cube's sound on its own speaker instead of the TV, switched on or off with the module's action button. Works with the TV off or HDMI unplugged. Off after install. Nothing in /system is changed.",
+        "vi": "Phát âm thanh của Cube ra loa trong thay vì TV, bật hoặc tắt bằng nút thao tác của module. Dùng được cả khi tắt TV hoặc rút HDMI. Mặc định tắt sau khi cài. Không sửa /system."
+      },
+      "category": "audio",
+      "author": "daivietpda",
+      "license": "MIT",
+      "source": "https://github.com/daivietpda/Cube3-ModuleStore/tree/main/modules/cube3-speaker",
+      "credits": {
+        "en": "Made by daivietpda. larecrue701's firetv-cube-speaker-persistence (MIT) first documented the audio call it uses.",
+        "vi": "Tác giả daivietpda. Dự án firetv-cube-speaker-persistence (MIT) của larecrue701 là nơi đầu tiên mô tả lệnh âm thanh mà module dùng."
+      },
+      "version": "v0.1.0-test2",
+      "versionCode": 2,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-speaker-v0.1.0-test2/cube3-speaker-v0.1.0-test2.zip",
+      "sha256": "20cb33005ac5e8be81b42b4698c9be0111059501a01738660beb27fed8895072",
+      "size": 5913,
+      "devices": ["gazelle"],
+      "requires": [],
+      "conflicts": [],
+      "minMagisk": 30000,
+      "notes": {
+        "en": "Restart the Cube after installing, then run the module's action to switch the speaker on; run it again to send sound back to the TV. If it is left on, it stays on after a restart. If a film is silent, set the player to PCM.",
+        "vi": "Khởi động lại Cube sau khi cài, rồi chạy thao tác của module để bật loa; chạy lần nữa để trả tiếng về TV. Nếu để bật, loa vẫn bật sau khi khởi động lại. Nếu xem phim mà không có tiếng, chuyển trình phát sang PCM."
+      },
+      "status": "experimental"
     }
   ]
 }
