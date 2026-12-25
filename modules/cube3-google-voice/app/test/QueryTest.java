@@ -36,6 +36,41 @@ public final class QueryTest {
             {"???", ""},
         };
         for (String[] t : titles) is(t[1], Query.title(t[0]), t[0]);
+        String[][] videos = {
+            {"mở bài nỗi buồn đêm đông", "nỗi buồn đêm đông"},
+            {"Mở bài hát Nỗi Buồn Đêm Đông", "nỗi buồn đêm đông"},
+            {"mở video siêu nhân điện quang", "siêu nhân điện quang"},
+            {"mở video clip hài hoài linh", "hài hoài linh"},
+            {"xem video cách nấu phở", "cách nấu phở"},
+            {"hãy mở cho tôi bài diễm xưa", "diễm xưa"},
+            {"cho tôi nghe bài diễm xưa", "diễm xưa"},
+            {"bật nhạc vàng", "nhạc vàng"},
+            {"mở nhạc đỏ karaoke", "nhạc đỏ karaoke"},
+            {"nghe nhạc trịnh công sơn", "nhạc trịnh công sơn"},
+            {"mở karaoke duyên phận", "karaoke duyên phận"},
+            {"nghe nỗi buồn đêm đông", "nỗi buồn đêm đông"},
+            {"mở nhạc", "nhạc"},
+            {"mở phim bố già trên youtube", "phim bố già"},
+            {"nỗi buồn đêm đông trên YouTube", "nỗi buồn đêm đông"},
+            {"mở bài diễm xưa trên youtube", "diễm xưa"},
+            {"mở video vtv1", "vtv1"},
+            {"play the song yesterday", "yesterday"},
+            {"play song hotel california", "hotel california"},
+            {"play the video baby shark", "baby shark"},
+            {"play some music", "music"},
+            {"listen to hotel california", "hotel california"},
+            {"watch cat videos on youtube", "cat videos"},
+            // Not asked for, so everything stays as it was.
+            {"nỗi buồn đêm đông", ""}, {"nhạc vàng", ""}, {"nhạc đỏ karaoke", ""},
+            {"mở bài", ""}, {"mở bài hát", ""}, {"mở video", ""}, {"xem video clip", ""},
+            {"mở vtv1", ""}, {"mở kênh discovery", ""}, {"nghe kênh vov1", ""}, {"nghe vtv1", ""},
+            {"xem phim bố già", ""}, {"mở phim bố già", ""}, {"mở youtube", ""}, {"mở netflix", ""},
+            {"tìm bài hát diễm xưa", ""}, {"tìm diễm xưa trên youtube", ""}, {"nghe nói anh yêu em", ""},
+            {"play dirty", ""}, {"watch the movie matrix", ""}, {"videodrome", ""}, {"bài thơ", ""}, {"???", ""},
+        };
+        for (String[] v : videos) is(v[1], Query.video(v[0]), "video: " + v[0]);
+        is(true, Query.namesVideo("mở bài huế thương"), "a song");
+        is(false, Query.namesVideo("mở nhạc vàng"), "maybe a channel");
         is("squid game", Query.withoutVerb("find squid game"), "verb");
         is("avatar", Query.withoutVerb("tìm avatar"), "verb");
         is("dirty", Query.withoutVerb("play dirty"), "verb");

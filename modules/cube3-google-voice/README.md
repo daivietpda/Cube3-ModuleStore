@@ -8,7 +8,8 @@ A Magisk module for the Fire TV Cube 3rd gen (`gazelle`) that makes the remote's
 - Saying "Alexa" to the Cube still calls Alexa.
 - **Films open in Nuvio and Netflix:** next to the YouTube row, the results have a row of films for each of these apps that is on the Cube. See [Rows for apps](#rows-for-apps).
 - **TV channels open in TiviMate, FPT Play and TV360:** say "VTV1" and choose where to watch it, or have the channel open at once. See [TV channels](#tv-channels).
-- **Settings on the TV:** the module's Action opens a screen that turns each row, opening channels at once, "OK Google" and the opening sound on or off.
+- **Songs and videos play on YouTube:** say "mở bài diễm xưa", "mở video ..." or "play the song ...". See [YouTube](#youtube).
+- **Settings on the TV:** the module's Action opens a screen that turns each row, opening channels and videos at once, "OK Google" and the opening sound on or off.
 
 Google Play Services is not needed.
 
@@ -38,6 +39,7 @@ Run the module's **Action** in the Cube3 Module Store or Magisk. It opens the Vo
 
 - **Show results from:** one switch for each app that is on the Cube, see below. An app you install later shows up by itself, and one that is not there is not listed. *Other apps* opens Google's own list for apps that bring a search of their own, such as Spotify. The YouTube row comes from Google's servers and cannot be turned off.
 - **Open the channel at once:** off after install. Each press moves on to the next of TiviMate, FPT Play and TV360 that is on the Cube and has its row on, then back to off. See [TV channels](#tv-channels).
+- **Songs and videos:** play at once (after install), search in YouTube, or off; and in which YouTube app, when both are on the Cube. Only listed with a YouTube app. See [YouTube](#youtube).
 - **Say "OK Google":** off after install. See [OK Google](#ok-google).
 - **Sound when Google opens:** on after install. From a shell: `sh /data/adb/modules/cube3_google_voice/action.sh on` (or `off`, `status`).
 - **Microphone:** not in the app. `mic.conf` in the module folder (`/data/adb/modules/cube3_google_voice`) holds `remote` (default, as described above) or `cube`, which always listens through the Cube and has not been tested. It is read when Google Voice Search starts.
@@ -77,6 +79,7 @@ Where the rows come from:
 | metahub.space | the films in the list | posters |
 | netflix.com | the Netflix numbers of films in the list, only with the Netflix row on | whether your country has them |
 | tv360.vn | the numbers of films in the list, only with the TV360 row on; its list of channels is read once a week | whether TV360 still has them |
+| youtube.com | **the song or video you ask for**, without an account or a device name, only with *Play* on | the number of the first video |
 | [This repository](https://github.com/daivietpda/Cube3-ModuleStore/tree/main/modules/cube3-google-voice/app/assets) (raw.githubusercontent.com) | nothing about you; once a week, only the lists of FPT Play and TV360 that are on the Cube with their row on | FPT Play's channels, TV360's films |
 | The channel's logo address | nothing about you | logos; TiviMate's come from where your playlist says |
 | [Wikidata](https://www.wikidata.org) | nothing about you; a table of all films once a week, only with the Netflix row on | Netflix numbers |
@@ -98,6 +101,24 @@ An account or a plan that the app asks for is still needed.
 **Open the channel at once** (in the settings) skips the choice: say "VTV1" and it starts in the app you picked. Add "trên TV360" or "on FPT Play" to use another one for once. Only a name that is surely a channel does this: one with a number (VTV3, HTV7), a call sign (HBO, ANTV), or any channel after "kênh", "mở", "channel" or "open". Otherwise, and when several channels fit, you get the results as usual.
 
 *Tiếng Việt:* Nói tên kênh như "VTV1", "VTV ba", "kênh Discovery": TiviMate, FPT Play và TV360 có trên Cube được thêm một hàng kênh. Trong cài đặt, mục **Mở luôn kênh** cho chọn một app; từ đó nói "VTV1" là kênh mở ngay, không phải chọn. Muốn mở ở app khác thì nói thêm "trên TV360", "trên FPT Play"... TiviMate không cho app khác mở kênh nên module phải khởi động lại nó rồi bấm số kênh, mất khoảng 6 giây. Tài khoản và gói cước của từng app vẫn cần như bình thường.
+
+## YouTube
+
+Ask for a song or a video and YouTube plays it, without choosing from the results:
+
+- "mở bài ...", "mở bài hát ...", "mở video ...", "mở clip ...", also with *bật, phát, nghe, xem*
+- "bật nhạc vàng", "mở karaoke ...", "nghe ..."
+- "... trên YouTube"
+- in English "play the song ...", "play the video ...", "listen to ...", "... on YouTube"
+
+A name alone ("diễm xưa") shows the results as before, and so does "tìm bài hát ...". When opening channels at once is on, a channel of the same name comes first, unless you said *bài*, *video* or *YouTube*.
+
+The settings have two choices:
+
+- **Play, Search or Off.** *Play* starts the first video that YouTube finds. YouTube's app has no link for that and only shows its search, so the module asks YouTube's search itself, as its web site does, and opens the video by its number. *Search* opens the search inside the YouTube app. Without an answer from YouTube, *Play* opens the search too.
+- **Open with**, when both apps are on the Cube: YouTube for Fire TV (`com.amazon.firetv.youtube`) or for Google TV (`com.google.android.youtube.tv`).
+
+*Tiếng Việt:* Nói "mở bài ...", "mở video ...", "nghe ...", "bật nhạc ..." hoặc thêm "trên YouTube". Trong cài đặt, mục **Bài hát và video**, chọn **Tự phát** (phát ngay video đầu tiên), **Tìm kiếm** (mở trang tìm kiếm trong YouTube) hoặc **Tắt**, và chọn mở bằng YouTube Fire TV hay YouTube Google TV. Chỉ nói tên thì vẫn hiện kết quả để chọn.
 
 ## How it works
 

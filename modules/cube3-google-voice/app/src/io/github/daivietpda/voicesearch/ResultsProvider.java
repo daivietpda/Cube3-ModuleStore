@@ -33,6 +33,8 @@ public final class ResultsProvider extends ContentProvider {
         } catch (NumberFormatException e) {
             // Google always sends one; keep the default for others.
         }
+        // What YouTube is to play is for no other row, and everything else is not for YouTube.
+        if (Row.VIDEO.takes(getContext(), path.get(2)) != (row == Row.VIDEO)) return cards;
         Log.i(TAG, row.path + " asked");
         row.find(getContext(), path.get(2), limit, cards);
         Log.i(TAG, row.path + " answers with " + cards.getCount());

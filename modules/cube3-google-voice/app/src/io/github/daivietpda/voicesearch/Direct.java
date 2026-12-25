@@ -57,17 +57,32 @@ final class Direct {
         prefs(context).edit().putString("direct", next < rows.size() ? rows.get(next).path : "").apply();
     }
 
-    /** Whether this row is to open the channel now. "VTV1 trên TV360" names the app itself. */
-    static synchronized boolean wants(Context context, ChannelRow row, String words) {
+    /** The row that is to open a channel for these words, or null. "VTV1 trên TV360" names the app itself. */
+    private static ChannelRow chosen(Context context, String words) {
         ChannelRow chosen = chosen(context);
-        if (chosen == null) return false;
+        if (chosen == null) return null;
         String named = Query.app(words);
-        for (ChannelRow choice : choices(context)) if (choice.path.equals(named)) chosen = choice;
-        if (chosen != row) return false;
+        for (ChannelRow choice : choices(context)) if (choice.path.equals(named)) return choice;
+        return chosen;
+    }
+
+    /** Whether this row is to open the channel now. */
+    static boolean wants(Context context, ChannelRow row, String words) {
+        return chosen(context, words) == row && !again(words);
+    }
+
+    /** Whether these words open a channel. */
+    static boolean takes(Context context, String words) {
+        ChannelRow row = chosen(context, words);
+        return row != null && row.has(context, words);
+    }
+
+    /** Whether the same was asked just now. */
+    static synchronized boolean again(String words) {
         long now = SystemClock.elapsedRealtime();
         boolean again = words.equals(lastWords) && now - lastTime < AGAIN_MS;
         lastWords = words;
         lastTime = now;
-        return !again;
+        return again;
     }
 }

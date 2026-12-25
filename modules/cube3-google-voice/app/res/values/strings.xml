@@ -39,6 +39,17 @@
     <string name="direct_on">Say \"VTV1\" or \"open channel Discovery\": it opens in this app without choosing.</string>
     <string name="direct_other">Add \"on %s\" to use that app for once.</string>
     <string name="direct_none">Switch on the row of an app with TV channels, above</string>
+    <string name="row_video">Songs and videos</string>
+    <string name="youtube_amazon">YouTube Fire TV</string>
+    <string name="youtube_google">YouTube Google TV</string>
+    <string name="video">When you say \"play the song …\"</string>
+    <string name="video_play">Play</string>
+    <string name="video_search">Search</string>
+    <string name="video_play_detail">Also \"play the video …\" or \"listen to …\": YouTube plays the first video that it finds.</string>
+    <string name="video_search_detail">Also \"play the video …\" or \"listen to …\": opens the search in YouTube, where you choose.</string>
+    <string name="video_off_detail">Shows Google\'s results, as for everything else</string>
+    <string name="video_app">Open with</string>
+    <string name="video_app_detail">Both YouTube apps are on this device</string>
     <string name="missed">Could not find this channel in TiviMate. Please choose it there.</string>
     <string name="films_detail">Films and series, opened in %s</string>
     <string name="search_in">Search in %s</string>

@@ -34,6 +34,15 @@
     <string name="direct_on">Nói \"VTV1\" hoặc \"mở kênh Discovery\" là mở ngay trong app này.</string>
     <string name="direct_other">Thêm \"trên %s\" để mở ở app đó một lần.</string>
     <string name="direct_none">Hãy bật hàng của một app có kênh TV ở phía trên</string>
+    <string name="row_video">Bài hát và video</string>
+    <string name="video">Khi nói \"mở bài …\", \"mở video …\"</string>
+    <string name="video_play">Tự phát</string>
+    <string name="video_search">Tìm kiếm</string>
+    <string name="video_play_detail">Cả \"nghe …\", \"bật nhạc …\": YouTube phát ngay video đầu tiên tìm được.</string>
+    <string name="video_search_detail">Cả \"nghe …\", \"bật nhạc …\": mở trang tìm kiếm trong YouTube để bạn chọn.</string>
+    <string name="video_off_detail">Hiện kết quả của Google như khi tìm thứ khác</string>
+    <string name="video_app">Mở bằng</string>
+    <string name="video_app_detail">Máy này có cả hai app YouTube</string>
     <string name="missed">Không tìm thấy kênh này trong TiviMate. Hãy chọn trong app.</string>
     <string name="films_detail">Phim lẻ và phim bộ, mở trong %s</string>
     <string name="search_in">Tìm trong %s</string>

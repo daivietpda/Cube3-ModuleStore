@@ -33,6 +33,9 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
     private View noRows;
     private View channels;
     private Line direct;
+    private View videos;
+    private Line video;
+    private Line videoApp;
     private Line wake;
     private Line sound;
     private Boolean soundOn;
@@ -155,6 +158,25 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
             }
         });
 
+        videos = heading(Row.VIDEO.label);
+        video = add(new Line(getString(R.string.video)));
+        video.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Row.VIDEO.chooseNext(SettingsActivity.this);
+                showVideo();
+            }
+        });
+        videoApp = add(new Line(getString(R.string.video_app)));
+        videoApp.detail.setText(R.string.video_app_detail);
+        videoApp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                VideoRow.otherApp(SettingsActivity.this);
+                showVideo();
+            }
+        });
+
         heading(R.string.general);
         wake = add(new Line(getString(R.string.wake)));
         wake.setOnClickListener(new View.OnClickListener() {
@@ -190,6 +212,10 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         channels.setVisibility(Direct.hasApp(this) ? View.VISIBLE : View.GONE);
         direct.setVisibility(channels.getVisibility());
         showDirect();
+        videos.setVisibility(Row.VIDEO.app(this) != null ? View.VISIBLE : View.GONE);
+        video.setVisibility(videos.getVisibility());
+        videoApp.setVisibility(VideoRow.hasBoth(this) ? View.VISIBLE : View.GONE);
+        showVideo();
         focusLine();
         WakeWordService.listen(new Runnable() {
             @Override
@@ -233,6 +259,12 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
                 : other == null ? getString(R.string.direct_on)
                 : getString(R.string.direct_on) + " " + getString(R.string.direct_other, other));
         direct.show(app != null, app != null ? app.app(this) : getString(R.string.off));
+    }
+
+    private void showVideo() {
+        video.detail.setText(Row.VIDEO.detail(this));
+        video.show(Row.VIDEO.isOn(this), Row.VIDEO.value(this));
+        videoApp.show(null, Row.VIDEO.app(this));
     }
 
     private void showWake() {

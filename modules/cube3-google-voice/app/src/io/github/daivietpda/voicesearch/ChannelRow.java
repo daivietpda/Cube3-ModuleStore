@@ -48,12 +48,24 @@ abstract class ChannelRow extends Row {
         return context.getString(detail);
     }
 
+    private List<Channels.Item> found(Context context, String words, int limit) {
+        return Channels.find(channels(context), Query.channel(words), limit);
+    }
+
+    private static Channels.Item meant(List<Channels.Item> found, String words) {
+        return Channels.sure(found, Query.channel(words), Query.asksForChannel(words));
+    }
+
+    /** Whether these words surely mean one of the channels. */
+    final boolean has(Context context, String words) {
+        return meant(found(context, words, 10), words) != null;
+    }
+
     @Override
     final void find(Context context, String words, int limit, MatrixCursor cards) {
         if (app(context) == null) return;
-        String said = Query.channel(words);
-        List<Channels.Item> found = Channels.find(channels(context), said, limit);
-        Channels.Item one = Channels.sure(found, said, Query.asksForChannel(words));
+        List<Channels.Item> found = found(context, words, limit);
+        Channels.Item one = meant(found, words);
         if (one != null && Direct.wants(context, this, words)) open(context, Uri.parse(link(one)));
         for (Channels.Item channel : found) {
             addCard(cards, channel.name, context.getString(channel.free ? R.string.channel : R.string.channel_plan),

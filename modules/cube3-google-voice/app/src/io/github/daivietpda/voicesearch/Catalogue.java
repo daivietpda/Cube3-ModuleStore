@@ -204,12 +204,22 @@ final class Catalogue {
     }
 
     static String download(String url, String type, String agent, int timeout) throws IOException {
+        return download(url, type, agent, timeout, null);
+    }
+
+    /** With a body, which is JSON, it posts that. */
+    static String download(String url, String type, String agent, int timeout, byte[] body) throws IOException {
         HttpURLConnection http = (HttpURLConnection) new URL(url).openConnection();
         try {
             http.setConnectTimeout(timeout);
             http.setReadTimeout(timeout);
             http.setRequestProperty("Accept", type);
             http.setRequestProperty("User-Agent", agent);
+            if (body != null) {
+                http.setRequestProperty("Content-Type", "application/json");
+                http.setDoOutput(true);
+                http.getOutputStream().write(body);
+            }
             if (http.getResponseCode() != 200) throw new IOException("HTTP " + http.getResponseCode());
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[16384];

@@ -34,6 +34,27 @@ final class Query {
     private static final Pattern CHANNEL_END = Pattern.compile(
             "(?: channel)?(?: trực tiếp| live| online)?$");
 
+    // What YouTube is to play. A song or a video that is called so: "mở bài ...", "xem video ...".
+    private static final String ASK = "^(?:(?:hãy|làm ơn|cho tôi|cho mình|please) )*";
+    private static final String TO = "(?: (?:cho tôi|cho mình|giúp tôi|giúp mình|me))?";
+    private static final Pattern VIDEO = Pattern.compile(ASK
+            + "(?:(?:mở|bật|phát|nghe|xem|coi|chiếu)" + TO + " (?:một |1 )?"
+            + "(?>bài hát|bài nhạc|bài|ca khúc|video clip|video|clip)"
+            + "|(?:play|watch|open|listen to|put on)" + TO + " (?:the |a |some )?"
+            + "(?>music videos?|songs?|tracks?|videos?|clips?)) (.+)$");
+    // Music without a name, whose kind is part of what to look for: "bật nhạc vàng".
+    private static final Pattern MUSIC = Pattern.compile(ASK
+            + "(?:(?:mở|bật|phát|nghe)" + TO + "|(?:play|listen to|put on)" + TO + "(?: some)?) "
+            + "((?:nhạc|ca nhạc|karaoke|liên khúc|lk|album|playlist|mv|music)(?: .+)?)$");
+    // "Nghe nói ..." and the like start a sentence or a title.
+    private static final Pattern LISTEN = Pattern.compile(ASK
+            + "(?:nghe" + TO + " (?!(?:nói|đồn|như|rằng|lời|kể|đài)(?: |$))|listen to )(.+)$");
+    private static final Pattern YOUTUBE = Pattern.compile(
+            " (?:trên|trong|bằng|ở|on|in|with|from) (?:app |ứng dụng )?you ?tube$");
+    private static final Pattern YOUTUBE_VERB = Pattern.compile(ASK
+            + "(?:mở|bật|phát|nghe|xem|coi|chiếu|play|watch|open|listen to|put on)" + TO + " ");
+    private static final Pattern SEARCH = Pattern.compile(ASK + "(?:tìm|search|find)(?: .*)?$");
+
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
     private static final Pattern OTHER = Pattern.compile("[^\\p{L}\\p{N}]+");
     private static final Pattern SYMBOLS = Pattern.compile("[/\\\\?#%&\"“”\\s]+");
@@ -68,6 +89,24 @@ final class Query {
     /** Whether this is no film: "kênh discovery", "xem vtv1". */
     static boolean isChannel(String said) {
         return CALLED.matcher(clean(said)).matches() || Channels.isChannelName(channel(said));
+    }
+
+    /** Whether a song, a video or YouTube was named, so that no channel can be meant. */
+    static boolean namesVideo(String said) {
+        String text = clean(said);
+        return YOUTUBE.matcher(text).find() || VIDEO.matcher(text).matches();
+    }
+
+    /** What YouTube is to play, or "" when nothing was asked for: "mở bài diễm xưa" is "diễm xưa". */
+    static String video(String said) {
+        String text = clean(said);
+        String bare = YOUTUBE.matcher(text).replaceFirst("");
+        for (Pattern pattern : new Pattern[] {VIDEO, MUSIC, LISTEN}) {
+            Matcher asked = pattern.matcher(bare);
+            if (asked.matches()) return pattern == VIDEO || !isChannel(asked.group(1)) ? asked.group(1) : "";
+        }
+        if (bare.equals(text) || SEARCH.matcher(bare).matches()) return "";
+        return YOUTUBE_VERB.matcher(bare).replaceFirst("");
     }
 
     /** The app that was named, as "tivimate", "fpt play", "tv360" and so on, or "". */
