@@ -39,7 +39,7 @@ abstract class Row {
     /** Name of the installed app that opens the results, or null when there is none. */
     abstract String app(Context context);
 
-    /** What the row shows and where it opens, for the settings. */
+    /** What the row shows and where it opens, for the settings, which only list installed apps. */
     abstract String detail(Context context);
 
     /** Adds at most limit cards for these words. Runs in the background and may use the network. */

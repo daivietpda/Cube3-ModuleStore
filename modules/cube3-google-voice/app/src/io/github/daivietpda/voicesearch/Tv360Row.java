@@ -50,7 +50,7 @@ final class Tv360Row extends ChannelRow {
     void findMore(Context context, String words, int limit, MatrixCursor cards) {
         String title = Query.title(words);
         if (title.isEmpty() || Query.isChannel(words)) return;
-        List<Channels.Item> films = table(context, "tv360-films.tsv");
+        List<Channels.Item> films = storeTable(context, "tv360-films.tsv");
         List<Channels.Item> found = Channels.find(films, title, FILMS);
         if (found.isEmpty()) found = Channels.find(films, Query.withoutVerb(title), FILMS);
         List<String> pages = new ArrayList<>();

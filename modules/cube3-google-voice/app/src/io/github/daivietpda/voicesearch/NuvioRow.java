@@ -37,9 +37,7 @@ final class NuvioRow extends Row {
 
     @Override
     String detail(Context context) {
-        String app = app(context);
-        return app == null ? context.getString(R.string.not_installed, "Nuvio")
-                : context.getString(R.string.films_detail, app);
+        return context.getString(R.string.films_detail, app(context));
     }
 
     @Override

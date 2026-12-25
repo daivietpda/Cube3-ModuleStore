@@ -5,6 +5,7 @@
     <string name="off">Tắt</string>
     <string name="results">Hiện kết quả từ</string>
     <string name="not_installed">Chưa cài %s</string>
+    <string name="no_rows">Máy này chưa cài app nào được hỗ trợ. Khi bạn cài, hàng của app đó sẽ hiện ở đây.</string>
     <string name="others">App khác</string>
     <string name="others_detail">Các app có tìm kiếm riêng, như Spotify, trong cài đặt của Google</string>
     <string name="youtube_note">Hàng YouTube do chính Google đưa ra nên luôn hiện.</string>
@@ -23,8 +24,9 @@
     <string name="channels">Kênh TV</string>
     <string name="direct">Mở luôn kênh</string>
     <string name="direct_off">Nói \"VTV1\" rồi chọn trong kết quả</string>
-    <string name="direct_on">Nói \"VTV1\" hoặc \"mở kênh Discovery\" là mở ngay trong app này. Thêm \"trên TV360\" để mở ở app khác.</string>
-    <string name="direct_none">Cần có TiviMate, FPT Play hoặc TV360, và hàng của app đó đang bật</string>
+    <string name="direct_on">Nói \"VTV1\" hoặc \"mở kênh Discovery\" là mở ngay trong app này.</string>
+    <string name="direct_other">Thêm \"trên %s\" để mở ở app đó một lần.</string>
+    <string name="direct_none">Hãy bật hàng của một app có kênh TV ở phía trên</string>
     <string name="missed">Không tìm thấy kênh này trong TiviMate. Hãy chọn trong app.</string>
     <string name="films_detail">Phim lẻ và phim bộ, mở trong %s</string>
     <string name="search_in">Tìm trong %s</string>

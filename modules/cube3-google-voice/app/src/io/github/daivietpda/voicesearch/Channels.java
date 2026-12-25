@@ -6,7 +6,9 @@ import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -44,6 +46,7 @@ final class Channels {
         }
     }
 
+    private static final Pattern LINE = Pattern.compile("[A-Za-z0-9_-]{1,80}\t[^\t\r]{1,200}\t(?:https://[^\t\r ]{1,500})?\t[01]");
     private static final Pattern PARTS = Pattern.compile("\\s+[-–—]\\s+|[|:\\[\\]()]+");
     private static final Pattern QUALITY = Pattern.compile("(?i)\\b(?:hd|sd|fhd|uhd|4k|hevc|h265)\\b");
     private static final Pattern SIGN = Pattern.compile("[A-Z0-9+]{2,8}");
@@ -80,6 +83,21 @@ final class Channels {
             if (!item.keys.get(0).isEmpty()) items.add(item);
         }
         return items;
+    }
+
+    /**
+     * Refuses a downloaded list that is not whole: too short, a line that is no channel, or a
+     * number that comes twice. The numbers end up in links.
+     */
+    static void check(String table, int enough) throws IOException {
+        Set<String> seen = new HashSet<>();
+        for (String line : table.split("\n")) {
+            if (!LINE.matcher(line).matches()) throw new IOException("line " + (seen.size() + 1) + " is no channel");
+            if (!seen.add(line.substring(0, line.indexOf('\t')))) {
+                throw new IOException("line " + (seen.size() + 1) + " has a number of another");
+            }
+        }
+        if (seen.size() < enough) throw new IOException("only " + seen.size() + " lines");
     }
 
     /** 3 the same name, 2 starts with it, 1 has these words in it, 0 other. */

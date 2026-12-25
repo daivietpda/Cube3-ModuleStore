@@ -17,7 +17,7 @@ final class FptPlayRow extends ChannelRow {
 
     @Override
     List<Channels.Item> channels(Context context) {
-        return table(context, "fptplay-channels.tsv");
+        return storeTable(context, "fptplay-channels.tsv");
     }
 
     @Override

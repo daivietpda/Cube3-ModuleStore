@@ -16,6 +16,9 @@ import java.util.Map;
 
 /** A row of TV channels, any of which can also be opened at once, see {@link Direct}. */
 abstract class ChannelRow extends Row {
+    private static final String STORE = "https://raw.githubusercontent.com/daivietpda/Cube3-ModuleStore/main/"
+            + "modules/cube3-google-voice/app/assets/";
+
     private final String pkg;
     private final String name;
     private final int detail;
@@ -42,7 +45,7 @@ abstract class ChannelRow extends Row {
 
     @Override
     String detail(Context context) {
-        return app(context) == null ? context.getString(R.string.not_installed, name) : context.getString(detail);
+        return context.getString(detail);
     }
 
     @Override
@@ -57,6 +60,24 @@ abstract class ChannelRow extends Row {
                     channel.picture.isEmpty() ? picture(context, R.drawable.card_channel) : channel.picture, link(channel));
         }
         if (cards.getCount() < limit) findMore(context, words, limit, cards);
+    }
+
+    /**
+     * A table that the app also renews once a week from the module's folder in the store's
+     * repository, so that a new channel needs no new version of the module. Only someone with
+     * the row's app gets here, and nothing of what was said is sent.
+     */
+    static List<Channels.Item> storeTable(final Context context, final String file) {
+        final List<Channels.Item> items = table(context, file);
+        Weekly.run(context, file, new Weekly.Job() {
+            @Override
+            public void run() throws IOException {
+                String text = Catalogue.download(STORE + file, "text/plain", "VoiceSearchRow/1.0 (Android TV)", 20000);
+                Channels.check(text, items.size() / 2);
+                Weekly.save(context, file, text);
+            }
+        });
+        return items;
     }
 
     private static final Map<String, Table> TABLES = new HashMap<>();

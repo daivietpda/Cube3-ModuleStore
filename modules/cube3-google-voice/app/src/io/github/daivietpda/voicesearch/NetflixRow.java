@@ -22,7 +22,7 @@ final class NetflixRow extends Row {
 
     @Override
     String detail(Context context) {
-        return context.getString(app(context) == null ? R.string.not_installed : R.string.films_detail, "Netflix");
+        return context.getString(R.string.films_detail, "Netflix");
     }
 
     @Override

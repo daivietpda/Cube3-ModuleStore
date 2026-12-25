@@ -30,6 +30,8 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
 
     private LinearLayout page;
     private Line[] rows;
+    private View noRows;
+    private View channels;
     private Line direct;
     private Line sound;
     private Boolean soundOn;
@@ -111,6 +113,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         page.addView(title);
 
         heading(R.string.results);
+        noRows = note(R.string.no_rows);
         rows = new Line[Row.ALL.length];
         for (int i = 0; i < rows.length; i++) {
             final Row row = Row.ALL[i];
@@ -139,13 +142,9 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
                 }
             }
         });
-        TextView note = text(14, false);
-        note.setTextColor(DIM);
-        note.setText(R.string.youtube_note);
-        note.setPadding(dp(20), dp(8), dp(20), 0);
-        page.addView(note);
+        note(R.string.youtube_note);
 
-        heading(R.string.channels);
+        channels = heading(R.string.channels);
         direct = add(new Line(getString(R.string.direct)));
         direct.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -164,15 +163,25 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
                 askSound(soundOn == null ? "status" : soundOn ? "off" : "on");
             }
         });
-        rows[0].requestFocus();
     }
 
     @Override
     protected void onStart() {
         super.onStart();
         // An app may have been installed or removed since.
-        for (int i = 0; i < rows.length; i++) showRow(Row.ALL[i], rows[i]);
+        boolean any = false;
+        for (int i = 0; i < rows.length; i++) {
+            boolean there = Row.ALL[i].app(this) != null;
+            rows[i].setVisibility(there ? View.VISIBLE : View.GONE);
+            if (!there) continue;
+            showRow(Row.ALL[i], rows[i]);
+            any = true;
+        }
+        noRows.setVisibility(any ? View.GONE : View.VISIBLE);
+        channels.setVisibility(Direct.hasApp(this) ? View.VISIBLE : View.GONE);
+        direct.setVisibility(channels.getVisibility());
         showDirect();
+        focusLine();
         Sound.listen(this);
         askSound("status");
     }
@@ -183,6 +192,14 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         super.onStop();
     }
 
+    /** The first line, unless one that is still there has the focus. */
+    private void focusLine() {
+        if (getCurrentFocus() instanceof Line) return;
+        for (int i = 0; i < page.getChildCount(); i++) {
+            if (page.getChildAt(i) instanceof Line && page.getChildAt(i).requestFocus()) return;
+        }
+    }
+
     private void showRow(Row row, Line line) {
         boolean on = row.isOn(this);
         line.detail.setText(row.detail(this));
@@ -191,8 +208,11 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
 
     private void showDirect() {
         ChannelRow app = Direct.chosen(this);
-        direct.detail.setText(app != null ? R.string.direct_on
-                : Direct.possible(this) ? R.string.direct_off : R.string.direct_none);
+        String other = Direct.other(this);
+        direct.detail.setText(app == null
+                ? getString(Direct.possible(this) ? R.string.direct_off : R.string.direct_none)
+                : other == null ? getString(R.string.direct_on)
+                : getString(R.string.direct_on) + " " + getString(R.string.direct_other, other));
         direct.show(app != null, app != null ? app.app(this) : getString(R.string.off));
     }
 
@@ -219,12 +239,22 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         return line;
     }
 
-    private void heading(int words) {
+    private View note(int words) {
+        TextView t = text(14, false);
+        t.setTextColor(DIM);
+        t.setText(words);
+        t.setPadding(dp(20), dp(8), dp(20), 0);
+        page.addView(t);
+        return t;
+    }
+
+    private View heading(int words) {
         TextView t = text(16, true);
         t.setTextColor(ON);
         t.setText(words);
         t.setPadding(dp(20), dp(20), 0, 0);
         page.addView(t);
+        return t;
     }
 
     private TextView text(int size, boolean bold) {

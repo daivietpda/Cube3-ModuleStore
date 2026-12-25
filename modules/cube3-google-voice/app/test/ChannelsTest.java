@@ -17,9 +17,21 @@ public final class ChannelsTest {
         System.out.println("FAIL " + what + ": want [" + want + "] got [" + got + "]");
     }
 
+    private static String text(String name) throws IOException {
+        return new String(Files.readAllBytes(Paths.get("app/assets", name)), StandardCharsets.UTF_8);
+    }
+
     private static List<Channels.Item> asset(String name) throws IOException {
-        return Channels.parse(new StringReader(
-                new String(Files.readAllBytes(Paths.get("app/assets", name)), StandardCharsets.UTF_8)));
+        return Channels.parse(new StringReader(text(name)));
+    }
+
+    private static String refused(String table, int enough) {
+        try {
+            Channels.check(table, enough);
+            return "";
+        } catch (IOException e) {
+            return e.getMessage();
+        }
     }
 
     private static String first(List<Channels.Item> items, String said) {
@@ -42,6 +54,22 @@ public final class ChannelsTest {
         is(true, films.size() > 100, "TV360 films");
         for (Channels.Item film : films) {
             is(true, film.id.matches("\\d{1,9}") && film.picture.startsWith("https://"), "film " + film.id);
+        }
+
+        // The repository's lists go to every installed module, see ChannelRow.storeTable.
+        for (String name : new String[] {"fptplay-channels.tsv", "tv360-channels.tsv", "tv360-films.tsv"}) {
+            is("", refused(text(name), 80), name);
+        }
+        String good = "a-1\tVTV1\thttps://x/1.png\t1\nb\tVTV2\t\t0\n";
+        is("", refused(good, 2), "a list");
+        is("", refused(good + "\n", 2), "an empty last line");
+        is("only 2 lines", refused(good, 3), "a short list");
+        for (String bad : new String[] {
+            "", "404: Not Found", "<!DOCTYPE html>\n<html>", good + "a-1\tVTV3\t\t1\n",
+            good + "c\tVTV3\thttps://x/3.p", good + "../../x\tVTV3\t\t1\n", good + "c\tVTV3\thttp://x/3.png\t1\n",
+            good + "c?x=1\tVTV3\t\t1\n", good + "c\t\t\t1\n", good.replace("\n", "\r\n"),
+        }) {
+            is(false, refused(bad, 1).isEmpty(), "a broken list: " + bad);
         }
 
         String[][] fptPlay = {

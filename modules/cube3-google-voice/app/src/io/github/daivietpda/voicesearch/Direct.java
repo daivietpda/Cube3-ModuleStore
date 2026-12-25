@@ -38,6 +38,19 @@ final class Direct {
         return !choices(context).isEmpty();
     }
 
+    /** Whether an app with channels is there at all. */
+    static boolean hasApp(Context context) {
+        for (Row row : Row.ALL) if (row instanceof ChannelRow && row.app(context) != null) return true;
+        return false;
+    }
+
+    /** Another app that can be named for once, or null. */
+    static String other(Context context) {
+        ChannelRow chosen = chosen(context);
+        for (ChannelRow row : choices(context)) if (row != chosen) return row.app(context);
+        return null;
+    }
+
     static void chooseNext(Context context) {
         List<ChannelRow> rows = choices(context);
         int next = rows.indexOf(chosen(context)) + 1;

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Fetches app/assets/tv360-channels.tsv and tv360-films.tsv from TV360's public pages.
 
-Run it before a release. It takes about 45 minutes: robots.txt asks for 5 seconds between
-requests, and the sitemap has films that are gone, so each one's page is opened.
+Installed modules read tv360-films.tsv from the main branch, so pushing a new one is enough.
+It takes about 45 minutes: robots.txt asks for 5 seconds between requests, and the sitemap has
+films that are gone, so each one's page is opened.
 Lines are "number<TAB>name<TAB>picture<TAB>1 when free", as Channels.java reads them.
 """
 import html

@@ -5,6 +5,7 @@
     <string name="off">Off</string>
     <string name="results">Show results from</string>
     <string name="not_installed">%s is not installed</string>
+    <string name="no_rows">None of the supported apps is on this device. Once you install one, its row appears here.</string>
     <string name="others">Other apps</string>
     <string name="others_detail">Apps with a search of their own, such as Spotify, in Google\'s settings</string>
     <string name="youtube_note">The YouTube row comes from Google itself and always stays.</string>
@@ -28,8 +29,9 @@
     <string name="channels">TV channels</string>
     <string name="direct">Open the channel at once</string>
     <string name="direct_off">Say \"VTV1\" and choose it from the results</string>
-    <string name="direct_on">Say \"VTV1\" or \"open channel Discovery\": it opens in this app without choosing. Add \"on TV360\" for another app.</string>
-    <string name="direct_none">Needs TiviMate, FPT Play or TV360, with its row switched on</string>
+    <string name="direct_on">Say \"VTV1\" or \"open channel Discovery\": it opens in this app without choosing.</string>
+    <string name="direct_other">Add \"on %s\" to use that app for once.</string>
+    <string name="direct_none">Switch on the row of an app with TV channels, above</string>
     <string name="missed">Could not find this channel in TiviMate. Please choose it there.</string>
     <string name="films_detail">Films and series, opened in %s</string>
     <string name="search_in">Search in %s</string>
