@@ -1,6 +1,6 @@
 id=cube3_google_voice
 name=Fire TV Cube 3 - Google Voice Search
-version=v0.5.0
-versionCode=12
+version=v0.6.0
+versionCode=13
 author=daivietpda
-description=The remote's Alexa button opens Google Voice Search 2.2 instead of Alexa. Hold it and talk into the remote, or tap it and talk to the Cube. The results also have a row of films for Nuvio and for Netflix, when they are installed. The action opens the settings: which apps have a row, and the opening sound. Needs Zygisk and the Google Voice Search 2.2 APK on the Cube (Downloader app code 7088764).
+description=The remote's Alexa button opens Google Voice Search 2.2 instead of Alexa. Hold it and talk into the remote, or tap it and talk to the Cube. The results also have films for Nuvio and Netflix and TV channels for TiviMate, FPT Play and TV360, when they are installed. The action opens the settings: which apps have a row, opening a channel at once, and the opening sound. Needs Zygisk and the Google Voice Search 2.2 APK on the Cube (Downloader app code 7088764).

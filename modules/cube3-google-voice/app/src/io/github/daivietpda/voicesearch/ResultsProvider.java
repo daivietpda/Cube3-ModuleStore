@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Binder;
 import android.os.Bundle;
 import android.os.Process;
+import android.util.Log;
 import java.util.List;
 
 /**
@@ -32,16 +33,19 @@ public final class ResultsProvider extends ContentProvider {
         } catch (NumberFormatException e) {
             // Google always sends one; keep the default for others.
         }
+        Log.i(TAG, row.path + " asked");
         row.find(getContext(), path.get(2), limit, cards);
+        Log.i(TAG, row.path + " answers with " + cards.getCount());
         return cards;
     }
 
-    /** The module's settings.sh, which runs as root, reports the state of the opening sound. */
+    /** The module, which runs as root, reports the state of the opening sound or a channel it could not find. */
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
         int uid = Binder.getCallingUid();
         if (uid != Process.ROOT_UID && uid != Process.SHELL_UID) throw new SecurityException("root only");
         if ("sound".equals(method)) Sound.report(arg);
+        if ("missed".equals(method)) Module.tell(getContext(), getContext().getString(R.string.missed));
         return null;
     }
 

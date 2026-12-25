@@ -46,7 +46,7 @@ final class NuvioRow extends Row {
     void find(Context context, String words, int limit, MatrixCursor cards) {
         String title = Query.title(words);
         PackageInfo nuvio = nuvio(context);
-        if (title.isEmpty() || nuvio == null) return;
+        if (title.isEmpty() || nuvio == null || Query.isChannel(words)) return;
 
         List<Catalogue.Film> films = films(title, limit);
         String shorter = Query.withoutVerb(title);
@@ -74,9 +74,9 @@ final class NuvioRow extends Row {
     }
 
     @Override
-    Intent open(Context context, Uri link) {
+    boolean open(Context context, Uri link) {
         PackageInfo nuvio = nuvio(context);
-        if (nuvio == null || !"nuvio".equals(link.getScheme())) return null;
-        return new Intent(Intent.ACTION_VIEW, link).setPackage(nuvio.packageName);
+        return nuvio != null && "nuvio".equals(link.getScheme())
+                && start(context, new Intent(Intent.ACTION_VIEW, link).setPackage(nuvio.packageName));
     }
 }

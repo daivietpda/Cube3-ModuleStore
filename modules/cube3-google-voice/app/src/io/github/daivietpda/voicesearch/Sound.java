@@ -3,16 +3,11 @@ package io.github.daivietpda.voicesearch;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 
 /**
- * The opening sound is a setting of the module, which only root can read. The app writes "on",
- * "off" or "status" to a file, the module's settings.sh acts on it and calls
- * {@link ResultsProvider#call} with the state. So the app itself needs no root permission.
+ * The opening sound is a setting of the module, which only root can read. The app asks the
+ * {@link Module} for "on", "off" or "status", which answers with the state through
+ * {@link ResultsProvider#call}.
  */
 final class Sound {
     interface Listener {
@@ -40,12 +35,7 @@ final class Sound {
     static void ask(Context context, String request) {
         MAIN.removeCallbacks(NO_ANSWER);
         MAIN.postDelayed(NO_ANSWER, ANSWER_MS);
-        // settings.sh is told when a file in this folder is closed after writing.
-        try (FileOutputStream out = new FileOutputStream(new File(context.getDataDir(), "request"))) {
-            out.write(request.getBytes(StandardCharsets.US_ASCII));
-        } catch (IOException e) {
-            Log.w(ResultsProvider.TAG, "Could not write the request", e);
-        }
+        Module.ask(context, "request", request);
     }
 
     static void report(final String state) {

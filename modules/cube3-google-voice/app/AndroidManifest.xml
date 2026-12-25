@@ -70,6 +70,51 @@
                 android:resource="@xml/row_netflix" />
         </activity-alias>
 
+        <activity-alias
+            android:name=".row.TiviMate"
+            android:exported="true"
+            android:icon="@drawable/row_tivimate"
+            android:label="@string/row_tivimate"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_tivimate" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".row.FptPlay"
+            android:exported="true"
+            android:icon="@drawable/row_fptplay"
+            android:label="@string/row_fptplay"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_fptplay" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".row.Tv360"
+            android:exported="true"
+            android:icon="@drawable/row_tv360"
+            android:label="@string/row_tv360"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_tv360" />
+        </activity-alias>
+
         <provider
             android:name=".ResultsProvider"
             android:authorities="io.github.daivietpda.voicesearch"

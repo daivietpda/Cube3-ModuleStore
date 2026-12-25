@@ -4,6 +4,7 @@ import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Turns what was said into a title: "tìm phim bố già" is "bố già". Plain Java, see QueryTest. */
@@ -21,7 +22,22 @@ final class Query {
     private static final Pattern VERB = Pattern.compile(
             "^(?:tìm|search|find|watch|play|open) ");
     private static final Pattern APP = Pattern.compile(
-            " (?:trên|trong|bằng|on|in|with) (?:nuvio arc|nuvio|arc|netflix)$");
+            " (?:trên|trong|bằng|on|in|with) (?:app |ứng dụng )?"
+            + "(nuvio arc|nuvio|arc|netflix|tivi ?mate|tv ?mate|fpt play|fpt|tv ?360|ti vi 360|tivi 360)$");
+    private static final Pattern CHANNEL = Pattern.compile(
+            "^(?:(?:hãy |cho tôi |cho mình )?(?:tìm kiếm|tìm|xem|coi|mở|bật|chuyển sang|chuyển qua|chuyển|"
+            + "search for|search|find|watch|play|open|turn on|switch to|go to) )?"
+            + "(?:(?:the )?(?:kênh truyền hình|kênh tivi|kênh tv|kênh|đài truyền hình|tv channel|channel) )?");
+    private static final Pattern ASKED = Pattern.compile(
+            "(?:^|.* )(?:kênh|đài truyền hình) .+|(?:tv )?channel .+|.+ channel"
+            + "|(?:hãy |cho tôi |cho mình )?(?:mở|bật|chuyển|open|turn on|switch to|go to) .+");
+    private static final Pattern CHANNEL_END = Pattern.compile(
+            "(?: channel)?(?: trực tiếp| live| online)?$");
+
+    private static final Pattern MARKS = Pattern.compile("\\p{M}+");
+    private static final Pattern OTHER = Pattern.compile("[^\\p{L}\\p{N}]+");
+    private static final Pattern SYMBOLS = Pattern.compile("[/\\\\?#%&\"“”\\s]+");
+    private static final Pattern CALLED = Pattern.compile("(?:.* )?(?:kênh|đài truyền hình) .+");
 
     private static final List<String> COMMON =
             Arrays.asList("from", "with", "that", "this", "part", "movie", "season", "making");
@@ -29,13 +45,37 @@ final class Query {
     private Query() {}
 
     static String title(String said) {
-        String title = Normalizer.normalize(said, Normalizer.Form.NFC)
-                .toLowerCase(Locale.ROOT)
-                .replaceAll("[/\\\\?#%&\"“”]+", " ")
-                .replaceAll("\\s+", " ")
-                .trim();
-        title = APP.matcher(title).replaceFirst("");
-        return PHRASE.matcher(title).replaceFirst("").trim();
+        return PHRASE.matcher(APP.matcher(clean(said)).replaceFirst("")).replaceFirst("").trim();
+    }
+
+    private static String clean(String said) {
+        String text = Normalizer.normalize(said, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        return SYMBOLS.matcher(text).replaceAll(" ").trim();
+    }
+
+    /** The name of a channel: "mở kênh VTV1 trên TV360" is "vtv1". */
+    static String channel(String said) {
+        String name = APP.matcher(clean(said)).replaceFirst("");
+        String bare = CHANNEL_END.matcher(CHANNEL.matcher(name).replaceFirst("")).replaceFirst("").trim();
+        return bare.isEmpty() ? name : bare;
+    }
+
+    /** Whether something was to be opened, as in "mở huế" or "kênh huế", and not just named. */
+    static boolean asksForChannel(String said) {
+        return ASKED.matcher(clean(said)).matches();
+    }
+
+    /** Whether this is no film: "kênh discovery", "xem vtv1". */
+    static boolean isChannel(String said) {
+        return CALLED.matcher(clean(said)).matches() || Channels.isChannelName(channel(said));
+    }
+
+    /** The app that was named, as "tivimate", "fpt play", "tv360" and so on, or "". */
+    static String app(String said) {
+        Matcher app = APP.matcher(clean(said));
+        if (!app.find()) return "";
+        String name = app.group(1).replace(" ", "").replace("tivi360", "tv360");
+        return name.equals("tvmate") ? "tivimate" : name.equals("fpt") ? "fptplay" : name;
     }
 
     /** The title without a leading verb, for a second try; the same text when there is none. */
@@ -45,12 +85,8 @@ final class Query {
 
     /** Lower case, no accents, no punctuation. */
     static String plain(String text) {
-        return Normalizer.normalize(text, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "")
-                .toLowerCase(Locale.ROOT)
-                .replace('đ', 'd')
-                .replaceAll("[^\\p{L}\\p{N}]+", " ")
-                .trim();
+        String bare = MARKS.matcher(Normalizer.normalize(text, Normalizer.Form.NFD)).replaceAll("");
+        return OTHER.matcher(bare.toLowerCase(Locale.ROOT).replace('đ', 'd')).replaceAll(" ").trim();
     }
 
     /** How well a film's name fits the title: 3 the same, 2 starts with it, 1 contains it, 0 other. */

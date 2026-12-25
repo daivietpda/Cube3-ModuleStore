@@ -1,13 +1,11 @@
 package io.github.daivietpda.voicesearch;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import android.util.Log;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -26,7 +24,6 @@ final class NetflixIds {
             "SELECT ?i ?n WHERE { ?w wdt:P1874 ?n; wdt:P345 ?i. FILTER(STRSTARTS(?i,\"tt\")) }";
     private static final String FILE = "netflix.csv";
     private static final int ENOUGH = 5000;
-    private static final long DAY = 24L * 60 * 60 * 1000;
     private static NetflixIds ids;
 
     /** IMDb number in the upper half, Netflix number in the lower half, sorted. */
@@ -39,15 +36,8 @@ final class NetflixIds {
     static synchronized NetflixIds get(final Context context) {
         if (ids == null) {
             ids = read(context);
-            final SharedPreferences prefs = context.getSharedPreferences("netflix", Context.MODE_PRIVATE);
-            long now = System.currentTimeMillis();
-            long next = prefs.getLong("next", 0);
-            // Also when the clock was wrong and the date lies far ahead.
-            if (now >= next || next > now + 8 * DAY) {
-                prefs.edit().putLong("next", now + DAY).apply();
-                Catalogue.inBackground(() -> renew(context, prefs));
-            }
         }
+        Weekly.run(context, "netflix", () -> renew(context));
         return ids;
     }
 
@@ -61,23 +51,14 @@ final class NetflixIds {
         }
     }
 
-    private static void renew(Context context, SharedPreferences prefs) {
-        try {
-            String csv = Catalogue.download("https://query.wikidata.org/sparql?query=" + Uri.encode(QUERY),
-                    "text/csv", "VoiceSearchRow/1.0 (Android TV)", 60000);
-            NetflixIds fresh = parse(new StringReader(csv));
-            if (fresh.size() < ENOUGH) throw new IOException("only " + fresh.size() + " films");
-            File part = new File(context.getFilesDir(), FILE + ".part");
-            try (FileOutputStream out = new FileOutputStream(part)) {
-                out.write(csv.getBytes(StandardCharsets.UTF_8));
-            }
-            if (!part.renameTo(new File(context.getFilesDir(), FILE))) throw new IOException("rename failed");
-            prefs.edit().putLong("next", System.currentTimeMillis() + 7 * DAY).apply();
-            synchronized (NetflixIds.class) {
-                ids = fresh;
-            }
-        } catch (IOException e) {
-            Log.w(ResultsProvider.TAG, "Netflix table not renewed, trying again tomorrow: " + e.getMessage());
+    private static void renew(Context context) throws IOException {
+        String csv = Catalogue.download("https://query.wikidata.org/sparql?query=" + Uri.encode(QUERY),
+                "text/csv", "VoiceSearchRow/1.0 (Android TV)", 60000);
+        NetflixIds fresh = parse(new StringReader(csv));
+        if (fresh.size() < ENOUGH) throw new IOException("only " + fresh.size() + " films");
+        Weekly.save(context, FILE, csv);
+        synchronized (NetflixIds.class) {
+            ids = fresh;
         }
     }
 

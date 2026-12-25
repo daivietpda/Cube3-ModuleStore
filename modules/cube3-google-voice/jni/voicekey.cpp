@@ -133,6 +133,20 @@ static void remove_device(int i) {
     on_key(0);
 }
 
+// Fire OS loads its security policy again just after booting, and refuses the property in that
+// moment. Without it the button would call Alexa until the next restart.
+static bool button_is_ours() {
+    char value[PROP_VALUE_MAX] = "";
+    __system_property_set("debug.ignore.search_intent", "true");
+    __system_property_get("debug.ignore.search_intent", value);
+    if (strcmp(value, "true")) {
+        LOG("Could not take the button from Alexa, trying again");
+        return false;
+    }
+    LOG("Alexa button now opens Google Voice Search");
+    return true;
+}
+
 int main() {
     signal(SIGCHLD, SIG_IGN);  // no zombies
     int watch = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
@@ -141,18 +155,17 @@ int main() {
         while (dirent *e = readdir(dir)) add_device(e->d_name);
         closedir(dir);
     }
-    __system_property_set("debug.ignore.search_intent", "true");
-    LOG("Alexa button now opens Google Voice Search");
-
+    bool ours = button_is_ours();
     for (;;) {
         pollfd p[kMaxDevices + 1];
         int n = device_count;
         for (int i = 0; i < n; i++) p[i] = {devices[i].fd, POLLIN, 0};
         p[n] = {watch, POLLIN, 0};
-        if (poll(p, n + 1, -1) < 0) {
+        if (poll(p, n + 1, ours ? -1 : 500) < 0) {
             if (errno == EINTR) continue;
             return 1;
         }
+        if (!ours) ours = button_is_ours();
         // Backwards, since removing a device moves the last one into its place.
         for (int i = n - 1; i >= 0; i--) {
             if (!p[i].revents) continue;

@@ -164,6 +164,22 @@ final class Catalogue {
         }
     }
 
+    /** Asks for all of these pages at once. */
+    static List<Boolean> exist(List<String> urls) {
+        List<Future<Boolean>> checks = new ArrayList<>();
+        for (final String url : urls) {
+            checks.add(POOL.submit(new Callable<Boolean>() {
+                @Override
+                public Boolean call() {
+                    return exists(url, "HEAD");
+                }
+            }));
+        }
+        List<Boolean> found = new ArrayList<>();
+        for (Future<Boolean> check : checks) found.add(get(check, true));
+        return found;
+    }
+
     static void inBackground(Runnable work) {
         POOL.execute(work);
     }

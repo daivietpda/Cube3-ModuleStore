@@ -16,7 +16,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/** Which rows Google shows, and the opening sound. Opened by the module's action. */
+/** Which rows Google shows, whether channels open at once, and the opening sound. Opened by the module's action. */
 public final class SettingsActivity extends Activity implements Sound.Listener {
     private static final int PAGE = 0xff11142f;
     private static final int LINE = 0xff1d2145;
@@ -30,6 +30,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
 
     private LinearLayout page;
     private Line[] rows;
+    private Line direct;
     private Line sound;
     private Boolean soundOn;
     private boolean soundAsked;
@@ -119,6 +120,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
                 public void onClick(View v) {
                     row.turn(SettingsActivity.this, !row.isOn(SettingsActivity.this));
                     showRow(row, line);
+                    showDirect();
                 }
             });
         }
@@ -143,6 +145,16 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         note.setPadding(dp(20), dp(8), dp(20), 0);
         page.addView(note);
 
+        heading(R.string.channels);
+        direct = add(new Line(getString(R.string.direct)));
+        direct.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Direct.chooseNext(SettingsActivity.this);
+                showDirect();
+            }
+        });
+
         heading(R.string.general);
         sound = add(new Line(getString(R.string.sound)));
         sound.setOnClickListener(new View.OnClickListener() {
@@ -160,6 +172,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         super.onStart();
         // An app may have been installed or removed since.
         for (int i = 0; i < rows.length; i++) showRow(Row.ALL[i], rows[i]);
+        showDirect();
         Sound.listen(this);
         askSound("status");
     }
@@ -174,6 +187,13 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         boolean on = row.isOn(this);
         line.detail.setText(row.detail(this));
         line.show(on, getString(on ? R.string.on : R.string.off));
+    }
+
+    private void showDirect() {
+        ChannelRow app = Direct.chosen(this);
+        direct.detail.setText(app != null ? R.string.direct_on
+                : Direct.possible(this) ? R.string.direct_off : R.string.direct_none);
+        direct.show(app != null, app != null ? app.app(this) : getString(R.string.off));
     }
 
     private void askSound(String request) {

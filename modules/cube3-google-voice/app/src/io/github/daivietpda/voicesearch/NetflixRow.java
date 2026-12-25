@@ -28,7 +28,7 @@ final class NetflixRow extends Row {
     @Override
     void find(Context context, String words, int limit, MatrixCursor cards) {
         String title = Query.title(words);
-        if (title.isEmpty() || app(context) == null) return;
+        if (title.isEmpty() || app(context) == null || Query.isChannel(words)) return;
         NetflixIds ids = NetflixIds.get(context);
         List<Catalogue.Film> films = films(ids, title, limit);
         String shorter = Query.withoutVerb(title);
@@ -43,11 +43,11 @@ final class NetflixRow extends Row {
     }
 
     @Override
-    Intent open(Context context, Uri link) {
-        if (app(context) == null || !link.toString().startsWith(TITLE)) return null;
+    boolean open(Context context, Uri link) {
         // Netflix wants to know who opens it; 30 is what Android TV sends.
-        return new Intent(Intent.ACTION_VIEW, link)
-                .setClassName(PACKAGE, PACKAGE + ".MainActivity")
-                .putExtra("source", "30");
+        return app(context) != null && link.toString().startsWith(TITLE)
+                && start(context, new Intent(Intent.ACTION_VIEW, link)
+                        .setClassName(PACKAGE, PACKAGE + ".MainActivity")
+                        .putExtra("source", "30"));
     }
 }

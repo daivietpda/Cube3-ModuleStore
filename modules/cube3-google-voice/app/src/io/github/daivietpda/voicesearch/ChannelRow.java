@@ -1,0 +1,89 @@
+package io.github.daivietpda.voicesearch;
+
+import android.content.Context;
+import android.database.MatrixCursor;
+import android.net.Uri;
+import android.util.Log;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** A row of TV channels, any of which can also be opened at once, see {@link Direct}. */
+abstract class ChannelRow extends Row {
+    private final String pkg;
+    private final String name;
+    private final int detail;
+
+    ChannelRow(String path, int label, String alias, String pkg, String name, int detail) {
+        super(path, label, alias);
+        this.pkg = pkg;
+        this.name = name;
+        this.detail = detail;
+    }
+
+    /** All channels of the app. May take a moment. */
+    abstract List<Channels.Item> channels(Context context);
+
+    abstract String link(Channels.Item channel);
+
+    /** Adds what the app has besides channels. */
+    void findMore(Context context, String words, int limit, MatrixCursor cards) {}
+
+    @Override
+    String app(Context context) {
+        return installed(context, pkg) == null ? null : name;
+    }
+
+    @Override
+    String detail(Context context) {
+        return app(context) == null ? context.getString(R.string.not_installed, name) : context.getString(detail);
+    }
+
+    @Override
+    final void find(Context context, String words, int limit, MatrixCursor cards) {
+        if (app(context) == null) return;
+        String said = Query.channel(words);
+        List<Channels.Item> found = Channels.find(channels(context), said, limit);
+        Channels.Item one = Channels.sure(found, said, Query.asksForChannel(words));
+        if (one != null && Direct.wants(context, this, words)) open(context, Uri.parse(link(one)));
+        for (Channels.Item channel : found) {
+            addCard(cards, channel.name, context.getString(channel.free ? R.string.channel : R.string.channel_plan),
+                    channel.picture.isEmpty() ? picture(context, R.drawable.card_channel) : channel.picture, link(channel));
+        }
+        if (cards.getCount() < limit) findMore(context, words, limit, cards);
+    }
+
+    private static final Map<String, Table> TABLES = new HashMap<>();
+
+    private static final class Table {
+        long time = -1;
+        List<Channels.Item> items = Channels.none();
+    }
+
+    /** A table in the app's own folder, or the one that the APK brings. Read once, and when it has changed. */
+    static List<Channels.Item> table(Context context, String file) {
+        Table table;
+        synchronized (TABLES) {
+            table = TABLES.get(file);
+            if (table == null) TABLES.put(file, table = new Table());
+        }
+        synchronized (table) {
+            File newer = new File(context.getFilesDir(), file);
+            long time = newer.lastModified();
+            if (time == table.time) return table.items;
+            try (InputStream in = newer.exists() ? new FileInputStream(newer) : context.getAssets().open(file)) {
+                table.items = Channels.parse(new InputStreamReader(in, StandardCharsets.UTF_8));
+                table.time = time;
+            } catch (IOException e) {
+                Log.w(ResultsProvider.TAG, "Could not read " + file, e);
+            }
+            return table.items;
+        }
+    }
+}

@@ -10,9 +10,22 @@
     <string name="youtube_note">Hàng YouTube do chính Google đưa ra nên luôn hiện.</string>
     <string name="general">Chung</string>
     <string name="sound">Tiếng khi mở Google</string>
-    <string name="sound_detail">Tiếng "bing" khi bấm nút</string>
+    <string name="sound_detail">Tiếng \"bing\" khi bấm nút</string>
     <string name="sound_failed">Module không trả lời. Khởi động lại Cube rồi thử lại.</string>
 
+    <string name="tivimate_detail">Kênh TV trong playlist của bạn</string>
+    <string name="fptplay_detail">Kênh TV, và tìm phim trong FPT Play</string>
+    <string name="tv360_detail">Kênh TV và phim</string>
+    <string name="channel">Kênh TV</string>
+    <string name="channel_plan">Kênh TV · cần gói</string>
+    <string name="film">Phim</string>
+    <string name="film_plan">Phim · cần gói</string>
+    <string name="channels">Kênh TV</string>
+    <string name="direct">Mở luôn kênh</string>
+    <string name="direct_off">Nói \"VTV1\" rồi chọn trong kết quả</string>
+    <string name="direct_on">Nói \"VTV1\" hoặc \"mở kênh Discovery\" là mở ngay trong app này. Thêm \"trên TV360\" để mở ở app khác.</string>
+    <string name="direct_none">Cần có TiviMate, FPT Play hoặc TV360, và hàng của app đó đang bật</string>
+    <string name="missed">Không tìm thấy kênh này trong TiviMate. Hãy chọn trong app.</string>
     <string name="films_detail">Phim lẻ và phim bộ, mở trong %s</string>
     <string name="search_in">Tìm trong %s</string>
     <string name="movie">Phim lẻ</string>
