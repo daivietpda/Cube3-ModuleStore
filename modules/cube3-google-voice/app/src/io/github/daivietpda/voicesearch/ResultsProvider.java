@@ -39,13 +39,21 @@ public final class ResultsProvider extends ContentProvider {
         return cards;
     }
 
-    /** The module, which runs as root, reports the state of the opening sound or a channel it could not find. */
+    /**
+     * The module reports: as root the opening sound's state, a channel it could not find or a dead
+     * microphone, and from inside Google Voice Search whether that is recording.
+     */
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
+        if ("google".equals(method) && WakeWordService.GOOGLE.equals(getCallingPackage())) {
+            WakeWordService.googleListens("on".equals(arg));
+            return null;
+        }
         int uid = Binder.getCallingUid();
         if (uid != Process.ROOT_UID && uid != Process.SHELL_UID) throw new SecurityException("root only");
         if ("sound".equals(method)) Sound.report(arg);
         if ("missed".equals(method)) Module.tell(getContext(), getContext().getString(R.string.missed));
+        if ("muted".equals(method)) Module.tell(getContext(), getContext().getString(R.string.muted));
         return null;
     }
 

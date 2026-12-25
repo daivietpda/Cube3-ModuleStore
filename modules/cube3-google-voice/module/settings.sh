@@ -18,6 +18,13 @@ case "$3" in
     list=$2/files/tivimate.tsv
     sh "$MODDIR/tivimate.sh" list && ! cmp -s "$MODDIR/tivimate.tsv" "$list" && cat "$MODDIR/tivimate.tsv" > "$list"
     rm -f "$2/channels" ;;
+  wake)
+    # "OK Google": the microphone for the app, and Google when the words were heard.
+    case "$(head -c 8 "$2/wake")" in
+      open) "$MODDIR/voicekey" open >/dev/null 2>&1 ;;
+      mic) pm grant io.github.daivietpda.voicesearch android.permission.RECORD_AUDIO ;;
+    esac
+    rm -f "$2/wake" ;;
   open)
     set -f
     set -- "$2" $(head -c 40 "$2/open")

@@ -10,6 +10,13 @@
     <string name="others_detail">Apps with a search of their own, such as Spotify, in Google\'s settings</string>
     <string name="youtube_note">The YouTube row comes from Google itself and always stays.</string>
     <string name="general">General</string>
+    <string name="wake">Say \"OK Google\"</string>
+    <string name="wake_off">Opens Google without the remote. When on, the Cube\'s microphones listen all the time while the Cube is awake. The sound stays on the Cube until it hears these words.</string>
+    <string name="wake_on">Say \"OK Google\", wait until Google opens, then talk. Not while the Cube sleeps or its microphones are off.</string>
+    <string name="wake_no_library">Could not read the wake word from Google\'s app. Install the module again.</string>
+    <string name="wake_no_microphone">The Cube\'s microphones are busy. Trying again shortly.</string>
+    <string name="wake_notice">Waiting for \"OK Google\"</string>
+    <string name="muted">The Cube\'s microphones are off. Hold the button and talk into the remote.</string>
     <string name="sound">Sound when Google opens</string>
     <string name="sound_detail">The chime when you press the button</string>
     <string name="sound_failed">No answer from the module. Restart the Cube and try again.</string>

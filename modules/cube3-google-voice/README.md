@@ -3,11 +3,12 @@
 A Magisk module for the Fire TV Cube 3rd gen (`gazelle`) that makes the remote's Alexa button open Google Voice Search 2.2 instead of Alexa. Used on one Cube 3 (Fire OS PS7718.5826N, Magisk 30.7); marked experimental in the store catalog.
 
 - **Hold the button and talk into the remote**, as with Alexa. This also works with the Cube's own microphones muted, from the screensaver and while the Cube is asleep.
-- **Tap the button (under half a second)** and Google listens through the Cube's own microphones instead.
+- **Tap the button (under half a second)** and Google listens through the Cube's own microphones instead. With those switched off, a line on the TV tells you to hold the button.
+- **Say "OK Google"**, once you have switched it on in the settings. It is off after install. See [OK Google](#ok-google).
 - Saying "Alexa" to the Cube still calls Alexa.
 - **Films open in Nuvio and Netflix:** next to the YouTube row, the results have a row of films for each of these apps that is on the Cube. See [Rows for apps](#rows-for-apps).
 - **TV channels open in TiviMate, FPT Play and TV360:** say "VTV1" and choose where to watch it, or have the channel open at once. See [TV channels](#tv-channels).
-- **Settings on the TV:** the module's Action opens a screen that turns each row, opening channels at once and the opening sound on or off.
+- **Settings on the TV:** the module's Action opens a screen that turns each row, opening channels at once, "OK Google" and the opening sound on or off.
 
 Google Play Services is not needed.
 
@@ -37,14 +38,28 @@ Run the module's **Action** in the Cube3 Module Store or Magisk. It opens the Vo
 
 - **Show results from:** one switch for each app that is on the Cube, see below. An app you install later shows up by itself, and one that is not there is not listed. *Other apps* opens Google's own list for apps that bring a search of their own, such as Spotify. The YouTube row comes from Google's servers and cannot be turned off.
 - **Open the channel at once:** off after install. Each press moves on to the next of TiviMate, FPT Play and TV360 that is on the Cube and has its row on, then back to off. See [TV channels](#tv-channels).
+- **Say "OK Google":** off after install. See [OK Google](#ok-google).
 - **Sound when Google opens:** on after install. From a shell: `sh /data/adb/modules/cube3_google_voice/action.sh on` (or `off`, `status`).
 - **Microphone:** not in the app. `mic.conf` in the module folder (`/data/adb/modules/cube3_google_voice`) holds `remote` (default, as described above) or `cube`, which always listens through the Cube and has not been tested. It is read when Google Voice Search starts.
 
-*Tiếng Việt:* Chạy **Action** của module (trong Cube3 Module Store hoặc Magisk) để mở trang cài đặt trên TV: bật tắt hàng kết quả của từng app đã cài (app chưa cài thì không hiện ra, cài xong tự có), chọn app để mở luôn kênh TV, và bật tắt tiếng "bing" khi mở Google. Có tác dụng ngay, không cần khởi động lại. Hàng YouTube do Google đưa ra nên không tắt được.
+*Tiếng Việt:* Chạy **Action** của module (trong Cube3 Module Store hoặc Magisk) để mở trang cài đặt trên TV: bật tắt hàng kết quả của từng app đã cài (app chưa cài thì không hiện ra, cài xong tự có), chọn app để mở luôn kênh TV, bật tắt gọi "OK Google", và bật tắt tiếng "bing" khi mở Google. Có tác dụng ngay, không cần khởi động lại. Hàng YouTube do Google đưa ra nên không tắt được.
 
 An update keeps all settings.
 
 Removing the module and restarting gives the button back to Alexa.
+
+## OK Google
+
+Switch on **Say "OK Google"** in the settings. Then say "OK Google", wait until Google has opened, and talk to the Cube.
+
+- **It keeps the Cube's microphones open** all the time while the Cube is awake, also during the screensaver. The sound is looked at on the Cube only, and neither kept nor sent. Google gets sound only after it has opened, as after a press of the button.
+- **Do not pause for longer than a second** within what you ask for: Google gets it 1.2 seconds after you fall quiet. In five real searches the results were asked for 1.2 to 1.3 seconds after the last word. The same goes for a tap on the button; with the button held you can take your time.
+- It does not listen while the Cube sleeps or while its microphones are switched off.
+- Say "OK Google", not "Hey Google": the model knows that one less well. Phones and speakers in the room may answer as well.
+- **Tested** with one Vietnamese speaker from the seat in front of the TV: 14 of 14 recorded calls were heard, 6 of them while the TV was talking. It was tuned on the same 14 calls, so other voices may do worse. 39 minutes of other, computer-made English speech did not set it off, but sentences such as "you can google it" or "okay, go to" may.
+- When it does not answer, `adb logcat -s VoiceSearch` shows how close it was (it opens from 1) and how loud the sound was. The sound itself is not logged.
+
+*Tiếng Việt:* Bật mục **Gọi "OK Google"** trong cài đặt (mặc định tắt), rồi nói "OK Google", chờ Google mở ra mới nói tiếp. Đừng ngừng quá 1 giây giữa câu, vì im 1,2 giây là Google tìm luôn. Khi bật, micro trên Cube nghe liên tục lúc Cube đang thức, nhưng tiếng chỉ được xử lý ngay trên Cube, không lưu và không gửi đi; chỉ sau khi Google mở ra thì Google mới nhận tiếng. Không nghe khi Cube ngủ hoặc khi micro trên Cube đang tắt. "Hey Google" nhận kém. Điện thoại hay loa trong phòng cũng có thể đáp lại câu này.
 
 ## Rows for apps
 
@@ -88,13 +103,15 @@ An account or a plan that the app asks for is still needed.
 
 - **Permission.** At every boot Fire OS takes the microphone permission away from apps that are not system apps. The module adds the app as a system app and grants the permission.
 - **Button.** `jni/voicekey.cpp` watches the button and opens Google Voice Search as it goes down, ending the screensaver first. It sets `debug.ignore.search_intent`, which makes Fire OS skip Alexa for that button. When it is not running, the button belongs to Alexa again.
-- **Microphone.** Fire OS connects the app to the remote, which only sends sound while the button is held. `jni/google_voice.cpp` is a Zygisk library, loaded into Google Voice Search only. It adds silence once the remote stops sending, so Google knows you have finished, and switches to the Cube's microphones when the button is not held.
+- **Microphone.** Fire OS connects the app to the remote, which only sends sound while the button is held. `jni/google_voice.cpp` is a Zygisk library, loaded into Google Voice Search only. It adds silence once the remote stops sending, so Google knows you have finished, and switches to the Cube's microphones when the button is not held. Google often starts recording before a tap is over; the running recording then moves over as soon as the button is up.
+- **End of talking.** Google shows results once it notices that you have finished. The remote falls silent when the button is released, but the Cube's microphones are quiet and a room with a TV never is silent, and Google then waited up to 16 seconds. So `jni/google_voice.cpp` does three things to the sound of the Cube's microphones: it makes it 10 times louder (`amplifier.h`), hands Google plain silence once the user has been quiet for 0.6 seconds, judged by the room and by the user's own voice (`quiet_gate.h`), and after 1.2 seconds ends the sound, which is what Google Voice Search gets when it stops a recording itself. So do not pause for longer than a second within a sentence. To try other values until the next restart, as root: `setprop debug.cube3gv.gain 10` and `setprop debug.cube3gv.end 1200`.
+- **OK Google.** Google took the wake word out of version 2.2's code, but its library and model are still in the APK. The Voice Search app reads both from your copy, checks that they are the known ones and runs them in a service (`WakeWordService.java`); nothing of Google's is in this repository. The model expects the words as fast as an American says them; said slowly and clearly they score almost nothing. So `WakeWord.java` lets it hear the sound three times: as it is, and played 1.15 and 1.3 times as fast. It records as `UNPROCESSED`: Android 9 sends all recordings of one kind to the same microphone, so with Google's own kind the button could no longer use the remote.
 - **Opening sound.** When it is off, the same library hands the app `silence.wav` in place of its own `voice_open.wav`. The APK is not changed, and the app's other sounds stay.
 - **Rows for apps.** Google Voice Search asks everything that has registered with Android's search, and none of these apps has. `app/` is the Voice Search app: it registers one search per row, answers with films or channels and passes the chosen one on to its app. Netflix numbers come from Wikidata; `app/assets/netflix.csv` is the first copy.
 - **One version for every country.** What you see goes by the apps on the Cube, not by the country: a row whose app is missing answers nothing, asks no server and is not in the settings.
 - **Lists.** The APK brings a first copy of each. FPT Play's channels and TV360's films are renewed once a week from `app/assets/` on this repository's `main` branch, TV360's channels from tv360.vn. A list that is broken or suddenly less than half as long is refused; then, or without a connection, the old one stays and the next try is a day later.
 - **Channels.** `tivimate.sh` copies TiviMate's database to memory, reads names, logos and numbers from it (never the playlist's address) and deletes the copy. To open one it sets TiviMate to "All channels", starts it, types the number and checks in Android's media session that the right channel plays. `open.sh` starts TV360's screens, which only root may do. FPT Play opens links of its web site by itself.
-- **Settings.** Turning a row off disables its search in Android, so Google stops asking it. What needs root (the opening sound, TiviMate and TV360) the app writes as a wish to a file in its own folder; `settings.sh`, started by root, checks it and acts on it.
+- **Settings.** Turning a row off disables its search in Android, so Google stops asking it. What needs root (the opening sound, TiviMate and TV360, the microphone permission and opening Google for "OK Google") the app writes as a wish to a file in its own folder; `settings.sh`, started by root, checks it and acts on it.
 
 ## Build
 

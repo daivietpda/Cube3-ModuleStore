@@ -3,12 +3,20 @@
 // Fire OS picks the capture device from the audio source: MIC and
 // VOICE_RECOGNITION go to the Bluetooth remote, which only sends audio while
 // its voice button is held. An explicit preferred device wins over that rule,
-// so we set one right before Katniss starts recording, unless the button is held:
+// so we set one right before Katniss starts recording, unless the button is down:
 // then Katniss listens to the remote, and gets silence once the button is released,
 // because the remote simply stops sending and Google waits for silence to finish.
+// When the release shows that it was only a tap, the running recording moves to the
+// Cube's microphones: Katniss often starts recording before a tap is over.
+//
+// The Cube's microphones are made louder, and QuietGate gives Google the same silence once
+// the user has finished, because the room and the TV never fall silent. If Google still
+// waits, the sound ends as if Katniss had stopped the recording. The Voice Search app is told
+// while Katniss records, so that it does not listen for "OK Google" meanwhile.
 #include <android/log.h>
 #include <fcntl.h>
 #include <jni.h>
+#include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -16,6 +24,8 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "amplifier.h"
+#include "quiet_gate.h"
 #include "zygisk.hpp"
 
 #define LOG(...) __android_log_print(ANDROID_LOG_INFO, "Cube3GoogleVoice", __VA_ARGS__)
@@ -23,16 +33,25 @@
 static constexpr char kPackage[] = "com.google.android.katniss";
 static constexpr jint kGetDevicesInputs = 1;  // AudioManager.GET_DEVICES_INPUTS
 static constexpr jint kTypeBuiltinMic = 15;   // AudioDeviceInfo.TYPE_BUILTIN_MIC
+static constexpr jint kNoMoreSound = -1;      // AudioRecord.ERROR
 static constexpr jlong kOpenSoundBytes = 12722;  // res/raw/voice_open.wav, no other sound has this size
 
 static constexpr long long kHeldMs = 3000;  // a finished press still counts this long
+// For the Cube's microphones. The properties are for trying other values without a restart.
+static constexpr char kGainProperty[] = "debug.cube3gv.gain";
+static constexpr char kEndProperty[] = "debug.cube3gv.end";
+static constexpr int kGain = 10;
+static constexpr int kEndMs = 1200;  // of quiet, if Google has not ended by itself
+
 static constexpr long long kGapMs = 300;    // no sound from the remote for this long: released
 
 using NativeStart = jint (*)(JNIEnv *, jobject, jint, jint);
 using NativeRead = jint (*)(JNIEnv *, jobject, jbyteArray, jint, jint, jboolean);
+using NativeStop = void (*)(JNIEnv *, jobject);
 using NativeLoad = jint (*)(JNIEnv *, jobject, jobject, jlong, jlong, jint);
 static NativeStart orig_start = nullptr;
 static NativeRead orig_read = nullptr;
+static NativeStop orig_stop = nullptr;
 static NativeLoad orig_load = nullptr;
 static int silence_fd = -1;  // silence.wav, while the opening sound is off
 static bool remote_allowed = false;
@@ -40,6 +59,16 @@ static volatile bool from_remote = false;
 static volatile jint sample_rate = 16000;
 static volatile long long last_sound = 0;
 static volatile long long remote_bytes = 0;
+static volatile long long pressed_at = 0;
+static pthread_mutex_t tell_lock = PTHREAD_MUTEX_INITIALIZER;
+static volatile bool recording_now = false;
+static bool told_app = false;
+static bool telling = false;
+static QuietGate gate;  // these two are only used by the thread that reads
+static Amplifier amplifier;
+static int end_ms = kEndMs;
+static bool ended = false;
+static volatile bool new_recording = false;
 
 static long long now_ms() {
     timespec t;
@@ -49,10 +78,24 @@ static long long now_ms() {
 
 // voicekey publishes d<time> while the button is down, h<time> after a real hold
 // and t<time> after a tap.
-static bool button_held() {
+static char button(long long *when) {
     char v[PROP_VALUE_MAX] = {};
-    if (__system_property_get("debug.cube3gv.key", v) < 2) return false;
-    return v[0] == 'd' || (v[0] == 'h' && now_ms() - atoll(v + 1) < kHeldMs);
+    if (__system_property_get("debug.cube3gv.key", v) < 2) return 0;
+    *when = atoll(v + 1);
+    return v[0];
+}
+
+static bool button_held() {
+    long long when = 0;
+    char state = button(&when);
+    pressed_at = state == 'd' ? when : 0;
+    return state == 'd' || (state == 'h' && now_ms() - when < kHeldMs);
+}
+
+// Whether the press that chose the remote has turned out to be a tap.
+static bool was_tap() {
+    long long when = 0;
+    return pressed_at && button(&when) == 't' && when >= pressed_at;
 }
 
 static bool failed(JNIEnv *env, const char *what) {
@@ -94,23 +137,138 @@ static void prefer_builtin_mic(JNIEnv *env, jobject record) {
     if (!failed(env, "setPreferredDevice")) LOG("capture routed to the Cube microphones: %d", ok);
 }
 
-static void use_remote_mic(JNIEnv *env, jobject record) {
+static jint get_sample_rate(JNIEnv *env, jobject record) {
     jmethodID rate = env->GetMethodID(env->GetObjectClass(record), "getSampleRate", "()I");
-    if (failed(env, "getSampleRate lookup")) return;
+    if (failed(env, "getSampleRate lookup")) return 0;
     jint hz = env->CallIntMethod(record, rate);
-    if (failed(env, "getSampleRate") || hz <= 0) return;
-    sample_rate = hz;
+    return failed(env, "getSampleRate") ? 0 : hz;
+}
+
+static void use_remote_mic() {
     remote_bytes = 0;
     last_sound = now_ms();
     from_remote = true;
-    LOG("listening to the remote's microphone at %d Hz", hz);
+    LOG("listening to the remote's microphone at %d Hz", sample_rate);
+}
+
+// Tells the Voice Search app whether Katniss records (WakeWordService.googleListens).
+static void call_app(JNIEnv *env, const char *state) {
+    jclass thread = env->FindClass("android/app/ActivityThread");
+    if (failed(env, "find ActivityThread")) return;
+    jmethodID current = env->GetStaticMethodID(thread, "currentApplication", "()Landroid/app/Application;");
+    if (failed(env, "currentApplication lookup")) return;
+    jobject app = env->CallStaticObjectMethod(thread, current);
+    if (failed(env, "currentApplication") || !app) return;
+    jclass uri = env->FindClass("android/net/Uri");
+    if (failed(env, "find Uri")) return;
+    jmethodID parse = env->GetStaticMethodID(uri, "parse", "(Ljava/lang/String;)Landroid/net/Uri;");
+    if (failed(env, "Uri.parse lookup")) return;
+    jobject where = env->CallStaticObjectMethod(uri, parse, env->NewStringUTF("content://io.github.daivietpda.voicesearch"));
+    if (failed(env, "Uri.parse")) return;
+    jmethodID get = env->GetMethodID(env->GetObjectClass(app), "getContentResolver", "()Landroid/content/ContentResolver;");
+    if (failed(env, "getContentResolver lookup")) return;
+    jobject resolver = env->CallObjectMethod(app, get);
+    if (failed(env, "getContentResolver") || !resolver) return;
+    jmethodID call = env->GetMethodID(env->GetObjectClass(resolver), "call",
+            "(Landroid/net/Uri;Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;)Landroid/os/Bundle;");
+    if (failed(env, "ContentResolver.call lookup")) return;
+    env->CallObjectMethod(resolver, call, where, env->NewStringUTF("google"), env->NewStringUTF(state), nullptr);
+    failed(env, "telling the Voice Search app");
+}
+
+static void *tell_loop(void *arg) {
+    auto *vm = (JavaVM *) arg;
+    JNIEnv *env = nullptr;
+    bool attached = vm->AttachCurrentThread(&env, nullptr) == JNI_OK;
+    pthread_mutex_lock(&tell_lock);
+    while (attached && told_app != recording_now) {
+        bool state = told_app = recording_now;
+        pthread_mutex_unlock(&tell_lock);
+        if (!env->PushLocalFrame(32)) {
+            call_app(env, state ? "on" : "off");
+            env->PopLocalFrame(nullptr);
+        }
+        pthread_mutex_lock(&tell_lock);
+    }
+    telling = false;
+    pthread_mutex_unlock(&tell_lock);
+    if (attached) vm->DetachCurrentThread();
+    return nullptr;
+}
+
+// On its own thread: the app may have to start first, and the sound must not wait for that.
+static void tell_app(JNIEnv *env, bool recording) {
+    if (!orig_stop || recording_now == recording) return;
+    JavaVM *vm = nullptr;
+    if (env->GetJavaVM(&vm) != JNI_OK) return;
+    pthread_mutex_lock(&tell_lock);
+    recording_now = recording;
+    if (!telling) {
+        pthread_t thread;
+        telling = !pthread_create(&thread, nullptr, tell_loop, vm);
+        if (telling) pthread_detach(thread);
+    }
+    pthread_mutex_unlock(&tell_lock);
+}
+
+static int number(const char *property, int otherwise) {
+    char v[PROP_VALUE_MAX] = {};
+    int n = __system_property_get(property, v) > 0 ? atoi(v) : 0;
+    return n > 0 ? n : otherwise;
+}
+
+// Makes the Cube's microphones louder, and silent after the user has finished.
+static void improve(JNIEnv *env, jbyteArray out, jint offset, jint size) {
+    static int16_t sound[2048];
+    if (new_recording) {
+        new_recording = false;
+        gate.start(sample_rate);
+        amplifier.start(number(kGainProperty, kGain));
+        end_ms = number(kEndProperty, kEndMs);
+        ended = false;
+    }
+    bool was_closed = gate.is_closed();
+    for (jint done = 0; done + 1 < size; ) {
+        jint part = size - done < (jint) sizeof(sound) ? (size - done) & ~1 : (jint) sizeof(sound);
+        env->GetByteArrayRegion(out, offset + done, part, (jbyte *) sound);
+        if (env->ExceptionCheck()) return;
+        gate.process(sound, part / 2);
+        amplifier.process(sound, part / 2);
+        env->SetByteArrayRegion(out, offset + done, part, (jbyte *) sound);
+        done += part;
+    }
+    if (gate.is_closed() != was_closed)
+        LOG("%s after %d ms, voice %.0f, room %.0f", was_closed ? "talking again" : "finished talking",
+            gate.time_ms(), gate.voice_level(), gate.room_level());
+}
+
+static jint read_cube(JNIEnv *env, jobject self, jbyteArray out, jint offset, jint size, jboolean blocking) {
+    jint n = orig_read(env, self, out, offset, size, blocking);
+    if (n > 0) improve(env, out, offset, n);
+    if (n <= 0 || !gate.finished(end_ms)) return n;
+    // Katniss gets the same when it stops a recording itself. It asks Google for the result then.
+    if (!ended) LOG("ended after %d ms", gate.time_ms());
+    ended = true;
+    return kNoMoreSound;
 }
 
 // Katniss reads 16-bit mono.
 static jint hooked_read(JNIEnv *env, jobject self, jbyteArray out, jint offset, jint size, jboolean blocking) {
-    if (!from_remote || !blocking) return orig_read(env, self, out, offset, size, blocking);
+    tell_app(env, true);
+    if (!from_remote) return read_cube(env, self, out, offset, size, blocking);
+    if (!blocking) return orig_read(env, self, out, offset, size, blocking);
     jint got = 0;
     while (got < size) {
+        if (was_tap()) {
+            // Android opens the recording again on the other device, during the next read.
+            LOG("only a tap");
+            from_remote = false;
+            env->PushLocalFrame(32);
+            prefer_builtin_mic(env, self);
+            env->PopLocalFrame(nullptr);
+            jint n = read_cube(env, self, out, offset + got, size - got, blocking);
+            return n < 0 ? (got ? got : n) : got + n;
+        }
         jint n = orig_read(env, self, out, offset + got, size - got, JNI_FALSE);
         if (n < 0) return got ? got : n;
         if (n > 0) {
@@ -142,10 +300,17 @@ static jint hooked_read(JNIEnv *env, jobject self, jbyteArray out, jint offset, 
 static jint hooked_start(JNIEnv *env, jobject self, jint sync_event, jint session) {
     env->PushLocalFrame(32);
     from_remote = false;
-    if (remote_allowed && button_held()) use_remote_mic(env, self);
+    sample_rate = get_sample_rate(env, self);
+    new_recording = true;
+    if (remote_allowed && sample_rate > 0 && button_held()) use_remote_mic();
     if (!from_remote) prefer_builtin_mic(env, self);
     env->PopLocalFrame(nullptr);
     return orig_start(env, self, sync_event, session);
+}
+
+static void hooked_stop(JNIEnv *env, jobject self) {
+    orig_stop(env, self);
+    tell_app(env, false);
 }
 
 // Loads silence.wav in place of the opening sound, so Katniss carries on as usual.
@@ -189,18 +354,25 @@ public:
         if (!target) api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
     }
 
+    void preServerSpecialize(zygisk::ServerSpecializeArgs *) override {
+        api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
+    }
+
     void postAppSpecialize(const zygisk::AppSpecializeArgs *) override {
         if (!target) return;
         JNINativeMethod m[] = {{"native_start", "(II)I", (void *) hooked_start},
-                               {"native_read_in_byte_array", "([BIIZ)I", (void *) hooked_read}};
-        api->hookJniNativeMethods(env, "android/media/AudioRecord", m, 2);
+                               {"native_read_in_byte_array", "([BIIZ)I", (void *) hooked_read},
+                               {"native_stop", "()V", (void *) hooked_stop}};
+        api->hookJniNativeMethods(env, "android/media/AudioRecord", m, 3);
         orig_start = (NativeStart) m[0].fnPtr;
         orig_read = (NativeRead) m[1].fnPtr;
+        orig_stop = (NativeStop) m[2].fnPtr;
         // Without the read hook the remote would leave Google waiting for silence.
         if (!orig_read) remote_allowed = false;
-        LOG("AudioRecord hooks: start %s, read %s", orig_start ? "ok" : "FAILED", orig_read ? "ok" : "FAILED");
+        LOG("AudioRecord hooks: start %s, read %s, stop %s", orig_start ? "ok" : "FAILED",
+            orig_read ? "ok" : "FAILED", orig_stop ? "ok" : "FAILED");
         if (silence_fd >= 0) hook_sounds();
-        if (!orig_start && !orig_read && !orig_load) api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
+        if (!orig_start && !orig_read && !orig_stop && !orig_load) api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
     }
 
 private:

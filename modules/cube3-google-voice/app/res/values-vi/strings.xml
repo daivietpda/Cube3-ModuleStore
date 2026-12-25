@@ -10,6 +10,13 @@
     <string name="others_detail">Các app có tìm kiếm riêng, như Spotify, trong cài đặt của Google</string>
     <string name="youtube_note">Hàng YouTube do chính Google đưa ra nên luôn hiện.</string>
     <string name="general">Chung</string>
+    <string name="wake">Gọi \"OK Google\"</string>
+    <string name="wake_off">Mở Google không cần remote. Khi bật, micro trên Cube nghe liên tục lúc Cube đang thức. Tiếng chỉ ở trên Cube cho tới khi nghe thấy câu này.</string>
+    <string name="wake_on">Nói \"OK Google\", chờ Google mở ra rồi nói tiếp. Không nghe khi Cube ngủ hoặc khi micro trên Cube đang tắt.</string>
+    <string name="wake_no_library">Không đọc được phần nghe câu gọi trong app Google. Hãy cài lại module.</string>
+    <string name="wake_no_microphone">Micro trên Cube đang bận. Sẽ tự thử lại sau ít giây.</string>
+    <string name="wake_notice">Đang chờ \"OK Google\"</string>
+    <string name="muted">Micro trên Cube đang tắt. Hãy giữ nút và nói vào remote.</string>
     <string name="sound">Tiếng khi mở Google</string>
     <string name="sound_detail">Tiếng \"bing\" khi bấm nút</string>
     <string name="sound_failed">Module không trả lời. Khởi động lại Cube rồi thử lại.</string>

@@ -4,6 +4,8 @@
 // Fire OS keeps handling the key (it wakes the TV), but with
 // debug.ignore.search_intent set it no longer calls Alexa. That property lasts
 // until reboot, so without this program the button is the Alexa button again.
+//
+// "voicekey open" only opens Google Voice Search, for "OK Google" (see settings.sh).
 #include <android/log.h>
 #include <dirent.h>
 #include <errno.h>
@@ -54,8 +56,7 @@ static bool screensaver_on() {
     return parsed && !error && on;
 }
 
-static void open_google() {
-    if (fork()) return;
+[[noreturn]] static void open_google() {
     signal(SIGCHLD, SIG_DFL);
     // Android pauses apps behind the screensaver, and a pause makes Katniss stop
     // listening. So end the screensaver first; it is gone about 130 ms later.
@@ -68,16 +69,26 @@ static void open_google() {
     _exit(127);
 }
 
+// A tap listens through the Cube, which hears nothing while its microphones are switched off.
+[[noreturn]] static void explain_mute() {
+    signal(SIGCHLD, SIG_DFL);
+    execl("/system/bin/sh", "sh", "-c",
+          "[ \"$(cmd settings get global privacy_status)\" = 1 ] && content call --user 0 "
+          "--uri content://io.github.daivietpda.voicesearch --method muted >/dev/null", (char *) nullptr);
+    _exit(127);
+}
+
 static void on_key(int value) {
     if (value == 1) {
         down_at = now_ms();
         publish('d');
-        open_google();
+        if (!fork()) open_google();
     } else if (value == 0 && down_at) {
         long long held = now_ms() - down_at;
         down_at = 0;
         publish(held < kTapMs ? 't' : 'h');
         LOG("voice button held %lld ms", held);
+        if (held < kTapMs && !fork()) explain_mute();
     }
 }
 
@@ -147,7 +158,11 @@ static bool button_is_ours() {
     return true;
 }
 
-int main() {
+int main(int argc, char **argv) {
+    if (argc > 1) {
+        if (!strcmp(argv[1], "open")) open_google();
+        return 2;
+    }
     signal(SIGCHLD, SIG_IGN);  // no zombies
     int watch = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
     if (watch < 0 || inotify_add_watch(watch, "/dev/input", IN_CREATE) < 0) return 1;

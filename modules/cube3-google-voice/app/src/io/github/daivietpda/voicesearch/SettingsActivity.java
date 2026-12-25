@@ -16,7 +16,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
-/** Which rows Google shows, whether channels open at once, and the opening sound. Opened by the module's action. */
+/** Which rows Google shows, opening channels at once, "OK Google" and the opening sound. Opened by the module's action. */
 public final class SettingsActivity extends Activity implements Sound.Listener {
     private static final int PAGE = 0xff11142f;
     private static final int LINE = 0xff1d2145;
@@ -33,6 +33,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
     private View noRows;
     private View channels;
     private Line direct;
+    private Line wake;
     private Line sound;
     private Boolean soundOn;
     private boolean soundAsked;
@@ -155,6 +156,14 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         });
 
         heading(R.string.general);
+        wake = add(new Line(getString(R.string.wake)));
+        wake.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                WakeWordService.turn(SettingsActivity.this, !WakeWordService.isOn(SettingsActivity.this));
+                showWake();
+            }
+        });
         sound = add(new Line(getString(R.string.sound)));
         sound.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -182,6 +191,15 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         direct.setVisibility(channels.getVisibility());
         showDirect();
         focusLine();
+        WakeWordService.listen(new Runnable() {
+            @Override
+            public void run() {
+                showWake();
+            }
+        });
+        // It starts with the Cube; this is for when Android or something else has ended it.
+        WakeWordService.follow(this);
+        showWake();
         Sound.listen(this);
         askSound("status");
     }
@@ -189,6 +207,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
     @Override
     protected void onStop() {
         Sound.listen(null);
+        WakeWordService.listen(null);
         super.onStop();
     }
 
@@ -214,6 +233,21 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
                 : other == null ? getString(R.string.direct_on)
                 : getString(R.string.direct_on) + " " + getString(R.string.direct_other, other));
         direct.show(app != null, app != null ? app.app(this) : getString(R.string.off));
+    }
+
+    private void showWake() {
+        boolean on = WakeWordService.isOn(this);
+        int detail = on ? R.string.wake_on : R.string.wake_off;
+        if (on) {
+            switch (WakeWordService.state()) {
+                case NO_MODULE: detail = R.string.sound_failed; break;
+                case NO_LIBRARY: detail = R.string.wake_no_library; break;
+                case NO_MICROPHONE: detail = R.string.wake_no_microphone; break;
+                default:
+            }
+        }
+        wake.detail.setText(detail);
+        wake.show(on, getString(on ? R.string.on : R.string.off));
     }
 
     private void askSound(String request) {
