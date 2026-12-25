@@ -200,18 +200,18 @@
         "en": "Made by daivietpda. Google Voice Search belongs to Google and is not included.",
         "vi": "Tác giả daivietpda. Google Voice Search là của Google và không kèm trong module."
       },
-      "version": "v0.9.0",
-      "versionCode": 16,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-google-voice-v0.9.0/cube3-google-voice-v0.9.0.zip",
-      "sha256": "4c75e54704890003dad9198f8e407ffe6c5e9983bfdf3a19b62fdcc8527764d7",
-      "size": 411771,
+      "version": "v0.10.0",
+      "versionCode": 17,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-google-voice-v0.10.0/cube3-google-voice-v0.10.0.zip",
+      "sha256": "d076c2bc6ba975a50da8959155103feb2df03fa1cdebb0751119757bf1ae3c2e",
+      "size": 419798,
       "devices": ["gazelle"],
       "requires": ["zygisk"],
       "conflicts": [],
       "minMagisk": 30000,
       "notes": {
-        "en": "Before installing, open the Downloader app, enter code 7088764 and download the Google Voice Search 2.2 APK (from APKMirror). Do not install it and do not delete it. Then install this module and restart the Cube. If the button does nothing after a restart, press another key first so the remote reconnects. Run the module's Action for the settings: which apps have a row, opening a TV channel at once, playing songs and videos on YouTube, \"OK Google\" and the opening sound. \"OK Google\" is off at first; when on, the Cube's microphones listen all the time while the Cube is awake, and the sound stays on the Cube until Google opens. Opening a channel in TiviMate restarts it and takes about 6 seconds. For the film rows, the words you say are also sent to the film catalogue Cinemeta; to play a song or a video, its name is sent to YouTube.",
-        "vi": "Trước khi cài, mở app Downloader, nhập mã 7088764 và tải APK Google Voice Search 2.2 (từ APKMirror). Không cài và không xoá file APK đó. Sau đó cài module này rồi khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại. Chạy Action của module để mở cài đặt: hàng kết quả của từng app, mở luôn kênh TV, phát bài hát và video trên YouTube, gọi \"OK Google\" và tiếng khi mở Google. \"OK Google\" mặc định tắt; khi bật, micro trên Cube nghe liên tục lúc Cube đang thức, và tiếng chỉ ở trong Cube cho tới khi Google mở ra. Mở kênh trong TiviMate phải khởi động lại app này, mất khoảng 6 giây. Để có các hàng phim, câu bạn nói cũng được gửi tới danh mục phim Cinemeta; để phát bài hát hay video, tên bạn nói được gửi tới YouTube."
+        "en": "Before installing, open the Downloader app, enter code 7088764 and download the Google Voice Search 2.2 APK (from APKMirror). Do not install it and do not delete it. Then install this module and restart the Cube. If the button does nothing after a restart, press another key first so the remote reconnects. Run the module's Action for the settings: which apps have a row, opening a TV channel at once, playing songs and videos on YouTube, \"OK Google\" and the opening sound. \"OK Google\" is off at first; when on, the Cube's microphones listen all the time while the Cube is awake, and the sound stays on the Cube until Google opens. If it often misses you, use \"Teach it your voice\" in the settings, on each Cube. Opening a channel in TiviMate restarts it and takes about 6 seconds. For the film rows, the words you say are also sent to the film catalogue Cinemeta; to play a song or a video, its name is sent to YouTube.",
+        "vi": "Trước khi cài, mở app Downloader, nhập mã 7088764 và tải APK Google Voice Search 2.2 (từ APKMirror). Không cài và không xoá file APK đó. Sau đó cài module này rồi khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại. Chạy Action của module để mở cài đặt: hàng kết quả của từng app, mở luôn kênh TV, phát bài hát và video trên YouTube, gọi \"OK Google\" và tiếng khi mở Google. \"OK Google\" mặc định tắt; khi bật, micro trên Cube nghe liên tục lúc Cube đang thức, và tiếng chỉ ở trong Cube cho tới khi Google mở ra. Nếu gọi hay không được, chọn \"Dạy giọng\" trong cài đặt, làm trên từng Cube. Mở kênh trong TiviMate phải khởi động lại app này, mất khoảng 6 giây. Để có các hàng phim, câu bạn nói cũng được gửi tới danh mục phim Cinemeta; để phát bài hát hay video, tên bạn nói được gửi tới YouTube."
       },
       "status": "experimental"
     }
