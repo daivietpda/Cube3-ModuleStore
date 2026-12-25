@@ -51,9 +51,12 @@ done
 set_perm_recursive "$MODPATH/system" 0 0 0755 0644
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
+set_perm "$MODPATH/settings.sh" 0 0 0755
 set_perm "$MODPATH/voicekey" 0 0 0755
 
 ui_print "- Restart the Cube, then hold the Alexa button and talk into the remote"
 ui_print "- Khoi dong lai Cube, roi giu nut Alexa va noi vao remote"
-ui_print "- This module's action turns the opening sound off or on"
-ui_print "- Thao tac (Action) cua module de tat hoac bat tieng khi mo Google"
+ui_print "- The results have a row of films for Nuvio and for Netflix, if installed"
+ui_print "- Ket qua co them hang phim Nuvio va Netflix, neu da cai app do"
+ui_print "- Settings: this module's action, in the Cube3 Module Store or Magisk"
+ui_print "- Cai dat: thao tac (Action) cua module, trong Cube3 Module Store hoac Magisk"

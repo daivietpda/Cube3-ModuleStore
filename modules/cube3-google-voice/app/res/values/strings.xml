@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voice Search</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="results">Show results from</string>
+    <string name="not_installed">%s is not installed</string>
+    <string name="others">Other apps</string>
+    <string name="others_detail">Apps with a search of their own, such as Spotify, in Google\'s settings</string>
+    <string name="youtube_note">The YouTube row comes from Google itself and always stays.</string>
+    <string name="general">General</string>
+    <string name="sound">Sound when Google opens</string>
+    <string name="sound_detail">The chime when you press the button</string>
+    <string name="sound_failed">No answer from the module. Restart the Cube and try again.</string>
+
+    <string name="row_nuvio">Nuvio</string>
+    <string name="row_netflix">Netflix</string>
+    <string name="films_detail">Films and series, opened in %s</string>
+    <string name="search_in">Search in %s</string>
+    <string name="movie">Film</string>
+    <string name="series">Series</string>
+</resources>

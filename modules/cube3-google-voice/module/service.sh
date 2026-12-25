@@ -10,6 +10,15 @@ pm path $PKG >/dev/null 2>&1 || exit 0
 # Fire OS keeps the microphone permission of system apps, but does not grant it.
 pm grant $PKG android.permission.RECORD_AUDIO
 
+# Listen to the settings app. Its folder is there from the first boot with the module.
+(
+  APPDIR=/data/user/0/io.github.daivietpda.voicesearch
+  while [ -x "$MODDIR/settings.sh" ]; do
+    [ -d $APPDIR ] && /data/adb/magisk/busybox inotifyd "$MODDIR/settings.sh" $APPDIR:w
+    sleep 5
+  done
+) 9>&- </dev/null >/dev/null 2>&1 &
+
 # Give the button back to Alexa whenever voicekey is not running.
 while [ -x "$MODDIR/voicekey" ]; do
   "$MODDIR/voicekey"
