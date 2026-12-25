@@ -189,8 +189,8 @@
       "id": "cube3_google_voice",
       "name": { "en": "Google Voice Search button", "vi": "Nút tìm kiếm giọng nói Google" },
       "description": {
-        "en": "The remote's Alexa button opens Google Voice Search 2.2 instead of Alexa. Hold it and talk into the remote, or tap it and talk to the Cube. Saying \"Alexa\" still calls Alexa. Google's app is not included: you need its APK.",
-        "vi": "Nút Alexa trên remote mở Google Voice Search 2.2 thay cho Alexa. Giữ nút và nói vào remote, hoặc bấm nhanh rồi nói vào Cube. Gọi \"Alexa\" bằng giọng nói vẫn dùng được. Không kèm app của Google: bạn cần có sẵn file APK."
+        "en": "The remote's Alexa button opens Google Voice Search 2.2 instead of Alexa. Hold it and talk into the remote, or tap it and talk to the Cube. Saying \"Alexa\" still calls Alexa. The results also have a row of films for Nuvio and for Netflix, if installed. Google's app is not included: you need its APK.",
+        "vi": "Nút Alexa trên remote mở Google Voice Search 2.2 thay cho Alexa. Giữ nút và nói vào remote, hoặc bấm nhanh rồi nói vào Cube. Gọi \"Alexa\" bằng giọng nói vẫn dùng được. Kết quả có thêm hàng phim Nuvio và Netflix, nếu đã cài app đó. Không kèm app của Google: bạn cần có sẵn file APK."
       },
       "category": "system",
       "author": "daivietpda",
@@ -200,18 +200,18 @@
         "en": "Made by daivietpda. Google Voice Search belongs to Google and is not included.",
         "vi": "Tác giả daivietpda. Google Voice Search là của Google và không kèm trong module."
       },
-      "version": "v0.4.1",
-      "versionCode": 11,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-google-voice-v0.4.1/cube3-google-voice-v0.4.1.zip",
-      "sha256": "09931a66101bd846b4b7999bf0ea4d995234580f189f06789d49c2ba54cbd339",
-      "size": 23907,
+      "version": "v0.5.0",
+      "versionCode": 12,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-google-voice-v0.5.0/cube3-google-voice-v0.5.0.zip",
+      "sha256": "07f95a0b86018c4df36c71d3c89d27cc7882d2cc4f3e3e7236247f83fcd373df",
+      "size": 340066,
       "devices": ["gazelle"],
       "requires": ["zygisk"],
       "conflicts": [],
       "minMagisk": 30000,
       "notes": {
-        "en": "Before installing, open the Downloader app, enter code 7088764 and download the Google Voice Search 2.2 APK (from APKMirror). Do not install it and do not delete it. Then install this module and restart the Cube. If the button does nothing after a restart, press another key first so the remote reconnects. Run the module's Action to turn the opening sound off or on.",
-        "vi": "Trước khi cài, mở app Downloader, nhập mã 7088764 và tải APK Google Voice Search 2.2 (từ APKMirror). Không cài và không xoá file APK đó. Sau đó cài module này rồi khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại. Chạy Action của module để tắt hoặc bật tiếng khi mở Google."
+        "en": "Before installing, open the Downloader app, enter code 7088764 and download the Google Voice Search 2.2 APK (from APKMirror). Do not install it and do not delete it. Then install this module and restart the Cube. If the button does nothing after a restart, press another key first so the remote reconnects. Run the module's Action for the settings: which apps have a row of films, and the opening sound. For these rows, the title you say is also sent to the film catalogue Cinemeta.",
+        "vi": "Trước khi cài, mở app Downloader, nhập mã 7088764 và tải APK Google Voice Search 2.2 (từ APKMirror). Không cài và không xoá file APK đó. Sau đó cài module này rồi khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại. Chạy Action của module để mở cài đặt: hàng phim của từng app và tiếng khi mở Google. Để có các hàng phim này, tên phim bạn nói cũng được gửi tới danh mục phim Cinemeta."
       },
       "status": "experimental"
     }
