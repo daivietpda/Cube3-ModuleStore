@@ -30,6 +30,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Learns how the user says "OK Google"; opened from the settings. -->
+        <activity
+            android:name=".TeachActivity"
+            android:exported="false" />
+
         <!-- Google opens every card through one of the rows below, which all lead here. -->
         <activity
             android:name=".OpenActivity"

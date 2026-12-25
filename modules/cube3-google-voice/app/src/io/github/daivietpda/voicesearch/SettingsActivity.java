@@ -37,7 +37,15 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
     private Line video;
     private Line videoApp;
     private Line wake;
+    private Line level;
+    private Line teach;
     private Line sound;
+    private final Runnable wakeChanged = new Runnable() {
+        @Override
+        public void run() {
+            showWake();
+        }
+    };
     private Boolean soundOn;
     private boolean soundAsked;
 
@@ -186,6 +194,23 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
                 showWake();
             }
         });
+        level = add(new Line(getString(R.string.level)));
+        level.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Hearing.Level now = WakeWordService.level(SettingsActivity.this);
+                WakeWordService.set(SettingsActivity.this, now.next(WakeWordService.voice(SettingsActivity.this) != null));
+                showWake();
+            }
+        });
+        teach = add(new Line(getString(R.string.teach)));
+        teach.detail.setText(R.string.teach_detail);
+        teach.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(SettingsActivity.this, TeachActivity.class));
+            }
+        });
         sound = add(new Line(getString(R.string.sound)));
         sound.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -217,12 +242,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         videoApp.setVisibility(VideoRow.hasBoth(this) ? View.VISIBLE : View.GONE);
         showVideo();
         focusLine();
-        WakeWordService.listen(new Runnable() {
-            @Override
-            public void run() {
-                showWake();
-            }
-        });
+        WakeWordService.listen(wakeChanged);
         // It starts with the Cube; this is for when Android or something else has ended it.
         WakeWordService.follow(this);
         showWake();
@@ -233,7 +253,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
     @Override
     protected void onStop() {
         Sound.listen(null);
-        WakeWordService.listen(null);
+        WakeWordService.unlisten(wakeChanged);
         super.onStop();
     }
 
@@ -280,6 +300,22 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         }
         wake.detail.setText(detail);
         wake.show(on, getString(on ? R.string.on : R.string.off));
+        level.setVisibility(on ? View.VISIBLE : View.GONE);
+        teach.setVisibility(level.getVisibility());
+        switch (WakeWordService.level(this)) {
+            case VOICE:
+                level.detail.setText(R.string.level_voice_detail);
+                level.show(null, getString(R.string.level_voice));
+                break;
+            case HIGH:
+                level.detail.setText(R.string.level_high_detail);
+                level.show(null, getString(R.string.level_high));
+                break;
+            default:
+                level.detail.setText(R.string.level_normal_detail);
+                level.show(null, getString(R.string.level_normal));
+        }
+        teach.show(null, getString(WakeWordService.voice(this) != null ? R.string.taught : R.string.not_taught));
     }
 
     private void askSound(String request) {

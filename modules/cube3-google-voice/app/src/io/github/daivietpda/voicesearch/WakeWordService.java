@@ -45,12 +45,20 @@ import java.security.MessageDigest;
 public final class WakeWordService extends Service {
     enum State { OFF, STARTING, LISTENING, NO_MODULE, NO_LIBRARY, NO_MICROPHONE }
 
+    /** Wants to know how the words said on their own do, instead of having Google opened. */
+    interface Pupil {
+        /** On the main thread. @see WakeWord#length() */
+        void heard(int length, float[] tops);
+    }
+
     static final String GOOGLE = "com.google.android.katniss";
     private static final String LIBRARY = "libgoogle_hotword_jni.so";
     private static final String LIBRARY_SHA256 = "a5a8858787a09c26c996b7d38cc652497ba2d547ab8244016b2382f46ad65109";
     private static final String MODEL = "en-US/hotword.data";
     private static final String MODEL_SHA256 = "b92e999ce603fdcd1b772961c3d68a3701a72cda12b4ec6f64c8b93b1548d76f";
     private static final String SETTING = "wakeword";
+    private static final String LEVEL = "wakeword_level";
+    private static final String VOICE = "wakeword_voice";
     private static final String CHANNEL = "wakeword";
     private static final int HERTZ = 16000;
     private static final int STEP_BYTES = 1280;  // 40 ms
@@ -63,10 +71,13 @@ public final class WakeWordService extends Service {
     private static volatile State state = State.OFF;
     private static Runnable listener;
     private static GoogleHotwordData data;
+    private static volatile Pupil pupil;
+    /** Goes up when the listener has to start afresh, with another {@link Hearing}. */
+    private static volatile int change;
     /** When Google began to record, or 0. */
     private static volatile long googleSince;
 
-    private final Object change = new Object();
+    private final Object lock = new Object();
     private volatile boolean running;
     private volatile boolean awake;
     private Thread thread;
@@ -74,9 +85,9 @@ public final class WakeWordService extends Service {
     private final BroadcastReceiver screen = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            synchronized (change) {
+            synchronized (lock) {
                 awake = Intent.ACTION_SCREEN_ON.equals(intent.getAction());
-                change.notifyAll();
+                lock.notifyAll();
             }
         }
     };
@@ -95,6 +106,41 @@ public final class WakeWordService extends Service {
         follow(context);
     }
 
+    static Hearing.Level level(Context context) {
+        int level = prefs(context).getInt(LEVEL, 0);
+        return level == 2 && voice(context) != null ? Hearing.Level.VOICE
+                : level == 1 ? Hearing.Level.HIGH : Hearing.Level.NORMAL;
+    }
+
+    static void set(Context context, Hearing.Level level) {
+        prefs(context).edit().putInt(LEVEL, level.ordinal()).apply();
+        change++;
+    }
+
+    /** What was learnt from the user's voice on this Cube, or null. */
+    static Hearing voice(Context context) {
+        return Hearing.read(prefs(context).getString(VOICE, null));
+    }
+
+    static void learnt(Context context, Hearing voice) {
+        prefs(context).edit().putString(VOICE, voice.toString()).apply();
+        set(context, Hearing.Level.VOICE);
+    }
+
+    private static Hearing hearing(Context context) {
+        switch (level(context)) {
+            case VOICE: return voice(context);
+            case HIGH: return Hearing.HIGH;
+            default: return Hearing.NORMAL;
+        }
+    }
+
+    /** @param p null when it has learnt enough */
+    static void teach(Pupil p) {
+        pupil = p;
+        change++;
+    }
+
     /** Starts or stops the service, as the setting says. */
     static void follow(Context context) {
         Intent service = new Intent(context, WakeWordService.class);
@@ -109,6 +155,11 @@ public final class WakeWordService extends Service {
     /** Called on the main thread when the state has changed. */
     static void listen(Runnable l) {
         listener = l;
+    }
+
+    /** The next screen may already have taken over. */
+    static void unlisten(Runnable l) {
+        if (listener == l) listener = null;
     }
 
     private void is(State now) {
@@ -152,9 +203,9 @@ public final class WakeWordService extends Service {
     public void onDestroy() {
         if (thread != null) {
             unregisterReceiver(screen);
-            synchronized (change) {
+            synchronized (lock) {
                 running = false;
-                change.notifyAll();
+                lock.notifyAll();
             }
             thread = null;
         }
@@ -233,10 +284,10 @@ public final class WakeWordService extends Service {
 
     /** Listens while the Cube is awake, until the words were heard or something goes wrong. */
     private State hear() {
-        synchronized (change) {
+        synchronized (lock) {
             while (running && !awake) {
                 try {
-                    change.wait();
+                    lock.wait();
                 } catch (InterruptedException e) {
                     return null;
                 }
@@ -247,19 +298,23 @@ public final class WakeWordService extends Service {
         if (!running) return null;
         AudioRecord record = record();
         if (record == null) return State.NO_MICROPHONE;
-        WakeWord words = new WakeWord(data);
+        final int now = change;
+        final Pupil taught = pupil;
+        final WakeWord words = new WakeWord(data, taught != null ? Hearing.ALL : hearing(this));
         float score = 0;
-        long told = 0;
         try {
             byte[] sound = new byte[STEP_BYTES];
             is(State.LISTENING);
-            while (running && awake && score < 1 && !googleListens()) {
+            while (running && awake && score < 1 && now == change && !googleListens()) {
                 int got = record.read(sound, 0, sound.length);
                 if (got <= 0) return State.NO_MICROPHONE;
                 score = words.hear(sound, got);
-                if (score >= 0.4f && score < 1 && SystemClock.elapsedRealtime() - told > 1000) {
-                    told = SystemClock.elapsedRealtime();
-                    Log.i(ResultsProvider.TAG, "Almost OK Google, " + score + " of 1, loudness " + words.loudness());
+                if (taught != null) score = 0;
+                if (!words.judged()) continue;
+                if (taught != null) {
+                    tell(taught, words.length(), words.tops());
+                } else if (words.alone() >= 0.1f && score < 1) {
+                    Log.i(ResultsProvider.TAG, "Almost OK Google, " + words.alone() + " of 1, loudness " + words.loudness());
                 }
             }
             if (score >= 1) Log.i(ResultsProvider.TAG, "OK Google heard, " + score + " of 1, loudness " + words.loudness());
@@ -269,6 +324,15 @@ public final class WakeWordService extends Service {
         }
         if (score >= 1) google();
         return null;
+    }
+
+    private static void tell(final Pupil taught, final int length, final float[] tops) {
+        MAIN.post(new Runnable() {
+            @Override
+            public void run() {
+                if (taught == pupil) taught.heard(length, tops);
+            }
+        });
     }
 
     private AudioRecord record() {
@@ -309,10 +373,10 @@ public final class WakeWordService extends Service {
 
     private void pause(long time) {
         long end = SystemClock.elapsedRealtime() + time;
-        synchronized (change) {
+        synchronized (lock) {
             for (long left; running && (left = end - SystemClock.elapsedRealtime()) > 0; ) {
                 try {
-                    change.wait(left);
+                    lock.wait(left);
                 } catch (InterruptedException e) {
                     return;
                 }
