@@ -189,8 +189,8 @@
       "id": "cube3_google_voice",
       "name": { "en": "Google Voice Search button", "vi": "Nút tìm kiếm giọng nói Google" },
       "description": {
-        "en": "The remote's Alexa button opens Google Voice Search 2.2 instead of Alexa. Hold it and talk into the remote, or tap it and talk to the Cube. Saying \"Alexa\" still calls Alexa. The results also have films for Nuvio and Netflix and TV channels for TiviMate, FPT Play and TV360, if installed. Google's app is not included: you need its APK.",
-        "vi": "Nút Alexa trên remote mở Google Voice Search 2.2 thay cho Alexa. Giữ nút và nói vào remote, hoặc bấm nhanh rồi nói vào Cube. Gọi \"Alexa\" bằng giọng nói vẫn dùng được. Kết quả có thêm hàng phim Nuvio, Netflix và hàng kênh TV của TiviMate, FPT Play, TV360, nếu đã cài app đó. Không kèm app của Google: bạn cần có sẵn file APK."
+        "en": "The remote's Alexa button opens Google Voice Search 2.2 instead of Alexa. Hold it and talk into the remote, or tap it and talk to the Cube. \"OK Google\" can be switched on in the settings. Saying \"Alexa\" still calls Alexa. The results also have films for Nuvio and Netflix and TV channels for TiviMate, FPT Play and TV360, if installed. Google's app is not included: you need its APK.",
+        "vi": "Nút Alexa trên remote mở Google Voice Search 2.2 thay cho Alexa. Giữ nút và nói vào remote, hoặc bấm nhanh rồi nói vào Cube. Có thể bật gọi \"OK Google\" trong cài đặt. Gọi \"Alexa\" bằng giọng nói vẫn dùng được. Kết quả có thêm hàng phim Nuvio, Netflix và hàng kênh TV của TiviMate, FPT Play, TV360, nếu đã cài app đó. Không kèm app của Google: bạn cần có sẵn file APK."
       },
       "category": "system",
       "author": "daivietpda",
@@ -200,18 +200,18 @@
         "en": "Made by daivietpda. Google Voice Search belongs to Google and is not included.",
         "vi": "Tác giả daivietpda. Google Voice Search là của Google và không kèm trong module."
       },
-      "version": "v0.7.0",
-      "versionCode": 14,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-google-voice-v0.7.0/cube3-google-voice-v0.7.0.zip",
-      "sha256": "84aec005efe9fee505a825d736e5a275bfb1a68803138142b30c995ea2a4fafb",
-      "size": 395103,
+      "version": "v0.8.0",
+      "versionCode": 15,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-google-voice-v0.8.0/cube3-google-voice-v0.8.0.zip",
+      "sha256": "76d69b35a017e52ee21d55d9c1ba5425f76c2588fa664acca64f077d1f976409",
+      "size": 406774,
       "devices": ["gazelle"],
       "requires": ["zygisk"],
       "conflicts": [],
       "minMagisk": 30000,
       "notes": {
-        "en": "Before installing, open the Downloader app, enter code 7088764 and download the Google Voice Search 2.2 APK (from APKMirror). Do not install it and do not delete it. Then install this module and restart the Cube. If the button does nothing after a restart, press another key first so the remote reconnects. Run the module's Action for the settings: which apps have a row, opening a TV channel at once, and the opening sound. Opening a channel in TiviMate restarts it and takes about 6 seconds. For the film rows, the words you say are also sent to the film catalogue Cinemeta.",
-        "vi": "Trước khi cài, mở app Downloader, nhập mã 7088764 và tải APK Google Voice Search 2.2 (từ APKMirror). Không cài và không xoá file APK đó. Sau đó cài module này rồi khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại. Chạy Action của module để mở cài đặt: hàng kết quả của từng app, mở luôn kênh TV và tiếng khi mở Google. Mở kênh trong TiviMate phải khởi động lại app này, mất khoảng 6 giây. Để có các hàng phim, câu bạn nói cũng được gửi tới danh mục phim Cinemeta."
+        "en": "Before installing, open the Downloader app, enter code 7088764 and download the Google Voice Search 2.2 APK (from APKMirror). Do not install it and do not delete it. Then install this module and restart the Cube. If the button does nothing after a restart, press another key first so the remote reconnects. Run the module's Action for the settings: which apps have a row, opening a TV channel at once, \"OK Google\" and the opening sound. \"OK Google\" is off at first; when on, the Cube's microphones listen all the time while the Cube is awake, and the sound stays on the Cube until Google opens. Opening a channel in TiviMate restarts it and takes about 6 seconds. For the film rows, the words you say are also sent to the film catalogue Cinemeta.",
+        "vi": "Trước khi cài, mở app Downloader, nhập mã 7088764 và tải APK Google Voice Search 2.2 (từ APKMirror). Không cài và không xoá file APK đó. Sau đó cài module này rồi khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại. Chạy Action của module để mở cài đặt: hàng kết quả của từng app, mở luôn kênh TV, gọi \"OK Google\" và tiếng khi mở Google. \"OK Google\" mặc định tắt; khi bật, micro trên Cube nghe liên tục lúc Cube đang thức, và tiếng chỉ ở trong Cube cho tới khi Google mở ra. Mở kênh trong TiviMate phải khởi động lại app này, mất khoảng 6 giây. Để có các hàng phim, câu bạn nói cũng được gửi tới danh mục phim Cinemeta."
       },
       "status": "experimental"
     }
