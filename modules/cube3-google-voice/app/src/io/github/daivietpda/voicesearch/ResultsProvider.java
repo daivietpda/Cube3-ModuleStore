@@ -54,7 +54,9 @@ public final class ResultsProvider extends ContentProvider {
         int uid = Binder.getCallingUid();
         if (uid != Process.ROOT_UID && uid != Process.SHELL_UID) throw new SecurityException("root only");
         if ("sound".equals(method)) Sound.report(arg);
-        if ("missed".equals(method)) Module.tell(getContext(), getContext().getString(R.string.missed));
+        if ("missed".equals(method)) {
+            Module.tell(getContext(), getContext().getString(R.string.missed, arg == null ? "TiviMate" : arg));
+        }
         if ("muted".equals(method)) Module.tell(getContext(), getContext().getString(R.string.muted));
         return null;
     }

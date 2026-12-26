@@ -14,6 +14,7 @@ import android.net.Uri;
 abstract class Row {
     static final Row[] ALL = {
         new NuvioRow(), new NetflixRow(), new TiviMateRow(), new FptPlayRow(), new Tv360Row(),
+        new MyTvRow(),
     };
     /** Not in the list above, as it opens YouTube and never shows a row. */
     static final VideoRow VIDEO = new VideoRow();

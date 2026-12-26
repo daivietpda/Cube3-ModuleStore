@@ -50,6 +50,9 @@ public final class ChannelsTest {
         List<Channels.Item> tv360 = asset("tv360-channels.tsv");
         is(true, fpt.size() > 80, "FPT Play channels");
         is(true, tv360.size() > 100, "TV360 channels");
+        List<Channels.Item> mytv = asset("mytv-channels.tsv");
+        is(true, mytv.size() > 140, "MyTV channels");
+        for (Channels.Item channel : mytv) is(true, channel.id.matches("[1-9]\\d{0,2}"), "MyTV " + channel.id);
         List<Channels.Item> films = asset("tv360-films.tsv");
         is(true, films.size() > 100, "TV360 films");
         for (Channels.Item film : films) {
@@ -57,7 +60,7 @@ public final class ChannelsTest {
         }
 
         // The repository's lists go to every installed module, see ChannelRow.storeTable.
-        for (String name : new String[] {"fptplay-channels.tsv", "tv360-channels.tsv", "tv360-films.tsv"}) {
+        for (String name : new String[] {"fptplay-channels.tsv", "tv360-channels.tsv", "tv360-films.tsv", "mytv-channels.tsv"}) {
             is("", refused(text(name), 80), name);
         }
         String good = "a-1\tVTV1\thttps://x/1.png\t1\nb\tVTV2\t\t0\n";
@@ -88,6 +91,16 @@ public final class ChannelsTest {
         };
         for (String[] c : viettel) is(c[1], first(tv360, c[0]), "TV360 " + c[0]);
 
+        String[][] vnpt = {
+            {"VTV1", "1"}, {"vtv ba", "3"}, {"mở VTV10", "6"}, {"HTV7", "94"}, {"THVL1", "24"}, {"kênh quốc phòng", "127"},
+            {"hbo", "173"}, {"kênh discovery", "160"}, {"sctv 15", "54"}, {"hà nội 1", "190"}, {"kênh animal planet", "183"},
+            {"mở vtv3 trên MyTV", "3"}, {"quảng ninh 1", "244"}, {"mở kênh huế", "751"},
+        };
+        for (String[] c : vnpt) {
+            Channels.Item one = Channels.sure(Channels.find(mytv, Query.channel(c[0]), 5), Query.channel(c[0]), Query.asksForChannel(c[0]));
+            is(c[1], one == null ? "" : one.id, "MyTV " + c[0]);
+        }
+
         // Only names that can be nothing else open a channel at once.
         is("", sure(tv360, "huế"), "a town");
         is("Huế", sure(tv360, "mở huế"), "a town's channel");
@@ -107,6 +120,9 @@ public final class ChannelsTest {
         is("tivimate", Query.app("mở vtv1 trên tivi mate"), "TiviMate");
         is("fptplay", Query.app("vtv1 trên FPT"), "FPT Play");
         is("tv360", Query.app("bố già trên tv 360"), "TV360");
+        is("mytv", Query.app("mở vtv1 trên MyTV"), "MyTV");
+        is("mytv", Query.app("vtv1 trên my ti vi"), "MyTV, as Google may write it");
+        is("", Query.app("mở vtv1 trên tivi"), "a TV is no app");
         is("", Query.app("vtv1"), "no app");
         is("bố già", Query.title("xem phim bố già trên tv360"), "film on TV360");
         if (failed > 0) System.exit(1);

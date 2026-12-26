@@ -124,6 +124,21 @@
                 android:resource="@xml/row_tv360" />
         </activity-alias>
 
+        <activity-alias
+            android:name=".row.MyTv"
+            android:exported="true"
+            android:icon="@drawable/row_mytv"
+            android:label="@string/row_mytv"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_mytv" />
+        </activity-alias>
+
         <!-- Plays on YouTube what was asked for, and never shows a row. -->
         <activity-alias
             android:name=".row.Video"

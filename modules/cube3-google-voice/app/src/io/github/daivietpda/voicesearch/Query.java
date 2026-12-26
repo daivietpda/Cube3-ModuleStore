@@ -23,7 +23,8 @@ final class Query {
             "^(?:tìm|search|find|watch|play|open) ");
     private static final Pattern APP = Pattern.compile(
             " (?:trên|trong|bằng|on|in|with) (?:app |ứng dụng )?"
-            + "(nuvio arc|nuvio|arc|netflix|tivi ?mate|tv ?mate|fpt play|fpt|tv ?360|ti vi 360|tivi 360)$");
+            + "(nuvio arc|nuvio|arc|netflix|tivi ?mate|tv ?mate|fpt play|fpt|tv ?360|ti vi 360|tivi 360"
+            + "|(?:my|mai) ?(?:tv|tivi|ti vi))$");
     private static final Pattern CHANNEL = Pattern.compile(
             "^(?:(?:hãy |cho tôi |cho mình )?(?:tìm kiếm|tìm|xem|coi|mở|bật|chuyển sang|chuyển qua|chuyển|"
             + "search for|search|find|watch|play|open|turn on|switch to|go to) )?"
@@ -109,11 +110,12 @@ final class Query {
         return YOUTUBE_VERB.matcher(bare).replaceFirst("");
     }
 
-    /** The app that was named, as "tivimate", "fpt play", "tv360" and so on, or "". */
+    /** The app that was named, as "tivimate", "fpt play", "tv360", "mytv" and so on, or "". */
     static String app(String said) {
         Matcher app = APP.matcher(clean(said));
         if (!app.find()) return "";
         String name = app.group(1).replace(" ", "").replace("tivi360", "tv360");
+        if (name.matches("(?:my|mai)(?:tv|tivi)")) return "mytv";
         return name.equals("tvmate") ? "tivimate" : name.equals("fpt") ? "fptplay" : name;
     }
 

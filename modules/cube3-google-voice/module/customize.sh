@@ -51,15 +51,15 @@ done
 set_perm_recursive "$MODPATH/system" 0 0 0755 0644
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
-for f in settings open tivimate; do set_perm "$MODPATH/$f.sh" 0 0 0755; done
+for f in settings open tivimate mytv; do set_perm "$MODPATH/$f.sh" 0 0 0755; done
 set_perm "$MODPATH/voicekey" 0 0 0755
 
 ui_print "- Restart the Cube, then hold the Alexa button and talk into the remote"
 ui_print "- Khoi dong lai Cube, roi giu nut Alexa va noi vao remote"
 ui_print "- The results have films for Nuvio and Netflix, if installed,"
-ui_print "  and TV channels for TiviMate, FPT Play and TV360"
+ui_print "  and TV channels for TiviMate, FPT Play, TV360 and MyTV"
 ui_print "- Ket qua co them hang phim Nuvio, Netflix va kenh TV cua TiviMate,"
-ui_print "  FPT Play, TV360, neu da cai app do. Co the bat Mo luon kenh trong cai dat"
+ui_print "  FPT Play, TV360, MyTV, neu da cai app do. Co the bat Mo luon kenh trong cai dat"
 ui_print "- A tap on the button listens through the Cube; OK Google can be switched on in the settings"
 ui_print "- Bam nhanh thi nghe bang micro tren Cube; co the bat goi OK Google trong cai dat"
 ui_print "- Settings: this module's action, in the Cube3 Module Store or Magisk"

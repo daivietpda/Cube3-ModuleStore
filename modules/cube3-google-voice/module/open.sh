@@ -1,11 +1,13 @@
 #!/system/bin/sh
 # Opens a channel or a film in an app that lets no other app do so.
-# open.sh tv360 live|film NUMBER, open.sh tivimate channel ID
+# open.sh tv360 live|film NUMBER, open.sh tivimate channel ID,
+# open.sh mytv live NUMBER
 case "$3" in ''|*[!0-9]*) exit 2 ;; esac
 case "$1 $2" in
   'tv360 live') screen=LIVE_DETAIL ;;
   'tv360 film') screen=FILM_DETAIL ;;
   'tivimate channel') exec sh "${0%/*}/tivimate.sh" open "$3" ;;
+  'mytv live') exec sh "${0%/*}/mytv.sh" "$3" ;;
   *) exit 2 ;;
 esac
 # NEW_TASK and CLEAR_TASK: an open TV360 would only come to the front.

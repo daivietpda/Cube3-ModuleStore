@@ -47,9 +47,11 @@
     <string name="row_tivimate">TiviMate</string>
     <string name="row_fptplay">FPT Play</string>
     <string name="row_tv360">TV360</string>
+    <string name="row_mytv">MyTV</string>
     <string name="tivimate_detail">TV channels of your playlists</string>
     <string name="fptplay_detail">TV channels, and a search in FPT Play for films</string>
     <string name="tv360_detail">TV channels and films</string>
+    <string name="mytv_detail">TV channels</string>
     <string name="channel">TV channel</string>
     <string name="channel_plan">TV channel · needs a plan</string>
     <string name="film">Film</string>
@@ -71,7 +73,7 @@
     <string name="video_off_detail">Shows Google\'s results, as for everything else</string>
     <string name="video_app">Open with</string>
     <string name="video_app_detail">Both YouTube apps are on this device</string>
-    <string name="missed">Could not find this channel in TiviMate. Please choose it there.</string>
+    <string name="missed">Could not open this channel in %1$s. Please choose it there.</string>
     <string name="films_detail">Films and series, opened in %s</string>
     <string name="search_in">Search in %s</string>
     <string name="movie">Film</string>

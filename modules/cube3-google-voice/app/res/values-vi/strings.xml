@@ -45,6 +45,7 @@
     <string name="tivimate_detail">Kênh TV trong playlist của bạn</string>
     <string name="fptplay_detail">Kênh TV, và tìm phim trong FPT Play</string>
     <string name="tv360_detail">Kênh TV và phim</string>
+    <string name="mytv_detail">Kênh TV</string>
     <string name="channel">Kênh TV</string>
     <string name="channel_plan">Kênh TV · cần gói</string>
     <string name="film">Phim</string>
@@ -64,7 +65,7 @@
     <string name="video_off_detail">Hiện kết quả của Google như khi tìm thứ khác</string>
     <string name="video_app">Mở bằng</string>
     <string name="video_app_detail">Máy này có cả hai app YouTube</string>
-    <string name="missed">Không tìm thấy kênh này trong TiviMate. Hãy chọn trong app.</string>
+    <string name="missed">Không mở được kênh này trong %1$s. Hãy chọn trong app.</string>
     <string name="films_detail">Phim lẻ và phim bộ, mở trong %s</string>
     <string name="search_in">Tìm trong %s</string>
     <string name="movie">Phim lẻ</string>
