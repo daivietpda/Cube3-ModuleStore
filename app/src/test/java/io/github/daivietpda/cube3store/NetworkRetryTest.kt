@@ -129,11 +129,11 @@ class NetworkRetryTest {
     @Test
     fun retriesATlsHandshakeThatTimesOut() {
         val open = CopyOnWriteArrayList<Socket>()
-        ServerSocket(0, 10, InetAddress.getByName("localhost")).use { silent ->
+        ServerSocket(0, 10, InetAddress.getByName("127.0.0.1")).use { silent ->
             thread(isDaemon = true) { runCatching { while (true) open += silent.accept() } }
             val e = expect<SocketTimeoutException> {
                 runBlocking {
-                    net.download("https://localhost:${silent.localPort}/m.zip", dest, sha, { retries += it }) { _, _ -> }
+                    net.download("https://127.0.0.1:${silent.localPort}/m.zip", dest, sha, { retries += it }) { _, _ -> }
                 }
             }
             assertEquals(FailureKind.NETWORK, failureOf(e).kind)
