@@ -97,13 +97,13 @@ Say a channel's name, as "VTV1", "VTV ba", "kênh Discovery" or "open channel HB
 | TiviMate (`ar.tvplayer.tv`, tried with 6.0.0) | those of your own playlists that are on, except hidden ones | about 6 seconds. TiviMate offers no way in, so the module restarts it and types the channel's number. Afterwards its guide shows "All channels". While TiviMate records it is not restarted, and opening may fail |
 | FPT Play (`net.fptplay.ottbox`, 7.35.12) | 93, renewed weekly | opens the channel's link |
 | TV360 (`com.viettel.tv360.tv`, 6.2) | about 180, renewed weekly | opens the channel's screen. "Needs a plan" is TV360's own mark |
-| MyTV (`vn.mytvnet.b2cott`, 4.67.0) | 151, renewed weekly | sends the channel's number: 2 to 5 seconds, and 6 to 10 when MyTV was closed. This version of MyTV only plays on VNPT's network. If you changed the channel numbers in MyTV's settings, other channels open |
+| MyTV (`vn.mytvnet.b2cott`, 4.67.0) | 151, renewed weekly | sends the channel's number: 1 to 5 seconds, 5 to 10 when MyTV was closed, and longer right after a restart. This version of MyTV only plays on VNPT's network. If you changed the channel numbers in MyTV's settings, other channels open. The module closes an advertisement that MyTV shows first, but that is untested: none came up during the tests |
 
 An account or a plan that the app asks for is still needed.
 
 **Open the channel at once** (in the settings) skips the choice: say "VTV1" and it starts in the app you picked. Add "trên TV360" or "on FPT Play" to use another one for once. Only a name that is surely a channel does this: one with a number (VTV3, HTV7), a call sign (HBO, ANTV), or any channel after "kênh", "mở", "channel" or "open". Otherwise, and when several channels fit, you get the results as usual.
 
-*Tiếng Việt:* Nói tên kênh như "VTV1", "VTV ba", "kênh Discovery": TiviMate, FPT Play, TV360 và MyTV có trên Cube được thêm một hàng kênh. Trong cài đặt, mục **Mở luôn kênh** cho chọn một app; từ đó nói "VTV1" là kênh mở ngay, không phải chọn. Muốn mở ở app khác thì nói thêm "trên TV360", "trên FPT Play"... TiviMate không cho app khác mở kênh nên module phải khởi động lại nó rồi bấm số kênh, mất khoảng 6 giây. Tài khoản và gói cước của từng app vẫn cần như bình thường.
+*Tiếng Việt:* Nói tên kênh như "VTV1", "VTV ba", "kênh Discovery": TiviMate, FPT Play, TV360 và MyTV có trên Cube được thêm một hàng kênh. Trong cài đặt, mục **Mở luôn kênh** cho chọn một app; từ đó nói "VTV1" là kênh mở ngay, không phải chọn. Muốn mở ở app khác thì nói thêm "trên TV360", "trên FPT Play"... TiviMate không cho app khác mở kênh nên module phải khởi động lại nó rồi bấm số kênh, mất khoảng 6 giây. MyTV (bản `vn.mytvnet.b2cott`) chỉ phát trên mạng VNPT, và nếu bạn đã đổi số kênh trong cài đặt MyTV thì sẽ mở nhầm kênh. Tài khoản và gói cước của từng app vẫn cần như bình thường.
 
 ## YouTube
 
