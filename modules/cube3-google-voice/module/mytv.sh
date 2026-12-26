@@ -2,7 +2,8 @@
 # mytv.sh NUMBER opens a channel in MyTV.
 # MyTV has no link for one, but takes the channel numbers that its own phone remote sends after
 # someone spoke to it. It hears them only while its main screen shows without a dialog and once it
-# has the list of channels, and never answers. So this sends the number until the player is there.
+# has the list of channels. It never answers, but shows its loading dialog as soon as it has taken
+# one. So this sends the number until that shows, and again only when no player came of it.
 PKG=vn.mytvnet.b2cott
 VIEWS=vn.vnptmedia.mytvb2c.views
 MAIN=$PKG/$VIEWS.main.MainActivity
@@ -13,79 +14,147 @@ number=$1
 # A newer request takes over from this one.
 newest() { [ "$(cat $JOB)" = $$ ] || exit 0; }
 
-shown() { dumpsys activity activities | grep -m 1 mResumedActivity; }
+shown() { dumpsys activity activities 2>/dev/null | grep -m 1 mResumedActivity; }
 
-# The user has gone elsewhere: leave it at that.
-still_there() { case "$(shown)" in *" $PKG/"*) ;; *) exit 0 ;; esac; }
+# The user has gone elsewhere: leave it at that. Between two screens another one, or none, may show
+# for a moment.
+still_there() {
+  for t in 1 2 3 4; do
+    case "$(shown)" in *" $PKG/"*) return ;; esac
+    sleep 0.4
+  done
+  exit 0
+}
 
 send() {
   am broadcast --user 0 -a SOCKET_RECEIVER -p $PKG --ei callback_action 105 \
     --es data "{\"result\":0,\"data\":{\"action_id\":1,\"content_id\":\"$number\"}}" >/dev/null 2>&1
 }
 
-# Whether the player is open. Sets now to the number of the channel that it was opened with; after
-# a change of channel MyTV still names that one.
-player() {
+# Looks at MyTV. now is the number of the channel that the player was opened with, or empty; after a
+# change of channel MyTV still names that one.
+look() {
   state=$(dumpsys activity $PKG)
-  case "$state" in *ChannelPlayerFragment{*) ;; *) return 1 ;; esac
-  now=$(echo "$state" | grep -o 'sortOrder=[0-9]*' | head -n 1)
-  now=${now#*=}
+  now= player= loading= dialog=
+  case "$state" in *ChannelPlayerFragment{*) player=1 ;; esac
+  case "$state" in *tag=LoadingDialog*) loading=1 ;; esac
+  if [ "$player" ]; then
+    now=$(echo "$state" | grep -o 'sortOrder=[0-9]*' | head -n 1)
+    now=${now#*=}
+  fi
+  # A dialog is a second window of the main screen, and so is the loading one.
+  [ "$loading" ] || [ "$(windows)" -lt 2 ] || dialog=1
 }
 
-# An advertisement is a second window of the main screen. Back closes it and chooses nothing.
+windows() { dumpsys window windows | grep -c "Window #.*$MAIN}"; }
+
+# An advertisement or an error. Back closes it and chooses nothing. It may take MyTV seconds, and
+# a second Back would leave the main screen. In the question whether to leave MyTV, Back only moves
+# from "no" to "yes", so there, and wherever else Back does not help, MyTV starts anew.
 close_dialog() {
-  [ "$(dumpsys window windows | grep -c "Window #.*$MAIN}")" -gt 1 ] && input keyevent BACK && sleep 0.4
+  case "$state" in
+    *tag=ConfirmCloseAppDialog*) ;;
+    *)
+      input keyevent BACK
+      t=10
+      while [ $t -gt 0 ]; do
+        newest
+        [ "$(windows)" -gt 1 ] || return 0
+        t=$((t - 1))
+        sleep 0.3
+      done ;;
+  esac
+  restart
 }
 
-# Waits up to $1 tenths of a second for the player and makes sure of the channel.
-opened() {
-  t=$1
-  while :; do
-    newest
-    if player; then
-      # MyTV starts the last channel by itself after a while.
-      [ -z "$now" ] || [ "$now" = "$number" ] || { sleep 0.5; send; }
-      return 0
-    fi
-    [ "$t" -gt 0 ] || return 1
-    t=$((t - 4)); sleep 0.3
+# Once only.
+restart() {
+  [ -z "$restarted" ] || return 1
+  restarted=1
+  newest
+  still_there
+  am force-stop $PKG
+  start_mytv
+}
+
+# Sends the number. False when MyTV did not take it. On a fast network the loading dialog is gone
+# again after a third of a second.
+sent() {
+  send
+  for t in 1 2 3 4 5 6 7 8; do
+    look
+    [ -z "$loading" ] || return 0
+    [ -z "$player" ] || [ "$1" = change ] || return 0
+    sleep 0.05
   done
+  return 1
 }
 
-open_channel() {
+# Brings MyTV's main screen up. On a slow network its first screen alone can take half a minute.
+start_mytv() {
+  end=$((SECONDS + 60))
   case "$(shown)" in
     *" $MAIN "*) ;;
     *)
       # In the background it only has to come back. Its first screen would load everything again.
-      if pidof $PKG >/dev/null && dumpsys activity activities | grep -q "ActivityRecord{.* $MAIN "; then
+      if pidof $PKG >/dev/null && dumpsys activity activities 2>/dev/null | grep -q "ActivityRecord{.* $MAIN "; then
         am start --user 0 -n $MAIN >/dev/null 2>&1
       else
         am start --user 0 -n $PKG/$VIEWS.splash.SplashScreenActivity >/dev/null 2>&1
       fi
-      t=60
+      sleep 1
       until case "$(shown)" in *" $MAIN "*) true ;; *) false ;; esac; do
         newest
-        [ $t -gt 0 ] || return 1
-        t=$((t - 1)); sleep 0.4
+        still_there
+        [ $SECONDS -lt $end ] || return 1
+        sleep 0.3
       done ;;
   esac
-  if player; then
-    # It changes the channel, but nothing shows when it has: once has to do.
-    close_dialog
-    send
-    return 0
-  fi
-  for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  patience=$((SECONDS + 15))
+  end=$((SECONDS + 30))
+}
+
+open_channel() {
+  restarted=
+  start_mytv || return 1
+  asked= changes=0
+  while [ $SECONDS -lt $end ]; do
     newest
     still_there
-    close_dialog
-    send
-    opened 10 && return 0
+    look
+    if [ "$loading" ]; then
+      sleep 0.3
+    elif [ "$dialog" ]; then
+      close_dialog || return 1
+      asked=
+    elif [ "$player" ]; then
+      case "$asked" in
+        change) return 0 ;;
+        # Another number is the last channel, which MyTV starts by itself after a while.
+        open) [ "${now:-$number}" != "$number" ] || return 0 ;;
+      esac
+      [ $changes -lt 3 ] || return 0
+      changes=$((changes + 1))
+      if sent change; then asked=change; else asked=; fi
+    elif [ "$asked" = open ]; then
+      # Between the loading dialog and the player.
+      sleep 0.7
+      look
+      [ "$player$loading$dialog" ] || asked=
+    elif sent; then
+      asked=open
+    elif [ $SECONDS -ge $patience ] && [ -z "$restarted" ]; then
+      # Left while it was starting, MyTV can come back without its channels and takes none.
+      restart || return 1
+    fi
   done
   # As a user would, on the remote's number keys.
-  still_there
+  look
+  [ -z "$dialog$loading" ] || return 1
   input keyevent $(echo "$number" | sed 's/./KEYCODE_& /g')
-  opened 70
+  sleep 6
+  look
+  [ "$player" ]
 }
 
 echo $$ > $JOB
