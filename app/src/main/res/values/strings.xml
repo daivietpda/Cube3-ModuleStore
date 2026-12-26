@@ -75,12 +75,16 @@
     <string name="installing_title">Installing %1$s</string>
     <string name="action_title">Running action for %1$s</string>
     <string name="phase_downloading">Downloading %1$s of %2$s</string>
+    <string name="phase_retrying">The network is slow or unstable. Trying again (%1$d of %2$d)…</string>
     <string name="phase_installing">Magisk is installing the module…</string>
     <string name="phase_done">Done. Restart the Cube to apply the change.</string>
     <string name="phase_action_done">Finished.</string>
     <string name="phase_failed">It did not work: %1$s</string>
     <string name="phase_failed_log">It did not work. See Magisk\'s log above.</string>
     <string name="checksum_failed">The downloaded file does not match the expected checksum, so it was deleted and nothing was installed.</string>
+    <string name="failure_network">the Cube could not connect to the download server, even after several tries. Check the network, or try a phone hotspot or another DNS (such as 1.1.1.1), then try again. (%1$s)</string>
+    <string name="failure_server">the download server answered with an error (%1$s). Try again later.</string>
+    <string name="failure_certificate">the secure connection could not be verified. Check that the date and time on the Cube are right, and that this network does not ask you to sign in first. (%1$s)</string>
     <string name="restart_now">Restart now</string>
     <string name="later">Later</string>
 

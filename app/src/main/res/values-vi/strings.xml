@@ -71,12 +71,16 @@
     <string name="installing_title">Đang cài %1$s</string>
     <string name="action_title">Đang chạy Action của %1$s</string>
     <string name="phase_downloading">Đang tải %1$s / %2$s</string>
+    <string name="phase_retrying">Mạng chậm hoặc chập chờn. Đang thử lại (lần %1$d/%2$d)…</string>
     <string name="phase_installing">Magisk đang cài module…</string>
     <string name="phase_done">Xong. Khởi động lại Cube để áp dụng thay đổi.</string>
     <string name="phase_action_done">Đã chạy xong.</string>
     <string name="phase_failed">Không thành công: %1$s</string>
     <string name="phase_failed_log">Không thành công. Xem log của Magisk ở trên.</string>
     <string name="checksum_failed">Tệp tải về không khớp mã kiểm tra, nên đã bị xóa và không có gì được cài.</string>
+    <string name="failure_network">Cube không kết nối được tới máy chủ tải, dù đã thử lại nhiều lần. Hãy kiểm tra mạng, hoặc thử phát 4G từ điện thoại hay đổi DNS (ví dụ 1.1.1.1), rồi thử lại. (%1$s)</string>
+    <string name="failure_server">máy chủ tải báo lỗi (%1$s). Hãy thử lại sau.</string>
+    <string name="failure_certificate">không xác minh được kết nối bảo mật. Hãy kiểm tra ngày giờ trên Cube, và xem mạng này có bắt đăng nhập trước không. (%1$s)</string>
     <string name="restart_now">Khởi động lại ngay</string>
     <string name="later">Để sau</string>
 

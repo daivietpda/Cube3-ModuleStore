@@ -49,6 +49,8 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import io.github.daivietpda.cube3store.R
 import io.github.daivietpda.cube3store.data.CatalogModule
+import io.github.daivietpda.cube3store.data.Failure
+import io.github.daivietpda.cube3store.data.FailureKind
 import io.github.daivietpda.cube3store.data.InstalledModule
 import io.github.daivietpda.cube3store.data.ModuleStatus
 import io.github.daivietpda.cube3store.data.Requirement
@@ -215,6 +217,15 @@ private fun formatBytes(bytes: Long): String = when {
 }
 
 @Composable
+private fun failureText(f: Failure): String = when (f.kind) {
+    FailureKind.NETWORK -> stringResource(R.string.failure_network, f.detail)
+    FailureKind.SERVER -> stringResource(R.string.failure_server, f.detail)
+    FailureKind.CERTIFICATE -> stringResource(R.string.failure_certificate, f.detail)
+    FailureKind.CHECKSUM -> stringResource(R.string.checksum_failed)
+    FailureKind.OTHER -> f.detail
+}
+
+@Composable
 private fun categoryLabel(category: String): String = when (category) {
     "video" -> stringResource(R.string.cat_video)
     "audio" -> stringResource(R.string.cat_audio)
@@ -371,7 +382,7 @@ private fun StoreScreen(state: UiState, vm: StoreViewModel) {
                 }
             }
             state.appUpdateError?.let {
-                Text(stringResource(R.string.app_update_failed, it), color = Bad, modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
+                Text(stringResource(R.string.app_update_failed, failureText(it)), color = Bad, modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
             }
         }
         when {
@@ -379,7 +390,7 @@ private fun StoreScreen(state: UiState, vm: StoreViewModel) {
                 Text(stringResource(R.string.loading_catalog), modifier = Modifier.padding(horizontal = CARD_ROW_INSET))
             catalog == null ->
                 Text(
-                    stringResource(R.string.catalog_error, state.catalogError ?: ""),
+                    stringResource(R.string.catalog_error, state.catalogError?.let { failureText(it) } ?: ""),
                     color = Bad,
                     modifier = Modifier.padding(horizontal = CARD_ROW_INSET),
                 )
@@ -600,12 +611,17 @@ private fun InstallScreen(state: UiState, vm: StoreViewModel) {
 
     Page(title = stringResource(if (isAction) R.string.action_title else R.string.installing_title, p.moduleName)) {
         val statusText = when (p.phase) {
-            InstallPhase.DOWNLOADING -> stringResource(R.string.phase_downloading, formatBytes(p.downloaded), formatBytes(p.total))
+            InstallPhase.DOWNLOADING ->
+                if (p.retryAttempt > 0) {
+                    stringResource(R.string.phase_retrying, p.retryAttempt, vm.downloadAttempts)
+                } else {
+                    stringResource(R.string.phase_downloading, formatBytes(p.downloaded), formatBytes(p.total))
+                }
             InstallPhase.INSTALLING -> stringResource(R.string.phase_installing)
             InstallPhase.DONE -> stringResource(if (isAction) R.string.phase_action_done else R.string.phase_done)
             InstallPhase.FAILED -> when {
-                p.checksumFailed -> stringResource(R.string.checksum_failed)
-                p.error != null -> stringResource(R.string.phase_failed, p.error)
+                p.failure?.kind == FailureKind.CHECKSUM -> failureText(p.failure)
+                p.failure != null -> stringResource(R.string.phase_failed, failureText(p.failure))
                 else -> stringResource(R.string.phase_failed_log)
             }
         }
@@ -633,6 +649,11 @@ private fun InstallScreen(state: UiState, vm: StoreViewModel) {
             }
         }
         Spacer(Modifier.height(12.dp))
+        if (p.phase == InstallPhase.DOWNLOADING) {
+            OutlinedButton(onClick = { vm.back() }, modifier = Modifier.focusRequester(focus)) {
+                Text(stringResource(R.string.cancel))
+            }
+        }
         if (finished) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (p.phase == InstallPhase.DONE && !isAction) {

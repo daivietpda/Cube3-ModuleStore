@@ -8,16 +8,21 @@ import io.github.daivietpda.cube3store.BuildConfig
 import io.github.daivietpda.cube3store.data.AppRelease
 import io.github.daivietpda.cube3store.data.Catalog
 import io.github.daivietpda.cube3store.data.CatalogModule
-import io.github.daivietpda.cube3store.data.ChecksumMismatchException
 import io.github.daivietpda.cube3store.data.DeviceState
+import io.github.daivietpda.cube3store.data.Failure
+import io.github.daivietpda.cube3store.data.FailureKind
 import io.github.daivietpda.cube3store.data.InstalledModule
 import io.github.daivietpda.cube3store.data.MagiskVersion
 import io.github.daivietpda.cube3store.data.MagiskVersions
 import io.github.daivietpda.cube3store.data.Network
 import io.github.daivietpda.cube3store.data.UpdateJson
+import io.github.daivietpda.cube3store.data.failureOf
 import io.github.daivietpda.cube3store.root.Magisk
 import io.github.daivietpda.cube3store.root.RootResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -72,8 +77,9 @@ data class InstallProgress(
     val downloaded: Long = 0,
     val total: Long = 0,
     val log: List<String> = emptyList(),
-    val error: String? = null,
-    val checksumFailed: Boolean = false,
+    /** The number of the try that is starting after a network failure; 0 while bytes arrive. */
+    val retryAttempt: Int = 0,
+    val failure: Failure? = null,
     val isAction: Boolean = false,
 )
 
@@ -83,7 +89,7 @@ data class UiState(
     val env: EnvInfo? = null,
     val catalog: Catalog? = null,
     val catalogFromCache: Boolean = false,
-    val catalogError: String? = null,
+    val catalogError: Failure? = null,
     val loadingCatalog: Boolean = false,
     val installed: List<InstalledModule> = emptyList(),
     val upstream: Map<String, UpdateJson> = emptyMap(),
@@ -94,7 +100,7 @@ data class UiState(
     val confirmReboot: Boolean = false,
     val appUpdate: AppRelease? = null,
     val appUpdateBusy: Boolean = false,
-    val appUpdateError: String? = null,
+    val appUpdateError: Failure? = null,
 ) {
     val deviceState: DeviceState
         get() = DeviceState(
@@ -110,7 +116,9 @@ data class UiState(
 }
 
 class StoreViewModel(app: Application) : AndroidViewModel(app) {
-    private val net = Network(app)
+    private val net = Network(File(app.filesDir, "catalog.json"))
+    val downloadAttempts: Int get() = net.downloadAttempts
+    private var installJob: Job? = null
     private val prefs = app.getSharedPreferences("cube3store", Context.MODE_PRIVATE)
 
     private val _state = MutableStateFlow(UiState())
@@ -176,7 +184,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update { it.copy(catalog = catalog, catalogFromCache = fromCache, loadingCatalog = false) }
                 checkUpstream(catalog)
             } catch (e: Exception) {
-                _state.update { it.copy(loadingCatalog = false, catalogError = e.message ?: e.javaClass.simpleName) }
+                _state.update { it.copy(loadingCatalog = false, catalogError = failureOf(e)) }
             }
             checkAppUpdate()
         }
@@ -220,9 +228,9 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             is Screen.Detail, Screen.Installed -> Screen.Store
             Screen.Install -> {
                 val p = s.install
-                if (p != null && (p.phase == InstallPhase.DOWNLOADING || p.phase == InstallPhase.INSTALLING)) {
-                    return true
-                }
+                if (p?.phase == InstallPhase.INSTALLING) return true
+                // Nothing has been installed yet, so leaving simply stops the download.
+                if (p?.phase == InstallPhase.DOWNLOADING) installJob?.cancel()
                 when {
                     p == null -> Screen.Store
                     s.module(p.moduleId) != null -> Screen.Detail(p.moduleId)
@@ -261,11 +269,21 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         _state.update {
             it.copy(screen = Screen.Install, install = InstallProgress(id, name, InstallPhase.DOWNLOADING))
         }
-        viewModelScope.launch {
+        val previous = installJob
+        installJob = viewModelScope.launch {
+            // A download that was just cancelled may still be closing; it uses the same file.
+            previous?.cancelAndJoin()
             val zip = File(getApplication<Application>().cacheDir, "modules/${module.id}.zip")
             try {
-                net.download(module.zipUrl, zip, module.sha256) { done, total ->
-                    _state.update { s -> s.copy(install = s.install?.copy(downloaded = done, total = total)) }
+                net.download(
+                    module.zipUrl, zip, module.sha256,
+                    onRetry = { attempt ->
+                        _state.update { s -> s.copy(install = s.install?.copy(retryAttempt = attempt)) }
+                    },
+                ) { done, total ->
+                    _state.update { s ->
+                        s.copy(install = s.install?.copy(downloaded = done, total = total, retryAttempt = 0))
+                    }
                 }
                 _state.update { s -> s.copy(install = s.install?.copy(phase = InstallPhase.INSTALLING)) }
                 val ok = withContext(Dispatchers.IO) {
@@ -279,13 +297,11 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
                         rebootNeeded = s.rebootNeeded || ok,
                     )
                 }
-            } catch (e: ChecksumMismatchException) {
-                _state.update { s ->
-                    s.copy(install = s.install?.copy(phase = InstallPhase.FAILED, checksumFailed = true, error = e.message))
-                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _state.update { s ->
-                    s.copy(install = s.install?.copy(phase = InstallPhase.FAILED, error = e.message ?: e.javaClass.simpleName))
+                    s.copy(install = s.install?.copy(phase = InstallPhase.FAILED, failure = failureOf(e)))
                 }
             } finally {
                 zip.delete()
@@ -343,9 +359,9 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 net.download(release.apkUrl, apk, release.sha256) { _, _ -> }
                 val ok = withContext(Dispatchers.IO) { Magisk.installApk(apk) }
-                if (!ok) _state.update { it.copy(appUpdateError = "pm install failed") }
+                if (!ok) _state.update { it.copy(appUpdateError = Failure(FailureKind.OTHER, "pm install failed")) }
             } catch (e: Exception) {
-                _state.update { it.copy(appUpdateError = e.message ?: e.javaClass.simpleName) }
+                _state.update { it.copy(appUpdateError = failureOf(e)) }
             } finally {
                 apk.delete()
                 _state.update { it.copy(appUpdateBusy = false) }
