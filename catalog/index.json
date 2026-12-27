@@ -214,6 +214,36 @@
         "vi": "Trước khi cài, mở app Downloader, nhập mã 7088764 và tải APK Google Voice Search 2.2 (từ APKMirror). Không cài và không xoá file APK đó. Sau đó cài module này rồi khởi động lại Cube. Nếu sau khi khởi động nút không phản hồi, bấm một phím khác trước để remote kết nối lại. Chạy Action của module để mở cài đặt: lệnh riêng để mở app, hàng kết quả của từng app, mở luôn kênh TV, phát bài hát và video trên YouTube, nói thay vì gõ bàn phím, nút micro trong các app, gọi \"OK Google\" và tiếng khi mở Google. Lời nói vào bàn phím sẽ thay chữ đang có trong ô; không dùng cho ô mật khẩu, e-mail, số và app có bàn phím riêng như YouTube, Netflix. Lệnh riêng cũng mở được app hệ thống hoặc từng màn hình; không phải màn hình nào cũng mở riêng được, nên hãy bấm \"Mở thử\" trước khi lưu. Muốn dùng nút micro trong một app thì bật app đó trong cài đặt trước; app đã bật có thể dùng micro bất cứ lúc nào nó đang chạy, nên chỉ bật app bạn tin. Chọn nút micro trong app rồi nói với Cube, hoặc giữ nút giọng nói trên remote trong lúc app đang nghe. \"OK Google\" mặc định tắt; khi bật, micro trên Cube nghe liên tục lúc Cube đang thức, và tiếng chỉ ở trong Cube cho tới khi Google mở ra. Nếu gọi hay không được, chọn \"Dạy giọng\" trong cài đặt, làm trên từng Cube. Mở kênh trong TiviMate phải khởi động lại app này, mất khoảng 6 giây. MyTV phải đăng nhập sẵn và bản này chỉ phát trên mạng VNPT; MyTV quá cũ như bản 3.17.1 phải cập nhật trước, module sẽ báo; nếu bạn đã đổi số kênh trong MyTV thì sẽ mở nhầm kênh, và hộp quảng cáo của MyTV có thể cản lệnh (chưa thử được). Để có các hàng phim, câu bạn nói cũng được gửi tới danh mục phim Cinemeta; để phát bài hát hay video, tên bạn nói được gửi tới YouTube."
       },
       "status": "experimental"
+    },
+    {
+      "id": "cube3_exfat",
+      "name": { "en": "USB exFAT", "vi": "USB exFAT" },
+      "description": {
+        "en": "Lets Fire OS open exFAT USB drives and cards by itself, like FAT32 ones, with files over 4 GB. It adds the two small tools Amazon left out; the exFAT driver is already in the Cube. No script runs at start.",
+        "vi": "Giúp Fire OS tự nhận USB và thẻ nhớ exFAT như với FAT32, đọc ghi được file trên 4 GB. Module thêm hai công cụ nhỏ mà Amazon bỏ sót; driver exFAT đã có sẵn trong Cube. Không chạy script nào lúc khởi động."
+      },
+      "category": "system",
+      "author": "daivietpda",
+      "license": "GPL-2.0-or-later",
+      "source": "https://github.com/daivietpda/Cube3-ModuleStore/tree/main/modules/cube3-exfat",
+      "credits": {
+        "en": "Made by daivietpda. The format tool is mkfs.exfat from exfatprogs 1.3.2 (GPL-2.0-or-later) by Namjae Jeon, Hyunchul Lee and others.",
+        "vi": "Tác giả daivietpda. Công cụ định dạng là mkfs.exfat của exfatprogs 1.3.2 (GPL-2.0-or-later), tác giả Namjae Jeon, Hyunchul Lee và những người khác."
+      },
+      "version": "v1.0.0",
+      "versionCode": 1,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-exfat-v1.0.0/cube3-exfat-v1.0.0.zip",
+      "sha256": "56c0bc40e4c9550842f92ea0149420fd14e20758821f247325852940bc4c1a6c",
+      "size": 71508,
+      "devices": ["gazelle"],
+      "requires": [],
+      "conflicts": [],
+      "minMagisk": 30000,
+      "notes": {
+        "en": "Restart the Cube after installing, then plug in the drive. The module never repairs a drive; check a damaged one on a computer. If you format a drive over 32 GB on the Cube, Fire OS now picks exFAT instead of FAT32.",
+        "vi": "Khởi động lại Cube sau khi cài rồi cắm USB. Module không tự sửa lỗi trên USB; nếu USB bị lỗi, hãy kiểm tra trên máy tính. Khi định dạng USB trên 32 GB ngay trên Cube, Fire OS sẽ chọn exFAT thay vì FAT32."
+      },
+      "status": "experimental"
     }
   ]
 }

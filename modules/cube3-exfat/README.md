@@ -25,6 +25,16 @@ The module adds those two files and nothing else. No script runs at start, no ke
 
 The installer stops if the Cube's kernel or `vold` has no exFAT, or if the two files are already there.
 
+## Tested
+
+On one Cube 3 (Fire OS 7.7.1.8, Magisk 30.7) with a 64 GB exFAT card, on 2026-12-27:
+
+- The card appears by itself after a restart, after unmounting and mounting, and after a simulated unplug.
+- A file manager's user can list and read it. A file with a Vietnamese name and a 4.5 GB file read back with the same checksum, at about 40 MB/s.
+- A FAT32 test disk works as before.
+
+Not tested: NTFS drives, formatting a drive in Settings, other firmware versions.
+
 ## Turn it off
 
 Turn off or remove the module in Magisk and restart. Fire OS is then as it was, and the drive's files stay on the drive. If the Cube ever fails to start with Magisk modules, `adb wait-for-device shell magisk --remove-modules` removes them all.
