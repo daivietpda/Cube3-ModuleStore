@@ -7,7 +7,8 @@
 // then Katniss listens to the remote, and gets silence once the button is released,
 // because the remote simply stops sending and Google waits for silence to finish.
 // When the release shows that it was only a tap, the running recording moves to the
-// Cube's microphones: Katniss often starts recording before a tap is over.
+// Cube's microphones: Katniss often starts recording before a tap is over. The other way round,
+// a recording for an app moves to the remote when the button goes down, see app_ear.h.
 //
 // The Cube's microphones are made louder, and QuietGate gives Google the same silence once
 // the user has finished, because the room and the TV never fall silent. If Google still
@@ -19,6 +20,7 @@
 #include <fcntl.h>
 #include <jni.h>
 #include <pthread.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -27,6 +29,7 @@
 #include <unistd.h>
 
 #include "amplifier.h"
+#include "app_ear.h"
 #include "keyboard.h"
 #include "quiet_gate.h"
 #include "zygisk.hpp"
@@ -46,6 +49,8 @@ static constexpr char kEndProperty[] = "debug.cube3gv.end";
 static constexpr int kGain = 10;
 static constexpr int kEndMs = 1200;  // of quiet, if Google has not ended by itself
 
+static constexpr long long kStartingMs = 400;  // voicekey waits for 600
+static constexpr long long kReadingMs = 1000;  // without a read for longer, nothing records
 static constexpr long long kGapMs = 300;    // no sound from the remote for this long: released
 
 using NativeStart = jint (*)(JNIEnv *, jobject, jint, jint);
@@ -63,6 +68,9 @@ static volatile jint sample_rate = 16000;
 static volatile long long last_sound = 0;
 static volatile long long remote_bytes = 0;
 static volatile long long pressed_at = 0;
+static volatile long long used_press = 0;  // the last press whose sound was recorded
+static volatile long long last_read = 0;
+static volatile bool to_remote = false;
 static pthread_mutex_t tell_lock = PTHREAD_MUTEX_INITIALIZER;
 static volatile bool recording_now = false;
 static bool told_app = false;
@@ -70,7 +78,7 @@ static bool telling = false;
 static QuietGate gate;  // these two are only used by the thread that reads
 static Amplifier amplifier;
 static int end_ms = kEndMs;
-static bool ended = false;
+static volatile bool ended = false;
 static volatile bool new_recording = false;
 
 static long long now_ms() {
@@ -79,26 +87,32 @@ static long long now_ms() {
     return t.tv_sec * 1000LL + t.tv_nsec / 1000000;
 }
 
-// voicekey publishes d<time> while the button is down, h<time> after a real hold
-// and t<time> after a tap.
-static char button(long long *when) {
+// voicekey publishes d while the button is down, h after a real hold and t after a tap, each
+// with the time of that and of the press.
+struct Button { char state; long long when; long long press; };
+
+static Button button() {
+    Button b = {};
     char v[PROP_VALUE_MAX] = {};
-    if (__system_property_get("debug.cube3gv.key", v) < 2) return 0;
-    *when = atoll(v + 1);
-    return v[0];
+    if (__system_property_get("debug.cube3gv.key", v) < 2 ||
+        sscanf(v, "%c%lld:%lld", &b.state, &b.when, &b.press) != 3) return {};
+    return b;
 }
 
+// Whether to listen to the remote. A press that is over counts for one recording only: the next
+// one may be for an app, whose own voice button was chosen right after.
 static bool button_held() {
-    long long when = 0;
-    char state = button(&when);
-    pressed_at = state == 'd' ? when : 0;
-    return state == 'd' || (state == 'h' && now_ms() - when < kHeldMs);
+    Button b = button();
+    pressed_at = b.state == 'd' ? b.when : 0;
+    if (b.state != 'd' && (b.state != 'h' || b.press == used_press || now_ms() - b.when >= kHeldMs)) return false;
+    used_press = b.press;
+    return true;
 }
 
 // Whether the press that chose the remote has turned out to be a tap.
 static bool was_tap() {
-    long long when = 0;
-    return pressed_at && button(&when) == 't' && when >= pressed_at;
+    Button b = button();
+    return pressed_at && b.state == 't' && b.when >= pressed_at;
 }
 
 static bool failed(JNIEnv *env, const char *what) {
@@ -127,17 +141,19 @@ static jobject find_builtin_mic(JNIEnv *env) {
     return nullptr;
 }
 
-static void prefer_builtin_mic(JNIEnv *env, jobject record) {
-    jobject mic = find_builtin_mic(env);
-    if (!mic) {
-        LOG("no built-in microphone found, keeping the default route");
-        return;
-    }
+// Without a microphone Fire OS chooses, and that is the remote.
+static bool prefer(JNIEnv *env, jobject record, jobject mic) {
     jclass cls = env->FindClass("android/media/AudioRecord");
     jmethodID set = env->GetMethodID(cls, "setPreferredDevice", "(Landroid/media/AudioDeviceInfo;)Z");
-    if (failed(env, "setPreferredDevice lookup")) return;
+    if (failed(env, "setPreferredDevice lookup")) return false;
     jboolean ok = env->CallBooleanMethod(record, set, mic);
-    if (!failed(env, "setPreferredDevice")) LOG("capture routed to the Cube microphones: %d", ok);
+    return !failed(env, "setPreferredDevice") && ok;
+}
+
+static void prefer_builtin_mic(JNIEnv *env, jobject record) {
+    jobject mic = find_builtin_mic(env);
+    if (!mic) LOG("no built-in microphone found, keeping the default route");
+    else LOG("capture routed to the Cube microphones: %d", prefer(env, record, mic));
 }
 
 static jint get_sample_rate(JNIEnv *env, jobject record) {
@@ -255,9 +271,33 @@ static jint read_cube(JNIEnv *env, jobject self, jbyteArray out, jint offset, ji
     return kNoMoreSound;
 }
 
+// The button went down while an app listens: true when the remote is recorded from now on.
+// The recording may only just be starting.
+static bool take_remote() {
+    for (long long end = now_ms() + kStartingMs; now_ms() < end; usleep(10000)) {
+        if (!recording_now || now_ms() - last_read > kReadingMs) continue;
+        if (ended) return false;
+        if (!from_remote) to_remote = true;
+        return true;
+    }
+    return false;
+}
+
+static void move_to_remote(JNIEnv *env, jobject record) {
+    to_remote = false;
+    if (from_remote || !button_held()) return;
+    env->PushLocalFrame(32);
+    // Android opens the recording again on the other device, during the next read.
+    if (prefer(env, record, nullptr)) use_remote_mic();
+    else LOG("could not move to the remote");
+    env->PopLocalFrame(nullptr);
+}
+
 // Katniss reads 16-bit mono.
 static jint hooked_read(JNIEnv *env, jobject self, jbyteArray out, jint offset, jint size, jboolean blocking) {
+    last_read = now_ms();
     tell_app(env, true);
+    if (to_remote) move_to_remote(env, self);
     if (!from_remote) return read_cube(env, self, out, offset, size, blocking);
     if (!blocking) return orig_read(env, self, out, offset, size, blocking);
     jint got = 0;
@@ -303,6 +343,8 @@ static jint hooked_read(JNIEnv *env, jobject self, jbyteArray out, jint offset, 
 static jint hooked_start(JNIEnv *env, jobject self, jint sync_event, jint session) {
     env->PushLocalFrame(32);
     from_remote = false;
+    to_remote = false;
+    ended = false;
     sample_rate = get_sample_rate(env, self);
     new_recording = true;
     if (remote_allowed && sample_rate > 0 && button_held()) use_remote_mic();
@@ -374,6 +416,8 @@ public:
         orig_stop = (NativeStop) m[2].fnPtr;
         // Without the read hook the remote would leave Google waiting for silence.
         if (!orig_read) remote_allowed = false;
+        // hooked_start and hooked_stop tell when something records.
+        if (remote_allowed && orig_start && orig_stop) app_ear::start(env, take_remote);
         LOG("AudioRecord hooks: start %s, read %s, stop %s", orig_start ? "ok" : "FAILED",
             orig_read ? "ok" : "FAILED", orig_stop ? "ok" : "FAILED");
         if (silence_fd >= 0) hook_sounds();

@@ -11,6 +11,7 @@ A Magisk module for the Fire TV Cube 3rd gen (`gazelle`) that makes the remote's
 - **Apps open by voice:** say "mở Netflix" or "open Spotify", or make a command of your own. See [Opening apps](#opening-apps).
 - **Songs and videos play on YouTube:** say "mở bài diễm xưa", "mở video ..." or "play the song ...". See [YouTube](#youtube).
 - **Speak instead of typing:** while the Fire TV keyboard is open, the button takes dictation. See [Dictation](#dictation).
+- **Voice buttons inside other apps work,** as in Nuvio and FPT Play, once you allow the app the microphone. See [Voice buttons in apps](#voice-buttons-in-apps).
 - **Settings on the TV:** the module's Action opens a screen that turns each row, opening channels and videos at once, "OK Google" and the opening sound on or off.
 
 Google Play Services is not needed.
@@ -44,15 +45,16 @@ Run the module's **Action** in the Cube3 Module Store or Magisk. It opens the Vo
 - **Open the channel at once:** off after install. Each press moves on to the next of TiviMate, FPT Play, TV360 and MyTV that is on the Cube and has its row on, then back to off. See [TV channels](#tv-channels).
 - **Songs and videos:** play at once (after install), search in YouTube, or off; and in which YouTube app, when both are on the Cube. Only listed with a YouTube app. See [YouTube](#youtube).
 - **Dictate into the keyboard:** on after install. When it is off, the button opens Google even while the keyboard is open. See [Dictation](#dictation).
+- **Voice button inside other apps:** one switch for each app you installed that asks for the microphone, all off after install. See [Voice buttons in apps](#voice-buttons-in-apps).
 - **Say "OK Google":** off after install. When it is on, two more lines set the sensitivity and teach it your voice. See [OK Google](#ok-google).
 - **Sound when Google opens:** on after install. From a shell: `sh /data/adb/modules/cube3_google_voice/action.sh on` (or `off`, `status`).
 - **Microphone:** not in the app. `mic.conf` in the module folder (`/data/adb/modules/cube3_google_voice`) holds `remote` (default, as described above) or `cube`, which always listens through the Cube and has not been tested. It is read when Google Voice Search starts.
 
-*Tiếng Việt:* Chạy **Action** của module (trong Cube3 Module Store hoặc Magisk) để mở trang cài đặt trên TV: bật tắt hàng kết quả của từng app đã cài (app chưa cài thì không hiện ra, cài xong tự có), chọn app để mở luôn kênh TV, bật tắt gọi "OK Google", chỉnh độ nhạy và dạy giọng cho nó, bật tắt nói thay vì gõ bàn phím, và bật tắt tiếng "bing" khi mở Google. Có tác dụng ngay, không cần khởi động lại. Hàng YouTube do Google đưa ra nên không tắt được.
+*Tiếng Việt:* Chạy **Action** của module (trong Cube3 Module Store hoặc Magisk) để mở trang cài đặt trên TV: bật tắt hàng kết quả của từng app đã cài (app chưa cài thì không hiện ra, cài xong tự có), chọn app để mở luôn kênh TV, bật tắt gọi "OK Google", chỉnh độ nhạy và dạy giọng cho nó, bật tắt nói thay vì gõ bàn phím, cho phép app khác dùng micro, và bật tắt tiếng "bing" khi mở Google. Có tác dụng ngay, không cần khởi động lại. Hàng YouTube do Google đưa ra nên không tắt được.
 
 An update keeps all settings.
 
-Removing the module and restarting gives the button back to Alexa.
+Removing the module and restarting gives the button back to Alexa and takes the microphone away from the apps you allowed it.
 
 ## OK Google
 
@@ -129,6 +131,18 @@ While the Fire TV keyboard is open, hold the voice button, say the text and let 
 
 *Tiếng Việt:* Khi bàn phím Fire TV đang mở, giữ nút giọng nói, nói chữ cần nhập rồi thả ra, Google sẽ điền vào ô. Lời nói thay cho chữ đang có trong ô. Ô mật khẩu, e-mail và số thì không dùng được. YouTube, Netflix và vài app khác có bàn phím riêng, ở đó nút vẫn mở Google.
 
+## Voice buttons in apps
+
+Nuvio, FPT Play and other apps have a voice button on their search screen. On Fire OS it only shows an error, because Fire OS refuses the microphone to every app you installed yourself, without asking you. In the settings, open **Voice button inside other apps** and switch the app on. Then choose the voice button in the app with OK and talk to the Cube: Google turns your words into text for the app. To talk into the remote, choose the voice button in the app in the same way, then hold the voice button of the remote while the app listens, talk, and let go.
+
+- Talking to the Cube needs its own microphones, so they must not be switched off.
+- While the app is not listening, the remote's voice button opens Google, also inside these apps.
+- An app that is on may use the microphone whenever it runs, as on any other Android device. So only switch on apps that you trust. Switching one off closes it.
+- The switch stays through restarts and updates of the app. Installing the app anew turns it off.
+- Not every app that is listed has a voice button, and some may expect another speech service than Google Voice Search.
+
+*Tiếng Việt:* Nút micro trên trang tìm kiếm của Nuvio, FPT Play... báo lỗi vì Fire OS không cho app tự cài dùng micro. Vào cài đặt, chọn **Nút micro trong các app** rồi bật app cần dùng. Sau đó vào app, chọn nút micro bằng nút OK và nói với Cube (micro trên Cube phải đang bật). Muốn nói vào remote thì cũng chọn nút micro trong app trước, rồi giữ nút giọng nói trên remote trong lúc app đang nghe, nói xong thì thả tay. Khi app không nghe, nút giọng nói vẫn mở Google như thường. App đã bật có thể dùng micro bất cứ lúc nào nó đang chạy, nên chỉ bật app bạn tin. Khi tắt, app đó bị đóng.
+
 ## YouTube
 
 Ask for a song or a video and YouTube plays it, without choosing from the results:
@@ -150,6 +164,7 @@ The settings have two choices:
 ## How it works
 
 - **Permission.** At every boot Fire OS takes the microphone permission away from apps that are not system apps. The module adds the app as a system app and grants the permission.
+- **Voice buttons in apps.** Other apps get the permission from `MicPermission.java`, which `settings.sh` starts as root. It marks the permission as fixed by the device's policy. Fire OS cannot take it away then: its attempt at every boot fails and is only logged. `uninstall.sh` removes both again. Such an app listens through the recognition service of Google Voice Search. `jni/app_ear.h` knows when that is so, and when the button goes down then, `voicekey` leaves Google closed and the running recording moves from the Cube's microphones to the remote.
 - **Button.** `jni/voicekey.cpp` watches the button and opens Google Voice Search as it goes down, ending the screensaver first. It sets `debug.ignore.search_intent`, which makes Fire OS skip Alexa for that button. When it is not running, the button belongs to Alexa again.
 - **Microphone.** Fire OS connects the app to the remote, which only sends sound while the button is held. `jni/google_voice.cpp` is a Zygisk library, loaded into Google Voice Search and, for dictation, into the Fire TV keyboard. It adds silence once the remote stops sending, so Google knows you have finished, and switches to the Cube's microphones when the button is not held. Google often starts recording before a tap is over; the running recording then moves over as soon as the button is up.
 - **End of talking.** Google shows results once it notices that you have finished. The remote falls silent when the button is released, but the Cube's microphones are quiet and a room with a TV never is silent, and Google then waited up to 16 seconds. So `jni/google_voice.cpp` does three things to the sound of the Cube's microphones: it makes it 10 times louder (`amplifier.h`), hands Google plain silence once the user has been quiet for 0.6 seconds, judged by the room and by the user's own voice (`quiet_gate.h`), and after 1.2 seconds ends the sound, which is what Google Voice Search gets when it stops a recording itself. So do not pause for longer than a second within a sentence. To try other values until the next restart, as root: `setprop debug.cube3gv.gain 10` and `setprop debug.cube3gv.end 1200`.
@@ -160,7 +175,7 @@ The settings have two choices:
 - **One version for every country.** What you see goes by the apps on the Cube, not by the country: a row whose app is missing answers nothing, asks no server and is not in the settings.
 - **Lists.** The APK brings a first copy of each. FPT Play's and MyTV's channels and TV360's films are renewed once a week from `app/assets/` on this repository's `main` branch, TV360's channels from tv360.vn. A list that is broken or suddenly less than half as long is refused; then, or without a connection, the old one stays and the next try is a day later.
 - **Channels.** `tivimate.sh` copies TiviMate's database to memory, reads names, logos and numbers from it (never the playlist's address) and deletes the copy. To open one it sets TiviMate to "All channels", starts it, types the number and checks in Android's media session that the right channel plays. `open.sh` starts TV360's screens, which only root may do. FPT Play opens links of its web site by itself. `mytv.sh` sends MyTV the message that its phone remote sends after someone spoke to it, with the channel's number, until the player is open. If MyTV takes none for 15 seconds, or shows a dialog that Back does not close, it starts MyTV anew, once; if that fails too it types the number.
-- **Settings.** Turning a row off disables its search in Android, so Google stops asking it. What needs root (the opening sound, TiviMate, TV360 and MyTV, the microphone permission and opening Google for "OK Google") the app writes as a wish to a file in its own folder; `settings.sh`, started by root, checks it and acts on it.
+- **Settings.** Turning a row off disables its search in Android, so Google stops asking it. What needs root (the opening sound, TiviMate, TV360 and MyTV, the microphone permission for itself and for other apps, and opening Google for "OK Google") the app writes as a wish to a file in its own folder; `settings.sh`, started by root, checks it and acts on it.
 
 ## Build
 

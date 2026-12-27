@@ -77,10 +77,11 @@ public final class DictationService extends RecognitionService {
     @Override
     protected void onStartListening(Intent intent, Callback callback) {
         keyboard = callback;
-        if (google == null) {
-            google = SpeechRecognizer.createSpeechRecognizer(getApplicationContext(), GOOGLE);
-            google.setRecognitionListener(new Ear());
-        }
+        // A new one every time: when the button goes down again soon, the text of the last sentence
+        // may still be on its way, and must not end this one.
+        if (google != null) google.destroy();
+        google = SpeechRecognizer.createSpeechRecognizer(getApplicationContext(), GOOGLE);
+        google.setRecognitionListener(new Ear(callback));
         google.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH));
         handler.postDelayed(tooLong, LONGEST_MS);
     }
@@ -96,13 +97,12 @@ public final class DictationService extends RecognitionService {
 
     @Override
     public void onDestroy() {
-        handler.removeCallbacks(tooLong);
+        done();
         unbindService(ready);
         if (google != null) {
             // Google goes on reporting how loud it is after it has given the text, until it is
             // cancelled, and it only takes that while it listens.
             final SpeechRecognizer last = google;
-            last.setRecognitionListener(new Ear());
             last.startListening(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH));
             last.cancel();
             handler.post(new Runnable() {
@@ -135,11 +135,17 @@ public final class DictationService extends RecognitionService {
         }
     }
 
-    /** What Google reports goes on to the keyboard. */
+    /** What Google reports about one sentence goes on to the keyboard, as long as it waits for that one. */
     private final class Ear implements RecognitionListener {
+        private final Callback sentence;
+
+        Ear(Callback sentence) {
+            this.sentence = sentence;
+        }
+
         @Override
         public void onReadyForSpeech(Bundle params) {
-            if (keyboard == null) return;
+            if (keyboard != sentence) return;
             try {
                 keyboard.readyForSpeech(params);
             } catch (RemoteException e) {
@@ -149,7 +155,7 @@ public final class DictationService extends RecognitionService {
 
         @Override
         public void onRmsChanged(float loudness) {
-            if (keyboard == null) return;
+            if (keyboard != sentence) return;
             try {
                 // Google's -2 to 10 as Alexa's 0 to 0.25, which moves the keyboard's picture.
                 keyboard.rmsChanged(Math.max(0, loudness + 2) / 48);
@@ -160,11 +166,11 @@ public final class DictationService extends RecognitionService {
 
         @Override
         public void onResults(Bundle results) {
-            Callback waiting = done();
-            if (waiting == null) return;
+            if (keyboard != sentence) return;
+            done();
             Log.i(ResultsProvider.TAG, "Text for the keyboard");
             try {
-                waiting.results(results);
+                sentence.results(results);
             } catch (RemoteException e) {
                 // The keyboard is gone.
             }
@@ -172,7 +178,7 @@ public final class DictationService extends RecognitionService {
 
         @Override
         public void onError(int error) {
-            fail(error);
+            if (keyboard == sentence) fail(error);
         }
 
         @Override

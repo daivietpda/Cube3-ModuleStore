@@ -34,6 +34,11 @@
     <string name="dictation">Dictate into the keyboard</string>
     <string name="dictation_on">While the Fire TV keyboard is open, hold the voice button and speak. Your words replace the text in the field.</string>
     <string name="dictation_off">The voice button opens Google even while the keyboard is open</string>
+    <string name="mic_apps">Voice button inside other apps</string>
+    <string name="mic_apps_detail">Lets apps such as Nuvio and FPT Play use the microphone. Without this their voice button only shows an error.</string>
+    <string name="mic_apps_note">Fire OS refuses the microphone to every app you installed yourself. Switch on an app here, then choose the voice button on its screen and talk to the Cube. To talk into the remote, hold its voice button while the app listens. An app that is on may use the microphone whenever it runs. Switching it off closes the app.</string>
+    <string name="mic_app_on">May use the microphone</string>
+    <string name="mic_app_off">Its voice button does not work</string>
     <string name="wake">Say \"OK Google\"</string>
     <string name="wake_off">Opens Google without the remote. When on, the Cube\'s microphones listen all the time while the Cube is awake. The sound stays on the Cube until it hears these words.</string>
     <string name="wake_on">Say \"OK Google\", wait until Google opens, then talk. Not while the Cube sleeps or its microphones are off.</string>

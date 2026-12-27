@@ -34,6 +34,11 @@
     <string name="dictation">Nói thay vì gõ bàn phím</string>
     <string name="dictation_on">Khi bàn phím Fire TV đang mở, giữ nút giọng nói rồi nói. Lời nói sẽ thay cho chữ đang có trong ô.</string>
     <string name="dictation_off">Nút giọng nói luôn mở Google, kể cả khi bàn phím đang mở</string>
+    <string name="mic_apps">Nút micro trong các app</string>
+    <string name="mic_apps_detail">Cho app như Nuvio, FPT Play dùng micro. Nếu không, nút micro trong app chỉ báo lỗi.</string>
+    <string name="mic_apps_note">Fire OS không cho app tự cài dùng micro. Bật app ở đây, rồi vào app đó chọn nút micro trên màn hình và nói với Cube. Muốn nói vào remote thì giữ nút giọng nói trong lúc app đang nghe. App đã bật có thể dùng micro bất cứ lúc nào nó đang chạy. Khi tắt, app đó sẽ bị đóng.</string>
+    <string name="mic_app_on">Được dùng micro</string>
+    <string name="mic_app_off">Nút micro trong app chưa dùng được</string>
     <string name="wake">Gọi \"OK Google\"</string>
     <string name="wake_off">Mở Google không cần remote. Khi bật, micro trên Cube nghe liên tục lúc Cube đang thức. Tiếng chỉ ở trên Cube cho tới khi nghe thấy câu này.</string>
     <string name="wake_on">Nói \"OK Google\", chờ Google mở ra rồi nói tiếp. Không nghe khi Cube ngủ hoặc khi micro trên Cube đang tắt.</string>

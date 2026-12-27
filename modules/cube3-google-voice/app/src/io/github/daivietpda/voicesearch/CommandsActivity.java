@@ -1,8 +1,6 @@
 package io.github.daivietpda.voicesearch;
 
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import java.util.Map;
@@ -75,13 +73,5 @@ public final class CommandsActivity extends PageActivity {
     private void edit(String pkg, String words) {
         startActivity(new Intent(this, CommandActivity.class)
                 .putExtra(CommandActivity.APP, pkg).putExtra(CommandActivity.WORDS, words));
-    }
-
-    private Drawable icon(String pkg) {
-        try {
-            return getPackageManager().getApplicationIcon(pkg);
-        } catch (PackageManager.NameNotFoundException e) {
-            return getPackageManager().getDefaultActivityIcon();
-        }
     }
 }

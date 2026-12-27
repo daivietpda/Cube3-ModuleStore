@@ -1,6 +1,7 @@
 package io.github.daivietpda.voicesearch;
 
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -195,6 +196,14 @@ abstract class PageActivity extends Activity {
         t.setPadding(dp(20), dp(20), 0, 0);
         page.addView(t);
         return t;
+    }
+
+    final Drawable icon(String pkg) {
+        try {
+            return getPackageManager().getApplicationIcon(pkg);
+        } catch (PackageManager.NameNotFoundException e) {
+            return getPackageManager().getDefaultActivityIcon();
+        }
     }
 
     private TextView text(int size, boolean bold) {

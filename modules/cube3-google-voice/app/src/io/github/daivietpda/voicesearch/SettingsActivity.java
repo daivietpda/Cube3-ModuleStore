@@ -5,8 +5,9 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import java.util.List;
 
-/** Opening apps by voice, which rows Google shows, opening channels at once, dictation, "OK Google" and the opening sound. Opened by the module's action. */
+/** Opening apps by voice, which rows Google shows, opening channels at once, dictation, the microphone for other apps, "OK Google" and the opening sound. Opened by the module's action. */
 public final class SettingsActivity extends PageActivity implements Sound.Listener {
     private Line apps;
     private Line commands;
@@ -18,6 +19,7 @@ public final class SettingsActivity extends PageActivity implements Sound.Listen
     private Line video;
     private Line videoApp;
     private Line dictation;
+    private Line microphones;
     private Line wake;
     private Line level;
     private Line teach;
@@ -124,6 +126,14 @@ public final class SettingsActivity extends PageActivity implements Sound.Listen
                 showDictation();
             }
         });
+        microphones = add(new Line(getString(R.string.mic_apps)));
+        microphones.detail.setText(R.string.mic_apps_detail);
+        microphones.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(SettingsActivity.this, MicAppsActivity.class));
+            }
+        });
         wake = add(new Line(getString(R.string.wake)));
         wake.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -181,6 +191,7 @@ public final class SettingsActivity extends PageActivity implements Sound.Listen
         videoApp.setVisibility(VideoRow.hasBoth(this) ? View.VISIBLE : View.GONE);
         showVideo();
         showDictation();
+        showMicrophones();
         focusLine();
         WakeWordService.listen(wakeChanged);
         // It starts with the Cube; this is for when Android or something else has ended it.
@@ -230,6 +241,14 @@ public final class SettingsActivity extends PageActivity implements Sound.Listen
         boolean on = DictationService.isOn(this);
         dictation.detail.setText(on ? R.string.dictation_on : R.string.dictation_off);
         dictation.show(on, getString(on ? R.string.on : R.string.off));
+    }
+
+    private void showMicrophones() {
+        List<AppList.App> apps = MicAppsActivity.all(this);
+        int count = 0;
+        for (AppList.App app : apps) if (MicAppsActivity.isOn(this, app)) count++;
+        microphones.setVisibility(apps.isEmpty() ? View.GONE : View.VISIBLE);
+        microphones.show(null, count == 0 ? "›" : count + " ›");
     }
 
     private void showWake() {

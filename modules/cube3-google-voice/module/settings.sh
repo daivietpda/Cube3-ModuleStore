@@ -25,6 +25,15 @@ case "$3" in
       mic) pm grant io.github.daivietpda.voicesearch android.permission.RECORD_AUDIO ;;
     esac
     rm -f "$2/wake" ;;
+  microphone)
+    # Another app may use the microphone, or no longer: "on com.nuvio.tv".
+    set -f
+    set -- "$2" $(head -c 200 "$2/microphone")
+    case "$2" in on|off)
+      CLASSPATH=$(pm path io.github.daivietpda.voicesearch | cut -d: -f2) app_process /system/bin \
+        io.github.daivietpda.voicesearch.MicPermission "$2" "$3" >/dev/null 2>&1 ;;
+    esac
+    rm -f "$1/microphone" ;;
   open)
     set -f
     set -- "$2" $(head -c 40 "$2/open")

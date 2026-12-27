@@ -51,7 +51,7 @@ done
 set_perm_recursive "$MODPATH/system" 0 0 0755 0644
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
-for f in settings open tivimate mytv; do set_perm "$MODPATH/$f.sh" 0 0 0755; done
+for f in settings open tivimate mytv uninstall; do set_perm "$MODPATH/$f.sh" 0 0 0755; done
 set_perm "$MODPATH/voicekey" 0 0 0755
 
 ui_print "- Restart the Cube, then hold the Alexa button and talk into the remote"

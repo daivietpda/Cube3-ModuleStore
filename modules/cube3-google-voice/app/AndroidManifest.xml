@@ -46,6 +46,11 @@
             android:name=".CommandActivity"
             android:exported="false" />
 
+        <!-- Which other apps may use the microphone; opened from the settings. -->
+        <activity
+            android:name=".MicAppsActivity"
+            android:exported="false" />
+
         <!-- Google opens every card through one of the rows below, which all lead here. -->
         <activity
             android:name=".OpenActivity"

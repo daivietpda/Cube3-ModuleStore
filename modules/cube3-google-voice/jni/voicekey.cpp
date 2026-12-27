@@ -5,7 +5,8 @@
 // debug.ignore.search_intent set it no longer calls Alexa. That property lasts
 // until reboot, so without this program the button is the Alexa button again.
 //
-// While the Fire TV keyboard is open, the button is for dictation instead of Google.
+// While the Fire TV keyboard is open, the button is for dictation instead of Google, and while
+// an app listens it is for that app.
 //
 // "voicekey open" only opens Google Voice Search, for "OK Google" (see settings.sh).
 #include <android/log.h>
@@ -45,10 +46,11 @@ static long long now_ms() {
     return t.tv_sec * 1000LL + t.tv_nsec / 1000000;
 }
 
-// Read by the Zygisk half to choose the microphone: d = down, h = held, t = tap.
-static void publish(char state) {
-    char v[32];
-    snprintf(v, sizeof(v), "%c%lld", state, now_ms());
+// Read by the Zygisk half to choose the microphone: d = down, h = held, t = tap, the time now
+// and that of the press.
+static void publish(char state, long long press) {
+    char v[64];
+    snprintf(v, sizeof(v), "%c%lld:%lld", state, now_ms(), press);
     __system_property_set("debug.cube3gv.key", v);
 }
 
@@ -75,10 +77,13 @@ static bool screensaver_on() {
     _exit(127);
 }
 
-// Tells KeyboardVoice, which the Zygisk half has started in the Fire TV keyboard: 'd' is down and
-// 'u' is up. True when the keyboard listens now, so that Google is not to open.
-static bool tell_keyboard(char what) {
-    static constexpr char kSocket[] = "cube3_google_voice_keyboard";
+// Both are served by the Zygisk half: KeyboardVoice in the Fire TV keyboard, and app_ear.h in
+// Google Voice Search, which knows whether an app listens.
+static constexpr char kKeyboard[] = "cube3_google_voice_keyboard";
+static constexpr char kApp[] = "cube3_google_voice_app";
+
+// 'd' is down and 'u' is up. True when the button is theirs, so that Google is not to open.
+static bool tell(const char *name, char what) {
     int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (fd < 0) return false;
     timeval wait = {0, 600000};
@@ -86,9 +91,10 @@ static bool tell_keyboard(char what) {
     setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &wait, sizeof(wait));
     sockaddr_un to = {};
     to.sun_family = AF_UNIX;
-    memcpy(to.sun_path + 1, kSocket, sizeof(kSocket) - 1);  // an abstract name starts with a 0
+    size_t length = strlen(name);
+    memcpy(to.sun_path + 1, name, length);  // an abstract name starts with a 0
     char answer = 0;
-    if (!connect(fd, (sockaddr *) &to, offsetof(sockaddr_un, sun_path) + sizeof(kSocket)) &&
+    if (!connect(fd, (sockaddr *) &to, offsetof(sockaddr_un, sun_path) + 1 + length) &&
         send(fd, &what, 1, MSG_NOSIGNAL) == 1 && what == 'd' && recv(fd, &answer, 1, 0) != 1) answer = 0;
     close(fd);
     return answer == 'y';
@@ -106,19 +112,19 @@ static bool tell_keyboard(char what) {
 static void on_key(int value) {
     if (value == 1) {
         down_at = now_ms();
-        publish('d');
+        publish('d', down_at);
         if (!fork()) {
-            if (tell_keyboard('d')) _exit(0);
+            if (tell(kKeyboard, 'd') || tell(kApp, 'd')) _exit(0);
             open_google();
         }
     } else if (value == 0 && down_at) {
         long long held = now_ms() - down_at;
+        publish(held < kTapMs ? 't' : 'h', down_at);
         down_at = 0;
-        publish(held < kTapMs ? 't' : 'h');
         LOG("voice button held %lld ms", held);
         if (!fork()) {
             if (held < kTapMs) explain_mute();
-            tell_keyboard('u');
+            tell(kKeyboard, 'u');
             _exit(0);
         }
     }
