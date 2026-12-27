@@ -1,0 +1,6 @@
+id=cube3_exfat
+name=Fire TV Cube 3 - USB exFAT
+version=v1.0.0
+versionCode=1
+author=daivietpda
+description=Lets Fire OS open exFAT USB drives, with files over 4 GB. Works by itself after a restart.
