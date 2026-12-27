@@ -6,9 +6,15 @@ exec 9>/dev/.cube3_google_voice.lock
 flock -n 9 || exit 0
 
 until [ "$(getprop sys.boot_completed)" = 1 ]; do sleep 2; done
-pm path $PKG >/dev/null 2>&1 || exit 0
 # Fire OS keeps the microphone permission of system apps, but does not grant it.
-pm grant $PKG android.permission.RECORD_AUDIO
+# It also loads its security policy again just after booting, and pm can fail in that moment:
+# try again, because without this script the button is the Alexa button.
+tries=0
+until pm path $PKG >/dev/null 2>&1 && pm grant $PKG android.permission.RECORD_AUDIO; do
+  tries=$((tries + 1))
+  [ $tries -lt 60 ] || exit 0
+  sleep 5
+done
 
 # Listen to the settings app. Its folder is there from the first boot with the module.
 (
