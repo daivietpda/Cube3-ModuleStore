@@ -52,6 +52,7 @@
     <string name="fptplay_detail">TV channels, and a search in FPT Play for films</string>
     <string name="tv360_detail">TV channels and films</string>
     <string name="mytv_detail">TV channels</string>
+    <string name="mytv_old">MyTV on this Cube is too old to open channels by voice. Please update MyTV.</string>
     <string name="channel">TV channel</string>
     <string name="channel_plan">TV channel · needs a plan</string>
     <string name="film">Film</string>

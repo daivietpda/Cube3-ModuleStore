@@ -46,6 +46,7 @@
     <string name="fptplay_detail">Kênh TV, và tìm phim trong FPT Play</string>
     <string name="tv360_detail">Kênh TV và phim</string>
     <string name="mytv_detail">Kênh TV</string>
+    <string name="mytv_old">MyTV trên Cube này quá cũ nên không mở được kênh bằng giọng nói. Hãy cập nhật MyTV.</string>
     <string name="channel">Kênh TV</string>
     <string name="channel_plan">Kênh TV · cần gói</string>
     <string name="film">Phim</string>
