@@ -3,6 +3,7 @@ package io.github.daivietpda.voicesearch;
 import android.app.SearchManager;
 import android.content.ContentProvider;
 import android.content.ContentValues;
+import android.content.Context;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
@@ -33,12 +34,24 @@ public final class ResultsProvider extends ContentProvider {
         } catch (NumberFormatException e) {
             // Google always sends one; keep the default for others.
         }
-        // What YouTube is to play is for no other row, and everything else is not for YouTube.
-        if (Row.VIDEO.takes(getContext(), path.get(2)) != (row == Row.VIDEO)) return cards;
+        if (Lesson.takes(getContext(), path.get(2))) return cards;
+        // What opens something at once is for no other row, and everything else is not for YouTube.
+        Row only = only(path.get(2));
+        if (only != null ? row != only : row == Row.VIDEO) return cards;
         Log.i(TAG, row.path + " asked");
         row.find(getContext(), path.get(2), limit, cards);
         Log.i(TAG, row.path + " answers with " + cards.getCount());
         return cards;
+    }
+
+    /** The row that alone answers these words, because they open an app or a video, or null. */
+    private Row only(String said) {
+        Context context = getContext();
+        if (Row.APPS.commanded(context, said) != null) return Row.APPS;
+        boolean video = Row.VIDEO.takes(context, said);
+        if (video && Query.namesVideo(said)) return Row.VIDEO;
+        if (Row.APPS.named(context, said) != null && !Direct.takes(context, said)) return Row.APPS;
+        return video ? Row.VIDEO : null;
     }
 
     /**
@@ -49,6 +62,7 @@ public final class ResultsProvider extends ContentProvider {
     public Bundle call(String method, String arg, Bundle extras) {
         if ("google".equals(method) && WakeWordService.GOOGLE.equals(getCallingPackage())) {
             WakeWordService.googleListens("on".equals(arg));
+            if ("on".equals(arg)) Lesson.listens();
             return null;
         }
         int uid = Binder.getCallingUid();

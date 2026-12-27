@@ -25,6 +25,7 @@ SEP=:; case "$(uname -s)" in MINGW*|MSYS*) SEP=';' ;; esac
 java -cp "$OUT/test$SEP$OUT/classes" io.github.daivietpda.voicesearch.QueryTest
 java -cp "$OUT/test$SEP$OUT/classes" io.github.daivietpda.voicesearch.ChannelsTest
 java -cp "$OUT/test$SEP$OUT/classes" io.github.daivietpda.voicesearch.HearingTest
+java -cp "$OUT/test$SEP$OUT/classes" io.github.daivietpda.voicesearch.AppsTest
 java -cp "$LIB/d8.jar" com.android.tools.r8.D8 --release --min-api 28 --lib "$JAR" --output "$OUT/dex" \
   $(find "$OUT/classes" -name '*.class')
 python3 - "$OUT/raw.apk" "$OUT/dex/classes.dex" <<'PY'

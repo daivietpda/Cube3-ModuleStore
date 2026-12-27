@@ -124,6 +124,12 @@ final class Query {
         return VERB.matcher(title).replaceFirst("").trim();
     }
 
+    /** Lower case with accents, no punctuation. */
+    static String words(String text) {
+        String same = Normalizer.normalize(text, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        return OTHER.matcher(same).replaceAll(" ").trim();
+    }
+
     /** Lower case, no accents, no punctuation. */
     static String plain(String text) {
         String bare = MARKS.matcher(Normalizer.normalize(text, Normalizer.Form.NFD)).replaceAll("");

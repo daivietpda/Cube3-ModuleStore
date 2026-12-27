@@ -1,34 +1,15 @@
 package io.github.daivietpda.voicesearch;
 
-import android.app.Activity;
 import android.app.SearchManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.accessibility.AccessibilityNodeInfo;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.Switch;
-import android.widget.TextView;
 
-/** Which rows Google shows, opening channels at once, "OK Google" and the opening sound. Opened by the module's action. */
-public final class SettingsActivity extends Activity implements Sound.Listener {
-    private static final int PAGE = 0xff11142f;
-    private static final int LINE = 0xff1d2145;
-    private static final int LINE_FOCUSED = 0xffe8eaff;
-    private static final int TEXT = 0xffffffff;
-    private static final int TEXT_FOCUSED = 0xff11142f;
-    private static final int DIM = 0xffaeb4d9;
-    private static final int DIM_FOCUSED = 0xff464c78;
-    private static final int ON = 0xff8c9eff;
-    private static final int ON_FOCUSED = 0xff303f9f;
-
-    private LinearLayout page;
+/** Opening apps by voice, which rows Google shows, opening channels at once, dictation, "OK Google" and the opening sound. Opened by the module's action. */
+public final class SettingsActivity extends PageActivity implements Sound.Listener {
+    private Line apps;
+    private Line commands;
     private Line[] rows;
     private View noRows;
     private View channels;
@@ -36,6 +17,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
     private View videos;
     private Line video;
     private Line videoApp;
+    private Line dictation;
     private Line wake;
     private Line level;
     private Line teach;
@@ -49,80 +31,28 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
     private Boolean soundOn;
     private boolean soundAsked;
 
-    /** One setting: name and detail on the left, its value on the right. */
-    private final class Line extends LinearLayout {
-        private final TextView name = text(20, true);
-        private final TextView detail = text(14, false);
-        private final TextView value = text(18, true);
-        /** Null for a line that only opens something. */
-        private Boolean on;
-
-        Line(String title) {
-            super(SettingsActivity.this);
-            name.setText(title);
-            setGravity(Gravity.CENTER_VERTICAL);
-            setPadding(dp(20), dp(10), dp(20), dp(10));
-            setMinimumHeight(dp(68));
-            setFocusable(true);
-            setClickable(true);
-            LinearLayout words = new LinearLayout(SettingsActivity.this);
-            words.setOrientation(VERTICAL);
-            words.addView(name);
-            words.addView(detail);
-            addView(words, new LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-            addView(value);
-            paint();
-        }
-
-        void show(Boolean state, String text) {
-            on = state;
-            value.setText(text);
-            paint();
-        }
-
-        private void paint() {
-            boolean focused = isFocused();
-            GradientDrawable shape = new GradientDrawable();
-            shape.setCornerRadius(dp(10));
-            shape.setColor(focused ? LINE_FOCUSED : LINE);
-            setBackground(shape);
-            name.setTextColor(focused ? TEXT_FOCUSED : TEXT);
-            detail.setTextColor(focused ? DIM_FOCUSED : DIM);
-            boolean bright = on == null || on;
-            value.setTextColor(bright ? (focused ? ON_FOCUSED : ON) : (focused ? DIM_FOCUSED : DIM));
-        }
-
-        @Override
-        protected void onFocusChanged(boolean focused, int direction, android.graphics.Rect from) {
-            super.onFocusChanged(focused, direction, from);
-            paint();
-        }
-
-        @Override
-        public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
-            super.onInitializeAccessibilityNodeInfo(info);
-            if (on == null) return;
-            info.setClassName(Switch.class.getName());
-            info.setCheckable(true);
-            info.setChecked(on);
-        }
-    }
-
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(56), dp(32), dp(56), dp(32));
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(PAGE);
-        scroll.addView(page);
-        setContentView(scroll);
+        title(getString(R.string.app_name));
 
-        TextView title = text(30, true);
-        title.setTextColor(TEXT);
-        title.setText(R.string.app_name);
-        page.addView(title);
+        heading(Row.APPS.label);
+        apps = add(new Line(getString(R.string.open_apps)));
+        apps.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Row.APPS.turn(SettingsActivity.this, !Row.APPS.isOn(SettingsActivity.this));
+                showApps();
+            }
+        });
+        commands = add(new Line(getString(R.string.commands)));
+        commands.detail.setText(R.string.commands_detail);
+        commands.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(SettingsActivity.this, CommandsActivity.class));
+            }
+        });
 
         heading(R.string.results);
         noRows = note(R.string.no_rows);
@@ -186,6 +116,14 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         });
 
         heading(R.string.general);
+        dictation = add(new Line(getString(R.string.dictation)));
+        dictation.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                DictationService.turn(SettingsActivity.this, !DictationService.isOn(SettingsActivity.this));
+                showDictation();
+            }
+        });
         wake = add(new Line(getString(R.string.wake)));
         wake.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -224,6 +162,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
     @Override
     protected void onStart() {
         super.onStart();
+        showApps();
         // An app may have been installed or removed since.
         boolean any = false;
         for (int i = 0; i < rows.length; i++) {
@@ -241,6 +180,7 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         video.setVisibility(videos.getVisibility());
         videoApp.setVisibility(VideoRow.hasBoth(this) ? View.VISIBLE : View.GONE);
         showVideo();
+        showDictation();
         focusLine();
         WakeWordService.listen(wakeChanged);
         // It starts with the Cube; this is for when Android or something else has ended it.
@@ -257,12 +197,11 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         super.onStop();
     }
 
-    /** The first line, unless one that is still there has the focus. */
-    private void focusLine() {
-        if (getCurrentFocus() instanceof Line) return;
-        for (int i = 0; i < page.getChildCount(); i++) {
-            if (page.getChildAt(i) instanceof Line && page.getChildAt(i).requestFocus()) return;
-        }
+    private void showApps() {
+        showRow(Row.APPS, apps);
+        commands.setVisibility(Row.APPS.isOn(this) ? View.VISIBLE : View.GONE);
+        int count = Commands.all(this).size();
+        commands.show(null, count == 0 ? "›" : count + " ›");
     }
 
     private void showRow(Row row, Line line) {
@@ -285,6 +224,12 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         video.detail.setText(Row.VIDEO.detail(this));
         video.show(Row.VIDEO.isOn(this), Row.VIDEO.value(this));
         videoApp.show(null, Row.VIDEO.app(this));
+    }
+
+    private void showDictation() {
+        boolean on = DictationService.isOn(this);
+        dictation.detail.setText(on ? R.string.dictation_on : R.string.dictation_off);
+        dictation.show(on, getString(on ? R.string.on : R.string.off));
     }
 
     private void showWake() {
@@ -331,42 +276,5 @@ public final class SettingsActivity extends Activity implements Sound.Listener {
         soundOn = on;
         sound.detail.setText(on == null ? R.string.sound_failed : R.string.sound_detail);
         sound.show(on, on == null ? "?" : getString(on ? R.string.on : R.string.off));
-    }
-
-    private Line add(Line line) {
-        LinearLayout.LayoutParams at = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        at.topMargin = dp(8);
-        page.addView(line, at);
-        return line;
-    }
-
-    private View note(int words) {
-        TextView t = text(14, false);
-        t.setTextColor(DIM);
-        t.setText(words);
-        t.setPadding(dp(20), dp(8), dp(20), 0);
-        page.addView(t);
-        return t;
-    }
-
-    private View heading(int words) {
-        TextView t = text(16, true);
-        t.setTextColor(ON);
-        t.setText(words);
-        t.setPadding(dp(20), dp(20), 0, 0);
-        page.addView(t);
-        return t;
-    }
-
-    private TextView text(int size, boolean bold) {
-        TextView t = new TextView(this);
-        t.setTextSize(size);
-        if (bold) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        return t;
-    }
-
-    private int dp(int size) {
-        return Math.round(size * getResources().getDisplayMetrics().density);
     }
 }

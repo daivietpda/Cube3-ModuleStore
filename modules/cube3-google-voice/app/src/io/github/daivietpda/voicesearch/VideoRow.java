@@ -39,7 +39,7 @@ final class VideoRow extends Row {
     }
 
     /** The app that opens, or null when there is none. */
-    private static String pkg(Context context) {
+    static String pkg(Context context) {
         boolean amazon = installed(context, AMAZON) != null;
         boolean google = installed(context, GOOGLE) != null;
         if (amazon && google) return GOOGLE.equals(prefs(context).getString("video_app", "")) ? GOOGLE : AMAZON;

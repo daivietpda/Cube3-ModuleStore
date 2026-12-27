@@ -4,7 +4,10 @@
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Only for "OK Google". The module grants the microphone when that is switched on. -->
+    <!--
+        For "OK Google" and for the keyboard, where Google itself records but asks for this. The
+        module grants it when one of them needs it.
+    -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -33,6 +36,14 @@
         <!-- Learns how the user says "OK Google"; opened from the settings. -->
         <activity
             android:name=".TeachActivity"
+            android:exported="false" />
+
+        <!-- The user's own commands for opening apps; opened from the settings. -->
+        <activity
+            android:name=".CommandsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CommandActivity"
             android:exported="false" />
 
         <!-- Google opens every card through one of the rows below, which all lead here. -->
@@ -139,6 +150,22 @@
                 android:resource="@xml/row_mytv" />
         </activity-alias>
 
+        <!-- Opens any app by its name or by a command of the user's own. -->
+        <activity-alias
+            android:name=".row.Apps"
+            android:exported="true"
+            android:icon="@drawable/row_apps"
+            android:label="@string/row_apps"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_apps" />
+        </activity-alias>
+
         <!-- Plays on YouTube what was asked for, and never shows a row. -->
         <activity-alias
             android:name=".row.Video"
@@ -158,6 +185,10 @@
         <service
             android:name=".WakeWordService"
             android:exported="false" />
+        <!-- The Fire TV keyboard takes dictation through this; the settings switch it off. -->
+        <service
+            android:name=".DictationService"
+            android:exported="true" />
         <receiver
             android:name=".StartReceiver"
             android:exported="false">

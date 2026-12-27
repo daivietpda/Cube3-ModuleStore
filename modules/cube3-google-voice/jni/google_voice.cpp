@@ -13,6 +13,8 @@
 // the user has finished, because the room and the TV never fall silent. If Google still
 // waits, the sound ends as if Katniss had stopped the recording. The Voice Search app is told
 // while Katniss records, so that it does not listen for "OK Google" meanwhile.
+//
+// In the Fire TV keyboard this library only starts a class of the Voice Search app, see keyboard.h.
 #include <android/log.h>
 #include <fcntl.h>
 #include <jni.h>
@@ -25,6 +27,7 @@
 #include <unistd.h>
 
 #include "amplifier.h"
+#include "keyboard.h"
 #include "quiet_gate.h"
 #include "zygisk.hpp"
 
@@ -341,6 +344,7 @@ public:
             size_t n = sizeof(kPackage) - 1;
             target = !strncmp(name, kPackage, n) && (name[n] == '\0' || name[n] == ':');
             main_process = target && name[n] == '\0';
+            in_keyboard = !strcmp(name, keyboard::kPackage);
             env->ReleaseStringUTFChars(args->nice_name, name);
         }
         // mic.conf: "remote" (default) listens to the remote while its button is held
@@ -351,7 +355,7 @@ public:
             silence_fd = open_file("silence.wav");
             if (silence_fd >= 0) api->exemptFd(silence_fd);
         }
-        if (!target) api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
+        if (!target && !in_keyboard) api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
     }
 
     void preServerSpecialize(zygisk::ServerSpecializeArgs *) override {
@@ -359,6 +363,7 @@ public:
     }
 
     void postAppSpecialize(const zygisk::AppSpecializeArgs *) override {
+        if (in_keyboard && !keyboard::start(env)) api->setOption(zygisk::Option::DLCLOSE_MODULE_LIBRARY);
         if (!target) return;
         JNINativeMethod m[] = {{"native_start", "(II)I", (void *) hooked_start},
                                {"native_read_in_byte_array", "([BIIZ)I", (void *) hooked_read},
@@ -412,6 +417,7 @@ private:
     JNIEnv *env = nullptr;
     bool target = false;
     bool main_process = false;
+    bool in_keyboard = false;
 };
 
 REGISTER_ZYGISK_MODULE(GoogleVoice)

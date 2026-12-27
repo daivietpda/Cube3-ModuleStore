@@ -18,6 +18,8 @@ abstract class Row {
     };
     /** Not in the list above, as it opens YouTube and never shows a row. */
     static final VideoRow VIDEO = new VideoRow();
+    /** Not in the list either, as it is for every app. */
+    static final AppRow APPS = new AppRow();
 
     static final String[] COLUMNS = {
         "_id",
@@ -70,7 +72,7 @@ abstract class Row {
         }
     }
 
-    private ComponentName component(Context context) {
+    final ComponentName component(Context context) {
         return new ComponentName(context.getPackageName(), Row.class.getPackage().getName() + ".row." + alias);
     }
 
@@ -88,13 +90,13 @@ abstract class Row {
 
     static Row byPath(String path) {
         for (Row row : ALL) if (row.path.equals(path)) return row;
-        return VIDEO.path.equals(path) ? VIDEO : null;
+        return VIDEO.path.equals(path) ? VIDEO : APPS.path.equals(path) ? APPS : null;
     }
 
     /** The row whose alias Google opened. */
     static Row byComponent(Context context, ComponentName component) {
         for (Row row : ALL) if (row.component(context).equals(component)) return row;
-        return null;
+        return APPS.component(context).equals(component) ? APPS : null;
     }
 
     /** A search in the app itself. */

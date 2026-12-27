@@ -8,7 +8,9 @@ A Magisk module for the Fire TV Cube 3rd gen (`gazelle`) that makes the remote's
 - Saying "Alexa" to the Cube still calls Alexa.
 - **Films open in Nuvio and Netflix:** next to the YouTube row, the results have a row of films for each of these apps that is on the Cube. See [Rows for apps](#rows-for-apps).
 - **TV channels open in TiviMate, FPT Play, TV360 and MyTV:** say "VTV1" and choose where to watch it, or have the channel open at once. See [TV channels](#tv-channels).
+- **Apps open by voice:** say "mở Netflix" or "open Spotify", or make a command of your own. See [Opening apps](#opening-apps).
 - **Songs and videos play on YouTube:** say "mở bài diễm xưa", "mở video ..." or "play the song ...". See [YouTube](#youtube).
+- **Speak instead of typing:** while the Fire TV keyboard is open, the button takes dictation. See [Dictation](#dictation).
 - **Settings on the TV:** the module's Action opens a screen that turns each row, opening channels and videos at once, "OK Google" and the opening sound on or off.
 
 Google Play Services is not needed.
@@ -37,14 +39,16 @@ Updates reuse the copy inside the installed module, so the downloaded APK is onl
 
 Run the module's **Action** in the Cube3 Module Store or Magisk. It opens the Voice Search app ("Tìm kiếm giọng nói" when the Cube is in Vietnamese) on the TV. Changes work at once, without a restart. The app needs no root permission. Amazon's home screen does not list it, because it is a system app; other launchers may.
 
+- **Apps:** opening apps by voice on or off (on after install), and your own commands, see [Opening apps](#opening-apps).
 - **Show results from:** one switch for each app that is on the Cube, see below. An app you install later shows up by itself, and one that is not there is not listed. *Other apps* opens Google's own list for apps that bring a search of their own, such as Spotify. The YouTube row comes from Google's servers and cannot be turned off.
 - **Open the channel at once:** off after install. Each press moves on to the next of TiviMate, FPT Play, TV360 and MyTV that is on the Cube and has its row on, then back to off. See [TV channels](#tv-channels).
 - **Songs and videos:** play at once (after install), search in YouTube, or off; and in which YouTube app, when both are on the Cube. Only listed with a YouTube app. See [YouTube](#youtube).
+- **Dictate into the keyboard:** on after install. When it is off, the button opens Google even while the keyboard is open. See [Dictation](#dictation).
 - **Say "OK Google":** off after install. When it is on, two more lines set the sensitivity and teach it your voice. See [OK Google](#ok-google).
 - **Sound when Google opens:** on after install. From a shell: `sh /data/adb/modules/cube3_google_voice/action.sh on` (or `off`, `status`).
 - **Microphone:** not in the app. `mic.conf` in the module folder (`/data/adb/modules/cube3_google_voice`) holds `remote` (default, as described above) or `cube`, which always listens through the Cube and has not been tested. It is read when Google Voice Search starts.
 
-*Tiếng Việt:* Chạy **Action** của module (trong Cube3 Module Store hoặc Magisk) để mở trang cài đặt trên TV: bật tắt hàng kết quả của từng app đã cài (app chưa cài thì không hiện ra, cài xong tự có), chọn app để mở luôn kênh TV, bật tắt gọi "OK Google", chỉnh độ nhạy và dạy giọng cho nó, và bật tắt tiếng "bing" khi mở Google. Có tác dụng ngay, không cần khởi động lại. Hàng YouTube do Google đưa ra nên không tắt được.
+*Tiếng Việt:* Chạy **Action** của module (trong Cube3 Module Store hoặc Magisk) để mở trang cài đặt trên TV: bật tắt hàng kết quả của từng app đã cài (app chưa cài thì không hiện ra, cài xong tự có), chọn app để mở luôn kênh TV, bật tắt gọi "OK Google", chỉnh độ nhạy và dạy giọng cho nó, bật tắt nói thay vì gõ bàn phím, và bật tắt tiếng "bing" khi mở Google. Có tác dụng ngay, không cần khởi động lại. Hàng YouTube do Google đưa ra nên không tắt được.
 
 An update keeps all settings.
 
@@ -105,6 +109,26 @@ An account or a plan that the app asks for is still needed.
 
 *Tiếng Việt:* Nói tên kênh như "VTV1", "VTV ba", "kênh Discovery": TiviMate, FPT Play, TV360 và MyTV có trên Cube được thêm một hàng kênh. Trong cài đặt, mục **Mở luôn kênh** cho chọn một app; từ đó nói "VTV1" là kênh mở ngay, không phải chọn. Muốn mở ở app khác thì nói thêm "trên TV360", "trên FPT Play"... TiviMate không cho app khác mở kênh nên module phải khởi động lại nó rồi bấm số kênh, mất khoảng 6 giây. MyTV (bản `vn.mytvnet.b2cott`) chỉ phát trên mạng VNPT. Bản cũ như 3.17.1 không mở kênh theo cách này được, module sẽ báo ngay để bạn cập nhật MyTV. Nếu bạn đã đổi số kênh trong cài đặt MyTV thì sẽ mở nhầm kênh. Tài khoản và gói cước của từng app vẫn cần như bình thường.
 
+## Opening apps
+
+Say "mở" or "open" and the name of an app, and it opens without choosing from the results: "mở Netflix", "vào FPT Play", "open Spotify". This works for every app that has an icon, also for those you installed yourself. A name alone ("Netflix") shows the app as a card, and so does a name that fits several apps.
+
+**Your own commands** open an app with words you choose, such as "xem đá bóng" for FPT Play. In the settings, choose *Your own commands*, *Add a command* and the app. Then hold the voice button and say the command, or type it, and choose *Save*. Said that way, the command is stored just as Google writes it. Accents, capitals and a "mở" in front make no difference, but the other words must be the same.
+
+When the same words could mean several things, a command of your own comes first, then a TV channel (with opening channels at once on), then the name of an app. The commands stay on the Cube.
+
+*Tiếng Việt:* Nói "mở" và tên app, như "mở Netflix", là app mở ngay. Muốn tự đặt câu nói: vào **Lệnh riêng** → **Thêm lệnh**, chọn app, giữ nút giọng nói và nói lệnh (hoặc gõ), rồi chọn **Lưu**. Từ đó nói đúng câu này là app mở.
+
+## Dictation
+
+While the Fire TV keyboard is open, hold the voice button, say the text and let go: Google writes it into the field. A tap works too and listens through the Cube. Fire OS has this with Alexa, but only in some of Alexa's languages; here it works in every language that Google Voice Search knows, and in the one it is set to.
+
+- What you say replaces the text in the field, as with Alexa. It does not add to it.
+- Fields for passwords, e-mail addresses and numbers take no dictation. There, the button opens Google as usual.
+- It works wherever Amazon's own keyboard appears. YouTube, Netflix and some other apps draw a keyboard of their own, and there the button opens Google.
+
+*Tiếng Việt:* Khi bàn phím Fire TV đang mở, giữ nút giọng nói, nói chữ cần nhập rồi thả ra, Google sẽ điền vào ô. Lời nói thay cho chữ đang có trong ô. Ô mật khẩu, e-mail và số thì không dùng được. YouTube, Netflix và vài app khác có bàn phím riêng, ở đó nút vẫn mở Google.
+
 ## YouTube
 
 Ask for a song or a video and YouTube plays it, without choosing from the results:
@@ -127,9 +151,10 @@ The settings have two choices:
 
 - **Permission.** At every boot Fire OS takes the microphone permission away from apps that are not system apps. The module adds the app as a system app and grants the permission.
 - **Button.** `jni/voicekey.cpp` watches the button and opens Google Voice Search as it goes down, ending the screensaver first. It sets `debug.ignore.search_intent`, which makes Fire OS skip Alexa for that button. When it is not running, the button belongs to Alexa again.
-- **Microphone.** Fire OS connects the app to the remote, which only sends sound while the button is held. `jni/google_voice.cpp` is a Zygisk library, loaded into Google Voice Search only. It adds silence once the remote stops sending, so Google knows you have finished, and switches to the Cube's microphones when the button is not held. Google often starts recording before a tap is over; the running recording then moves over as soon as the button is up.
+- **Microphone.** Fire OS connects the app to the remote, which only sends sound while the button is held. `jni/google_voice.cpp` is a Zygisk library, loaded into Google Voice Search and, for dictation, into the Fire TV keyboard. It adds silence once the remote stops sending, so Google knows you have finished, and switches to the Cube's microphones when the button is not held. Google often starts recording before a tap is over; the running recording then moves over as soon as the button is up.
 - **End of talking.** Google shows results once it notices that you have finished. The remote falls silent when the button is released, but the Cube's microphones are quiet and a room with a TV never is silent, and Google then waited up to 16 seconds. So `jni/google_voice.cpp` does three things to the sound of the Cube's microphones: it makes it 10 times louder (`amplifier.h`), hands Google plain silence once the user has been quiet for 0.6 seconds, judged by the room and by the user's own voice (`quiet_gate.h`), and after 1.2 seconds ends the sound, which is what Google Voice Search gets when it stops a recording itself. So do not pause for longer than a second within a sentence. To try other values until the next restart, as root: `setprop debug.cube3gv.gain 10` and `setprop debug.cube3gv.end 1200`.
 - **OK Google.** Google took the wake word out of version 2.2's code, but its library and model are still in the APK. The Voice Search app reads both from your copy, checks that they are the known ones and runs them in a service (`WakeWordService.java`); nothing of Google's is in this repository. The model expects the words as fast as an American says them; said slowly and clearly they score almost nothing. So `WakeWord.java` lets it hear the sound at several speeds, from as it is to 1.3 times as fast (1.4 for a taught voice), and at several levels. Vietnamese talk scores as much as a call now and then, but inside a sentence. So `Utterance.java` finds words with a pause before and after them, and only for those whose score peaks at their end, where "Google" is, a low score will do. `Hearing.java` holds the thresholds and learns a voice. It records as `UNPROCESSED`: Android 9 sends all recordings of one kind to the same microphone, so with Google's own kind the button could no longer use the remote.
+- **Dictation.** The Fire TV keyboard can already listen, show that it does and write the text, but it asks Alexa, and only in some languages. `jni/keyboard.h` loads one class of the Voice Search app into the keyboard (`KeyboardVoice.java`), which gives it `DictationService.java` in Alexa's place. That service passes the work on to the recognition service of Google Voice Search. While the keyboard is open, `voicekey` tells it about the button instead of opening Google. Nothing of the keyboard is changed on the disk, and a keyboard without the expected parts is left alone. An update of the app also takes over in the keyboard at once.
 - **Opening sound.** When it is off, the same library hands the app `silence.wav` in place of its own `voice_open.wav`. The APK is not changed, and the app's other sounds stay.
 - **Rows for apps.** Google Voice Search asks everything that has registered with Android's search, and none of these apps has. `app/` is the Voice Search app: it registers one search per row, answers with films or channels and passes the chosen one on to its app. Netflix numbers come from Wikidata; `app/assets/netflix.csv` is the first copy.
 - **One version for every country.** What you see goes by the apps on the Cube, not by the country: a row whose app is missing answers nothing, asks no server and is not in the settings.

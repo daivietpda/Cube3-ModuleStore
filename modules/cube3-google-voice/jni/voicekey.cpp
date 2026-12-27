@@ -5,6 +5,8 @@
 // debug.ignore.search_intent set it no longer calls Alexa. That property lasts
 // until reboot, so without this program the button is the Alexa button again.
 //
+// While the Fire TV keyboard is open, the button is for dictation instead of Google.
+//
 // "voicekey open" only opens Google Voice Search, for "OK Google" (see settings.sh).
 #include <android/log.h>
 #include <dirent.h>
@@ -13,12 +15,16 @@
 #include <linux/input.h>
 #include <poll.h>
 #include <signal.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/inotify.h>
 #include <sys/ioctl.h>
+#include <sys/socket.h>
 #include <sys/system_properties.h>
+#include <sys/time.h>
+#include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -69,6 +75,25 @@ static bool screensaver_on() {
     _exit(127);
 }
 
+// Tells KeyboardVoice, which the Zygisk half has started in the Fire TV keyboard: 'd' is down and
+// 'u' is up. True when the keyboard listens now, so that Google is not to open.
+static bool tell_keyboard(char what) {
+    static constexpr char kSocket[] = "cube3_google_voice_keyboard";
+    int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    if (fd < 0) return false;
+    timeval wait = {0, 600000};
+    setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &wait, sizeof(wait));
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &wait, sizeof(wait));
+    sockaddr_un to = {};
+    to.sun_family = AF_UNIX;
+    memcpy(to.sun_path + 1, kSocket, sizeof(kSocket) - 1);  // an abstract name starts with a 0
+    char answer = 0;
+    if (!connect(fd, (sockaddr *) &to, offsetof(sockaddr_un, sun_path) + sizeof(kSocket)) &&
+        send(fd, &what, 1, MSG_NOSIGNAL) == 1 && what == 'd' && recv(fd, &answer, 1, 0) != 1) answer = 0;
+    close(fd);
+    return answer == 'y';
+}
+
 // A tap listens through the Cube, which hears nothing while its microphones are switched off.
 [[noreturn]] static void explain_mute() {
     signal(SIGCHLD, SIG_DFL);
@@ -82,13 +107,20 @@ static void on_key(int value) {
     if (value == 1) {
         down_at = now_ms();
         publish('d');
-        if (!fork()) open_google();
+        if (!fork()) {
+            if (tell_keyboard('d')) _exit(0);
+            open_google();
+        }
     } else if (value == 0 && down_at) {
         long long held = now_ms() - down_at;
         down_at = 0;
         publish(held < kTapMs ? 't' : 'h');
         LOG("voice button held %lld ms", held);
-        if (held < kTapMs && !fork()) explain_mute();
+        if (!fork()) {
+            if (held < kTapMs) explain_mute();
+            tell_keyboard('u');
+            _exit(0);
+        }
     }
 }
 
