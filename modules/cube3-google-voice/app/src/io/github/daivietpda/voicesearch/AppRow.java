@@ -1,6 +1,7 @@
 package io.github.daivietpda.voicesearch;
 
 import android.content.Context;
+import android.content.Intent;
 import android.database.MatrixCursor;
 import android.net.Uri;
 import android.util.Log;
@@ -26,9 +27,9 @@ final class AppRow extends Row {
         return context.getString(isOn(context) ? R.string.apps_on : R.string.apps_off);
     }
 
-    /** The app that a command of the user's own opens, or null. */
-    AppList.App commanded(Context context, String said) {
-        return isOn(context) ? Commands.app(context, said) : null;
+    /** What a command of the user's own opens, or null. */
+    String commanded(Context context, String said) {
+        return isOn(context) ? Commands.target(context, said) : null;
     }
 
     /** The one app that was asked for by its name, or null. */
@@ -47,17 +48,19 @@ final class AppRow extends Row {
 
     @Override
     void find(Context context, String said, int limit, MatrixCursor cards) {
-        AppList.App app = commanded(context, said);
-        if (app == null) app = named(context, said);
-        if (app != null) {
+        String target = commanded(context, said);
+        AppList.App app = target == null ? named(context, said) : null;
+        if (app != null) target = app.pkg;
+        if (target != null) {
             if (Direct.again(said)) return;
-            Log.i(ResultsProvider.TAG, app.pkg + (AppList.start(context, app.pkg) ? " opened" : " did not open"));
+            Log.i(ResultsProvider.TAG, target + (AppList.start(context, target) ? " opened" : " did not open"));
             return;
         }
         String name = AppNames.opened(said);
         for (int fit = AppNames.SAME; fit >= AppNames.SIMILAR; fit--) {
             for (AppList.App other : AppList.all(context)) {
-                if (cards.getCount() < limit && AppNames.fit(other.name, name.isEmpty() ? said : name) == fit) {
+                if (cards.getCount() < limit && AppNames.fit(other.name, name.isEmpty() ? said : name) == fit
+                        && AppList.isFree(context, other.pkg)) {
                     addCard(cards, other.name, context.getString(R.string.app), AppList.picture(context, other),
                             "app://open/" + other.pkg);
                 }
@@ -68,6 +71,8 @@ final class AppRow extends Row {
     @Override
     boolean open(Context context, Uri link) {
         String pkg = link.getLastPathSegment();
-        return "app".equals(link.getScheme()) && pkg != null && AppList.start(context, pkg);
+        // Any app can send such a link, so nothing is opened with the module's help here.
+        Intent screen = "app".equals(link.getScheme()) && pkg != null ? AppList.main(context, pkg) : null;
+        return screen != null && start(context, screen);
     }
 }

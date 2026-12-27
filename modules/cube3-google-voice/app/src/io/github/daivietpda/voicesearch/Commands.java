@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** The user's own words for opening an app, as "xem đá bóng" for FPT Play: words to package. */
+/** The user's own words for opening an app, as "xem đá bóng" for FPT Play: words to target, see {@link AppList#start}. */
 final class Commands {
     private Commands() {}
 
@@ -21,15 +21,16 @@ final class Commands {
         return commands;
     }
 
-    /** The app that the words open, or null. */
-    static AppList.App app(Context context, String said) {
+    /** What the words open, or null, also when its app is gone. */
+    static String target(Context context, String said) {
         Map<String, String> commands = all(context);
         String command = AppNames.command(commands, said);
-        return command == null ? null : AppList.of(context, commands.get(command));
+        String target = command == null ? null : commands.get(command);
+        return target == null || Row.installed(context, AppList.pkg(target)) == null ? null : target;
     }
 
-    static void put(Context context, String words, String pkg) {
-        prefs(context).edit().putString(words, pkg).apply();
+    static void put(Context context, String words, String target) {
+        prefs(context).edit().putString(words, target).apply();
     }
 
     static void remove(Context context, String words) {

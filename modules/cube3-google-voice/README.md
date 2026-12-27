@@ -117,9 +117,11 @@ Say "mở" or "open" and the name of an app, and it opens without choosing from 
 
 **Your own commands** open an app with words you choose, such as "xem đá bóng" for FPT Play. In the settings, choose *Your own commands*, *Add a command* and the app. Then hold the voice button and say the command, or type it, and choose *Save*. Said that way, the command is stored just as Google writes it. Accents, capitals and a "mở" in front make no difference, but the other words must be the same.
 
+A command can also open **a part of Fire OS** that has no icon on the home screen, or **one screen of an app**, such as a page of the settings. For the first, choose *System apps without an icon* at the top of the list of apps, then the app and its screen. For the second, choose the app and then *Screen to open*. Many screens only work when their own app opens them, so *Try it out* before you save. Screens that Android lets no other app open are opened by the module as root, and only for a command, for the app's name said after "open", or for *Try it out*.
+
 When the same words could mean several things, a command of your own comes first, then a TV channel (with opening channels at once on), then the name of an app. The commands stay on the Cube.
 
-*Tiếng Việt:* Nói "mở" và tên app, như "mở Netflix", là app mở ngay. Muốn tự đặt câu nói: vào **Lệnh riêng** → **Thêm lệnh**, chọn app, giữ nút giọng nói và nói lệnh (hoặc gõ), rồi chọn **Lưu**. Từ đó nói đúng câu này là app mở.
+*Tiếng Việt:* Nói "mở" và tên app, như "mở Netflix", là app mở ngay. Muốn tự đặt câu nói: vào **Lệnh riêng** → **Thêm lệnh**, chọn app, giữ nút giọng nói và nói lệnh (hoặc gõ), rồi chọn **Lưu**. Từ đó nói đúng câu này là app mở. Muốn mở phần hệ thống không có biểu tượng thì chọn **App hệ thống không có biểu tượng** ở đầu danh sách app; muốn mở thẳng một màn hình của app thì chọn **Màn hình sẽ mở**. Không phải màn hình nào cũng mở riêng được, nên hãy bấm **Mở thử** trước khi lưu.
 
 ## Dictation
 

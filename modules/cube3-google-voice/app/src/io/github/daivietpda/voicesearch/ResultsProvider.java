@@ -23,10 +23,20 @@ public final class ResultsProvider extends ContentProvider {
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
         MatrixCursor cards = new MatrixCursor(Row.COLUMNS);
+        try {
+            if (WakeWordService.GOOGLE.equals(getCallingPackage()) || isRoot()) find(uri, cards);
+        } catch (RuntimeException e) {
+            // Google never again asks an app that lets an error out, see unblock.sh.
+            Log.e(TAG, "No answer", e);
+        }
+        return cards;
+    }
+
+    private void find(Uri uri, MatrixCursor cards) {
         List<String> path = uri.getPathSegments();
-        if (path.size() != 3 || !SearchManager.SUGGEST_URI_PATH_QUERY.equals(path.get(1))) return cards;
+        if (path.size() != 3 || !SearchManager.SUGGEST_URI_PATH_QUERY.equals(path.get(1))) return;
         Row row = Row.byPath(path.get(0));
-        if (row == null || !row.isOn(getContext())) return cards;
+        if (row == null || !row.isOn(getContext())) return;
 
         int limit = 10;
         try {
@@ -34,14 +44,18 @@ public final class ResultsProvider extends ContentProvider {
         } catch (NumberFormatException e) {
             // Google always sends one; keep the default for others.
         }
-        if (Lesson.takes(getContext(), path.get(2))) return cards;
+        if (Lesson.takes(getContext(), path.get(2))) return;
         // What opens something at once is for no other row, and everything else is not for YouTube.
         Row only = only(path.get(2));
-        if (only != null ? row != only : row == Row.VIDEO) return cards;
+        if (only != null ? row != only : row == Row.VIDEO) return;
         Log.i(TAG, row.path + " asked");
         row.find(getContext(), path.get(2), limit, cards);
         Log.i(TAG, row.path + " answers with " + cards.getCount());
-        return cards;
+    }
+
+    private static boolean isRoot() {
+        int uid = Binder.getCallingUid();
+        return uid == Process.ROOT_UID || uid == Process.SHELL_UID;
     }
 
     /** The row that alone answers these words, because they open an app or a video, or null. */
@@ -65,8 +79,7 @@ public final class ResultsProvider extends ContentProvider {
             if ("on".equals(arg)) Lesson.listens();
             return null;
         }
-        int uid = Binder.getCallingUid();
-        if (uid != Process.ROOT_UID && uid != Process.SHELL_UID) throw new SecurityException("root only");
+        if (!isRoot()) throw new SecurityException("root only");
         if ("sound".equals(method)) Sound.report(arg);
         if ("missed".equals(method)) {
             Module.tell(getContext(), getContext().getString(R.string.missed, arg == null ? "TiviMate" : arg));

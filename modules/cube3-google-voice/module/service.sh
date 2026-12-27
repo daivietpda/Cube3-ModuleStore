@@ -16,6 +16,8 @@ until pm path $PKG >/dev/null 2>&1 && pm grant $PKG android.permission.RECORD_AU
   sleep 5
 done
 
+sh "$MODDIR/unblock.sh"
+
 # Listen to the settings app. Its folder is there from the first boot with the module.
 (
   APPDIR=/data/user/0/io.github.daivietpda.voicesearch

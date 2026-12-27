@@ -8,6 +8,7 @@ now=$(cat "$CONF" 2>/dev/null)
 
 case "$1" in
   '')
+    sh "${0%/*}/unblock.sh"
     if am start --user 0 -n $APP 2>&1 | grep -q Error; then
       echo "The settings app is missing. Restart the Cube."
       echo "Không thấy app cài đặt. Hãy khởi động lại Cube."

@@ -46,20 +46,26 @@ final class Module {
         return true;
     }
 
-    /** Opens tv360://film/123, when the kind is one of these. */
-    static boolean open(final Context context, String app, Uri link, String... kinds) {
-        List<String> path = link.getPathSegments();
-        if (!app.equals(link.getScheme()) || !Arrays.asList(kinds).contains(link.getHost())
-                || path.size() != 1 || !path.get(0).matches("\\d{1,9}")) return false;
-        if (!ask(context, "open", app + " " + link.getHost() + " " + path.get(0))) return false;
-        final File asked = new File(context.getDataDir(), "open");
+    /** Asks, and tells the user with these words when the module has not done it in time. */
+    static boolean askOrTell(final Context context, String file, String wish, final int words, int time) {
+        if (!ask(context, file, wish)) return false;
+        final File asked = new File(context.getDataDir(), file);
         MAIN.postDelayed(new Runnable() {
             @Override
             public void run() {
-                if (asked.exists()) tell(context, context.getString(R.string.sound_failed));
+                if (asked.exists()) tell(context, context.getString(words));
             }
-        }, ANSWER_MS);
+        }, time);
         return true;
+    }
+
+    /** Opens tv360://film/123, when the kind is one of these. */
+    static boolean open(Context context, String app, Uri link, String... kinds) {
+        List<String> path = link.getPathSegments();
+        if (!app.equals(link.getScheme()) || !Arrays.asList(kinds).contains(link.getHost())
+                || path.size() != 1 || !path.get(0).matches("\\d{1,9}")) return false;
+        return askOrTell(context, "open", app + " " + link.getHost() + " " + path.get(0),
+                R.string.sound_failed, ANSWER_MS);
     }
 
     static void tell(final Context context, final String words) {

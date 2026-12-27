@@ -43,6 +43,9 @@
             android:name=".CommandsActivity"
             android:exported="false" />
         <activity
+            android:name=".PickActivity"
+            android:exported="false" />
+        <activity
             android:name=".CommandActivity"
             android:exported="false" />
 

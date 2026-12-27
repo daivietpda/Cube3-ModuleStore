@@ -34,6 +34,12 @@ case "$3" in
         io.github.daivietpda.voicesearch.MicPermission "$2" "$3" >/dev/null 2>&1 ;;
     esac
     rm -f "$1/microphone" ;;
+  screen)
+    # A screen that Android lets no other app open: "com.amazon.whasettings/com.amazon.whasettings.MainActivity".
+    # The file stays when that fails, and then the app tells the user.
+    screen=$(head -c 400 "$2/screen")
+    case "$screen" in -*|*[!A-Za-z0-9_.\$/]*|*/*/*) exit 0 ;; ?*/?*) ;; *) exit 0 ;; esac
+    am start --user 0 -a android.intent.action.MAIN -n "$screen" 2>&1 | grep -Eq "Error|Exception" || rm -f "$2/screen" ;;
   open)
     set -f
     set -- "$2" $(head -c 40 "$2/open")
