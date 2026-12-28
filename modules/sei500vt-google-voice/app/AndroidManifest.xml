@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.daivietpda.voicesearch">
+
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:allowBackup="false"
+        android:banner="@drawable/banner"
+        android:icon="@drawable/icon"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <!-- The module's action opens this. -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- The user's own commands for opening apps; opened from the settings. -->
+        <activity
+            android:name=".CommandsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".PickActivity"
+            android:exported="false" />
+        <activity
+            android:name=".CommandActivity"
+            android:exported="false" />
+
+        <!-- Google opens every card through one of the rows below, which all lead here. -->
+        <activity
+            android:name=".OpenActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- Its own task, so that a new search comes back to it from Google or YouTube. -->
+        <activity
+            android:name=".KaraokeActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="io.github.daivietpda.voicesearch.karaoke" />
+
+        <!--
+            One alias is one row of results: its label is the row's title, and turning a row off
+            disables its alias. A new app needs an alias here, its xml/row_*.xml and a class in
+            Row.ALL.
+        -->
+        <activity-alias
+            android:name=".row.Nuvio"
+            android:exported="true"
+            android:icon="@drawable/row_nuvio"
+            android:label="@string/row_nuvio"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_nuvio" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".row.Netflix"
+            android:exported="true"
+            android:icon="@drawable/row_netflix"
+            android:label="@string/row_netflix"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_netflix" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".row.TiviMate"
+            android:exported="true"
+            android:icon="@drawable/row_tivimate"
+            android:label="@string/row_tivimate"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_tivimate" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".row.FptPlay"
+            android:exported="true"
+            android:icon="@drawable/row_fptplay"
+            android:label="@string/row_fptplay"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_fptplay" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".row.Tv360"
+            android:exported="true"
+            android:icon="@drawable/row_tv360"
+            android:label="@string/row_tv360"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_tv360" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".row.MyTv"
+            android:exported="true"
+            android:icon="@drawable/row_mytv"
+            android:label="@string/row_mytv"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_mytv" />
+        </activity-alias>
+
+        <!-- Opens any app by its name or by a command of the user's own. -->
+        <activity-alias
+            android:name=".row.Apps"
+            android:exported="true"
+            android:icon="@drawable/row_apps"
+            android:label="@string/row_apps"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_apps" />
+        </activity-alias>
+
+        <!-- Plays on YouTube what was asked for, and never shows a row. -->
+        <activity-alias
+            android:name=".row.Video"
+            android:exported="true"
+            android:icon="@drawable/row_video"
+            android:label="@string/row_video"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_video" />
+        </activity-alias>
+
+        <!-- Shows karaoke videos on a page of its own, and never a row. -->
+        <activity-alias
+            android:name=".row.Karaoke"
+            android:exported="true"
+            android:icon="@drawable/row_karaoke"
+            android:label="@string/row_karaoke"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_karaoke" />
+        </activity-alias>
+
+        <provider
+            android:name=".ResultsProvider"
+            android:authorities="io.github.daivietpda.voicesearch"
+            android:exported="true" />
+    </application>
+</manifest>

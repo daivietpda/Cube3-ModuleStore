@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<searchable xmlns:android="http://schemas.android.com/apk/res/android"
+    android:hint="@string/row_netflix"
+    android:includeInGlobalSearch="true"
+    android:label="@string/row_netflix"
+    android:searchSuggestAuthority="io.github.daivietpda.voicesearch"
+    android:searchSuggestIntentAction="android.intent.action.VIEW"
+    android:searchSuggestPath="netflix"
+    android:searchSuggestThreshold="1" />

@@ -7,3 +7,7 @@ local.properties
 *.jks
 *.keystore
 captures/
+
+# Signing keys that a module's build.sh makes
+modules/keys/
+*.p12
