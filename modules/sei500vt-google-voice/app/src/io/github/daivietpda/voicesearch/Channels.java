@@ -54,7 +54,7 @@ final class Channels {
     private static final Pattern[] SAME = {
         Pattern.compile("^(?:truyenhinhvinhlong|thvl)"),
         Pattern.compile("^(?:truyenhinh)?quocphong(?:vn|vietnam)?$"),
-        Pattern.compile("^(?:truyenhinh)?conganhandan$|^anninhtv$"),
+        Pattern.compile("^(?:truyenhinh)?congannhandan$|^anninhtv$"),
         Pattern.compile("^hanoitv"),
         Pattern.compile("^channelnewsasia$"),
     };

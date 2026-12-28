@@ -60,7 +60,7 @@ public final class ChannelsTest {
         }
 
         // The repository's lists go to every installed module, see ChannelRow.storeTable.
-        for (String name : new String[] {"fptplay-channels.tsv", "tv360-channels.tsv", "tv360-films.tsv", "mytv-channels.tsv"}) {
+        for (String name : new String[] {"fptplay-channels.tsv", "tv360-channels.tsv", "tv360-films.tsv", "mytv-channels.tsv", "vtvgo-channels.tsv"}) {
             is("", refused(text(name), 80), name);
         }
         String good = "a-1\tVTV1\thttps://x/1.png\t1\nb\tVTV2\t\t0\n";
@@ -101,6 +101,26 @@ public final class ChannelsTest {
             is(c[1], one == null ? "" : one.id, "MyTV " + c[0]);
         }
 
+        List<Channels.Item> vtvgo = asset("vtvgo-channels.tsv");
+        is(true, vtvgo.size() > 100, "VTVgo channels");
+        String[][] vtv = {
+            {"VTV1", "1"}, {"vtv ba", "3"}, {"vtv5", "5"}, {"mở VTV10", "6"}, {"vtv6", "13"}, {"vtv7 trên VTV Go", "27"},
+            {"HTV9", "10068"}, {"THVL1", "10009"}, {"vĩnh long 1", "10009"}, {"hà nội 1", "111"}, {"kênh quốc phòng", "103"},
+            {"antv", "89"}, {"mở kênh công an nhân dân", "89"}, {"mở kênh huế", "127"}, {"mở kênh phú thọ", "229"},
+            {"vtv cab 3", "vtvcab3"}, {"kênh on football", "vtvcab16"}, {"sctv 15", "sctv15"}, {"sctv1", "sctv1"},
+            {"hbo", "live_dzones_hbo"}, {"kênh discovery", "live_dzones_dsc"}, {"mở vov1", "vov1"}, {"vov 5", "vov247"},
+            {"mở vtv go", ""}, {"vtv", ""}, {"huế", ""}, {"ca nhạc", ""}, {"thời sự", ""}, {"hoang mang", ""},
+        };
+        for (String[] c : vtv) {
+            Channels.Item one = Channels.sure(Channels.find(vtvgo, Query.channel(c[0]), 5), Query.channel(c[0]), Query.asksForChannel(c[0]));
+            is(c[1], one == null ? "" : one.id, "VTVgo " + c[0]);
+        }
+        is(true, VtvGoNames.needsAccount("sctv15", false) && VtvGoNames.needsAccount("vtvcab1", false), "VTVgo sign in");
+        is(false, VtvGoNames.needsAccount("1", false) || VtvGoNames.needsAccount("vov1", false), "VTVgo without");
+        for (Channels.Item c : vtvgo) if (VtvGoNames.needsAccount(c.id, false)) is(false, c.free, "VTVgo plan " + c.id);
+        is("Hà Nội 1", VtvGoNames.name("111", "Truyền hình Hà Nội 1"), "a station");
+        is("VTVcab 3 - ON Sports", VtvGoNames.name("vtvcab3", "ON Sports"), "a VTVcab channel");
+
         // Only names that can be nothing else open a channel at once.
         is("", sure(tv360, "huế"), "a town");
         is("Huế", sure(tv360, "mở huế"), "a town's channel");
@@ -122,6 +142,9 @@ public final class ChannelsTest {
         is("tv360", Query.app("bố già trên tv 360"), "TV360");
         is("mytv", Query.app("mở vtv1 trên MyTV"), "MyTV");
         is("mytv", Query.app("vtv1 trên my ti vi"), "MyTV, as Google may write it");
+        is("vtvgo", Query.app("mở vtv1 trên VTV Go"), "VTVgo");
+        is("vtvgo", Query.app("vtv3 trên vtvgo"), "VTVgo in one word");
+        is("", Query.app("mở vtvgo"), "opening VTVgo itself");
         is("", Query.app("mở vtv1 trên tivi"), "a TV is no app");
         is("", Query.app("vtv1"), "no app");
         is("bố già", Query.title("xem phim bố già trên tv360"), "film on TV360");

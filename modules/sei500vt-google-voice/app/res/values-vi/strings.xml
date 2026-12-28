@@ -48,6 +48,7 @@
     <string name="tivimate_detail">Kênh TV trong playlist của bạn</string>
     <string name="fptplay_detail">Kênh TV, và tìm phim trong FPT Play</string>
     <string name="tv360_detail">Kênh TV và phim</string>
+    <string name="vtvgo_detail">Kênh TV và kênh radio</string>
     <string name="mytv_detail">Kênh TV</string>
     <string name="mytv_old">MyTV trên box này quá cũ nên không mở được kênh bằng giọng nói. Hãy cập nhật MyTV.</string>
     <string name="channel">Kênh TV</string>

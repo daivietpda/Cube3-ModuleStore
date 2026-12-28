@@ -4,6 +4,8 @@
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Starts VTVgo anew, see VtvGoRow. -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
@@ -118,6 +120,21 @@
             <meta-data
                 android:name="android.app.searchable"
                 android:resource="@xml/row_fptplay" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".row.VtvGo"
+            android:exported="true"
+            android:icon="@drawable/row_vtvgo"
+            android:label="@string/row_vtvgo"
+            android:targetActivity=".OpenActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/row_vtvgo" />
         </activity-alias>
 
         <activity-alias

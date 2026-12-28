@@ -9,8 +9,8 @@
         "vi": "Tìm kiếm giọng nói và karaoke"
       },
       "description": {
-        "en": "Adds to the box's own Google Voice Search. Say a song's name or \"karaoke …\" and a page with only karaoke videos from YouTube opens, in rows of four. TV channels open in FPT Play, TV360, MyTV or TiviMate, films in Nuvio or Netflix, if installed. Say \"open\" and the name of an app to open it, or make commands of your own.",
-        "vi": "Bổ sung cho Google Voice Search có sẵn của box. Nói tên bài hoặc \"karaoke …\" là mở trang chỉ có các bài karaoke trên YouTube, xếp thành nhiều hàng. Kênh TV mở trong FPT Play, TV360, MyTV, TiviMate; phim mở trong Nuvio, Netflix, nếu đã cài app đó. Nói \"mở\" và tên app là app mở ngay, hoặc tự đặt lệnh riêng."
+        "en": "Adds to the box's own Google Voice Search. Say a song's name or \"karaoke …\" and a page with only karaoke videos from YouTube opens, in rows of four. TV channels open in FPT Play, VTVgo, TV360, MyTV or TiviMate, films in Nuvio or Netflix, if installed. Say \"open\" and the name of an app to open it, or make commands of your own.",
+        "vi": "Bổ sung cho Google Voice Search có sẵn của box. Nói tên bài hoặc \"karaoke …\" là mở trang chỉ có các bài karaoke trên YouTube, xếp thành nhiều hàng. Kênh TV mở trong FPT Play, VTVgo, TV360, MyTV, TiviMate; phim mở trong Nuvio, Netflix, nếu đã cài app đó. Nói \"mở\" và tên app là app mở ngay, hoặc tự đặt lệnh riêng."
       },
       "category": "system",
       "author": "daivietpda",
@@ -20,11 +20,11 @@
         "en": "Made by daivietpda. Google Voice Search belongs to Google and is part of the box's ROM.",
         "vi": "Tác giả daivietpda. Google Voice Search là của Google và có sẵn trong ROM của box."
       },
-      "version": "v0.2.0",
-      "versionCode": 2,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/sei500vt-google-voice-v0.2.0/sei500vt-google-voice-v0.2.0.zip",
-      "sha256": "04c79817384026633b88b50242ed33efbd28ab51a4581a9cff2438e9d82fc93a",
-      "size": 407084,
+      "version": "v0.3.0",
+      "versionCode": 3,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/sei500vt-google-voice-v0.3.0/sei500vt-google-voice-v0.3.0.zip",
+      "sha256": "36671220472ab1df0721ec4b3b3379df3ad788209d07f465e2dcec7bd85b99ab",
+      "size": 415053,
       "devices": [
         "SEI500VT"
       ],

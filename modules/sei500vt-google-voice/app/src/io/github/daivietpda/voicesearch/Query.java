@@ -24,7 +24,7 @@ final class Query {
     private static final Pattern APP = Pattern.compile(
             " (?:trên|trong|bằng|on|in|with) (?:app |ứng dụng )?"
             + "(nuvio arc|nuvio|arc|netflix|tivi ?mate|tv ?mate|fpt play|fpt|tv ?360|ti vi 360|tivi 360"
-            + "|(?:my|mai) ?(?:tv|tivi|ti vi))$");
+            + "|vtv ?go|(?:my|mai) ?(?:tv|tivi|ti vi))$");
     private static final Pattern CHANNEL = Pattern.compile(
             "^(?:(?:hãy |cho tôi |cho mình )?(?:tìm kiếm|tìm|xem|coi|mở|bật|chuyển sang|chuyển qua|chuyển|"
             + "search for|search|find|watch|play|open|turn on|switch to|go to) )?"
@@ -153,7 +153,7 @@ final class Query {
         return SUNG.matcher(plain(title + " " + channel)).find();
     }
 
-    /** The app that was named, as "tivimate", "fpt play", "tv360", "mytv" and so on, or "". */
+    /** The app that was named, as "tivimate", "fpt play", "tv360", "vtvgo" and so on, or "". */
     static String app(String said) {
         Matcher app = APP.matcher(clean(said));
         if (!app.find()) return "";
