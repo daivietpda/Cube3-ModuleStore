@@ -28,6 +28,18 @@ class CatalogTest {
         assertTrue(catalog.modules.any { it.id == "firetv_passthrough" })
     }
 
+    /** Every store shows only its own device's modules, also when a catalog has others too. */
+    @Test
+    fun catalogsAreForTheirOwnDevice() {
+        val box = CatalogParser.parse(File("../catalog/sei500vt.json").readText())
+        assertTrue(box.modules.isNotEmpty())
+        assertEquals(box.modules, box.forDevice("SEI500VT").modules)
+        assertTrue(box.forDevice("gazelle").modules.isEmpty())
+        val cube = CatalogParser.parse(shippedCatalog)
+        assertEquals(cube.modules, cube.forDevice("gazelle").modules)
+        assertTrue(cube.forDevice("SEI500VT").modules.isEmpty())
+    }
+
     @Test
     fun invalidEntriesAreDropped() {
         val text = """

@@ -21,13 +21,30 @@ android {
         versionName = (project.findProperty("versionName") as String?) ?: "0.1.2"
 
         buildConfigField(
-            "String", "CATALOG_URL",
-            "\"https://raw.githubusercontent.com/daivietpda/Cube3-ModuleStore/main/catalog/index.json\""
-        )
-        buildConfigField(
             "String", "LATEST_RELEASE_API",
             "\"https://api.github.com/repos/daivietpda/Cube3-ModuleStore/releases/latest\""
         )
+    }
+
+    // One store per device: its own app, catalog and words, from the same code.
+    flavorDimensions += "device"
+    productFlavors {
+        fun com.android.build.api.dsl.ApplicationProductFlavor.store(device: String, catalog: String, apk: String) {
+            dimension = "device"
+            buildConfigField("String", "DEVICE", "\"$device\"")
+            buildConfigField("String", "APK_NAME", "\"$apk\"")
+            buildConfigField(
+                "String", "CATALOG_URL",
+                "\"https://raw.githubusercontent.com/daivietpda/Cube3-ModuleStore/main/catalog/$catalog\""
+            )
+        }
+        create("cube3") {
+            store("gazelle", "index.json", "Cube3ModuleStore.apk")
+        }
+        create("sei500vt") {
+            applicationId = "io.github.daivietpda.sei500vtstore"
+            store("SEI500VT", "sei500vt.json", "SEI500VTModuleStore.apk")
+        }
     }
 
     signingConfigs {

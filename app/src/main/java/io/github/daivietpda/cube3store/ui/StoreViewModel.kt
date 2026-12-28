@@ -31,10 +31,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** The device must be a Fire TV Cube 3rd gen. */
-const val SUPPORTED_DEVICE = "gazelle"
+/** The one device that this build of the store is for. */
+const val SUPPORTED_DEVICE = BuildConfig.DEVICE
 const val MIN_MAGISK = 30000
-const val APK_NAME = "Cube3ModuleStore.apk"
+const val APK_NAME = BuildConfig.APK_NAME
 
 sealed interface Screen {
     data object Checks : Screen
@@ -180,7 +180,8 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             refreshInstalled()
             try {
-                val (catalog, fromCache) = net.loadCatalog(BuildConfig.CATALOG_URL)
+                val (all, fromCache) = net.loadCatalog(BuildConfig.CATALOG_URL)
+                val catalog = all.forDevice(SUPPORTED_DEVICE)
                 _state.update { it.copy(catalog = catalog, catalogFromCache = fromCache, loadingCatalog = false) }
                 checkUpstream(catalog)
             } catch (e: Exception) {

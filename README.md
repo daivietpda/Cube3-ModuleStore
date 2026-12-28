@@ -43,6 +43,12 @@ adb install -r Cube3ModuleStore.apk
 
 Debug builds are available from the **Build** workflow runs (Actions tab, artifact `Cube3ModuleStore-debug`; you need to be signed in to GitHub to download it). The debug build and the signed release build have different signatures: uninstall the debug build once before installing a release.
 
+## The SEI500VT box
+
+`SEI500VTModuleStore.apk`, in the same releases, is this store for the SEI500VT TV box (Android 9, a ROM with Magisk). It has its own catalog and shows only modules for that box. It always is at `https://github.com/daivietpda/Cube3-ModuleStore/releases/latest/download/SEI500VTModuleStore.apk`.
+
+*SEI500VT Module Store là bản dành riêng cho box SEI500VT, chỉ hiện module của box này.*
+
 ## If a module stops the Cube from starting
 
 Keep ADB debugging on. From a computer:
@@ -55,12 +61,13 @@ adb wait-for-device shell magisk --remove-modules
 
 - Kotlin, Jetpack Compose for TV, [libsu](https://github.com/topjohnwu/libsu) for root, OkHttp, kotlinx.serialization.
 - `minSdk 28` (Fire OS 7), `targetSdk 35`. Package `io.github.daivietpda.cube3store`.
-- `./gradlew testDebugUnitTest assembleDebug`
+- `./gradlew testCube3DebugUnitTest testSei500vtDebugUnitTest assembleDebug`
+- Two stores come from this code: `cube3` (`catalog/index.json`) and `sei500vt` (`catalog/sei500vt.json`), see `productFlavors` in `app/build.gradle.kts`. Each shows only the modules whose `devices` name its own device.
 - `python3 scripts/check_catalog.py catalog/index.json` checks the catalog and verifies every zip.
 
 ### Releasing
 
-Push a tag like `v0.1.0`. The **Release** workflow builds a signed `Cube3ModuleStore.apk` and attaches it to a GitHub Release. It needs these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+Push a tag like `v0.1.0`. The **Release** workflow builds a signed `Cube3ModuleStore.apk` and `SEI500VTModuleStore.apk` and attaches them to a GitHub Release. It needs these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 The stable download link for the newest release (for the Downloader code) is:
 
@@ -68,7 +75,7 @@ The stable download link for the newest release (for the Downloader code) is:
 
 ### Adding a module to the catalog
 
-Add an entry to `catalog/index.json` with the release zip URL and its SHA-256, then let the **Catalog check** workflow confirm the zip downloads, matches, and that its `module.prop` id and versionCode agree. Only add modules whose author agrees and whose license allows it.
+Add an entry to `catalog/index.json`, or `catalog/sei500vt.json` for the SEI500VT box, with the release zip URL and its SHA-256, then let the **Catalog check** workflow confirm the zip downloads, matches, and that its `module.prop` id and versionCode agree. Only add modules whose author agrees and whose license allows it.
 
 ---
 

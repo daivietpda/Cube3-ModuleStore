@@ -23,4 +23,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate catalog and verify every zip
-        run: python3 scripts/check_catalog.py catalog/index.json
+        run: |
+          python3 scripts/check_catalog.py catalog/index.json
+          python3 scripts/check_catalog.py catalog/sei500vt.json

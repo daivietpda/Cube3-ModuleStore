@@ -44,7 +44,11 @@ data class Catalog(
     val schema: Int,
     val updated: String = "",
     val modules: List<CatalogModule> = emptyList(),
-)
+) {
+    /** Only the modules for this device, and those for any. */
+    fun forDevice(device: String): Catalog =
+        copy(modules = modules.filter { it.devices.isEmpty() || device in it.devices })
+}
 
 /** Magisk updateJson format. */
 @Serializable

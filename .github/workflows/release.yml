@@ -50,11 +50,12 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          ./gradlew --no-daemon testReleaseUnitTest assembleRelease \
+          ./gradlew --no-daemon testCube3ReleaseUnitTest testSei500vtReleaseUnitTest assembleRelease \
             -PversionName=${{ steps.version.outputs.name }} \
             -PversionCode=${{ steps.version.outputs.code }}
-          cp app/build/outputs/apk/release/app-release.apk Cube3ModuleStore.apk
-          sha256sum Cube3ModuleStore.apk > Cube3ModuleStore.apk.sha256
+          cp app/build/outputs/apk/cube3/release/app-cube3-release.apk Cube3ModuleStore.apk
+          cp app/build/outputs/apk/sei500vt/release/app-sei500vt-release.apk SEI500VTModuleStore.apk
+          for apk in Cube3ModuleStore SEI500VTModuleStore; do sha256sum $apk.apk > $apk.apk.sha256; done
           rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Publish GitHub Release
@@ -65,3 +66,5 @@ jobs:
           files: |
             Cube3ModuleStore.apk
             Cube3ModuleStore.apk.sha256
+            SEI500VTModuleStore.apk
+            SEI500VTModuleStore.apk.sha256
