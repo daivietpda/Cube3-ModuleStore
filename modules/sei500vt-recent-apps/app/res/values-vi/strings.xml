@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">App gần đây</string>
+    <string name="empty">Chưa có app nào gần đây</string>
+    <string name="no_daemon">Module App gần đây chưa chạy. Hãy khởi động lại box, hoặc xem trong Magisk module đã bật chưa.</string>
+    <string name="close_all">Đóng tất cả app</string>
+    <string name="hint">▲ Đóng app này\u2003\u2003▼ Đóng tất cả\u2003\u2003☰ hoặc giữ OK: Cài đặt</string>
+    <string name="hint_vertical">◀ Đóng app này\u2003\u2003▶ Đóng tất cả\u2003\u2003☰ hoặc giữ OK: Cài đặt</string>
+
+    <string name="settings_title">Cửa sổ app gần đây</string>
+    <string name="tiles">Thẻ app</string>
+    <string name="tiles_settings">Cài đặt thẻ</string>
+    <string name="type">Kiểu thẻ</string>
+    <string name="type_vertical">Dọc</string>
+    <string name="type_horizontal">Ngang</string>
+    <string name="type_perspective">Ngang phối cảnh</string>
+    <string name="size">Cỡ thẻ</string>
+    <string name="unfocused">Cỡ thẻ không được chọn</string>
+    <string name="spacing">Khoảng cách giữa các thẻ</string>
+    <string name="loop">Cuộn vòng</string>
+    <string name="background">Nền</string>
+    <string name="background_settings">Cài đặt nền</string>
+    <string name="blue">Xanh</string>
+    <string name="purple">Tím</string>
+    <string name="rainbow">Cầu vồng</string>
+    <string name="background_opacity">Độ đậm của nền</string>
+    <string name="tint_opacity">Độ tối của lớp phủ</string>
+    <string name="remote">Remote</string>
+    <string name="home">Bấm HOME hai lần</string>
+    <string name="home_window">Mở cửa sổ này</string>
+    <string name="home_nothing">Chỉ về màn hình chính</string>
+    <string name="button">Nút khác để mở cửa sổ này</string>
+    <string name="button_none">Chưa có. OK: chọn nút</string>
+    <string name="button_press">Hãy bấm nút muốn dùng, hoặc Quay lại</string>
+    <string name="button_is">%s. ◀ Bỏ nút này</string>
+    <string name="reset">Đặt lại thẻ và nền như ban đầu</string>
+    <string name="on">Bật</string>
+    <string name="off">Tắt</string>
+</resources>

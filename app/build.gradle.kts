@@ -26,12 +26,13 @@ android {
         )
     }
 
-    // One store per device: its own app, catalog and words, from the same code.
+    // One store per device: its own app, catalog and words, from the same code. A device can have
+    // several names, one for each firmware.
     flavorDimensions += "device"
     productFlavors {
-        fun com.android.build.api.dsl.ApplicationProductFlavor.store(device: String, catalog: String, apk: String) {
+        fun com.android.build.api.dsl.ApplicationProductFlavor.store(devices: List<String>, catalog: String, apk: String) {
             dimension = "device"
-            buildConfigField("String", "DEVICE", "\"$device\"")
+            buildConfigField("String[]", "DEVICES", devices.joinToString(", ", "{", "}") { "\"$it\"" })
             buildConfigField("String", "APK_NAME", "\"$apk\"")
             buildConfigField(
                 "String", "CATALOG_URL",
@@ -39,11 +40,12 @@ android {
             )
         }
         create("cube3") {
-            store("gazelle", "index.json", "Cube3ModuleStore.apk")
+            store(listOf("gazelle"), "index.json", "Cube3ModuleStore.apk")
         }
         create("sei500vt") {
             applicationId = "io.github.daivietpda.sei500vtstore"
-            store("SEI500VT", "sei500vt.json", "SEI500VTModuleStore.apk")
+            // With the Android 10 of its sister SEI500C the box calls itself tai.
+            store(listOf("SEI500VT", "tai"), "sei500vt.json", "SEI500VTModuleStore.apk")
         }
     }
 

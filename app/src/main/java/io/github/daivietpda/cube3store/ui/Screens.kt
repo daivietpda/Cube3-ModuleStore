@@ -278,7 +278,7 @@ private fun ChecksScreen(state: UiState, onRequestRoot: () -> Unit, onContinue: 
                             )
                             StatusLine(stringResource(if (env.zygisk) R.string.check_zygisk_on else R.string.check_zygisk_off), null)
                             // The driver is only for the Cube.
-                            if (SUPPORTED_DEVICE == "gazelle") StatusLine(stringResource(if (env.dvfel) R.string.check_dvfel_on else R.string.check_dvfel_off), null)
+                            if ("gazelle" in SUPPORTED_DEVICES) StatusLine(stringResource(if (env.dvfel) R.string.check_dvfel_on else R.string.check_dvfel_off), null)
                         }
                     }
                 }

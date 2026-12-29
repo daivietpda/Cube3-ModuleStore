@@ -2,10 +2,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.daivietpda.voicesearch">
 
-    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="28" />
+    <!-- Play Protect turns away an app that is made for an old Android, as when it is tried without the module. -->
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Starts VTVgo anew, see VtvGoRow. -->
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+    <!--
+        Google is in front while this app opens a channel, a video or an app. Since Android 10 only
+        an app with this permission may do that. As part of the system image it has it at once.
+    -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 

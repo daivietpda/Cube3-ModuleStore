@@ -31,8 +31,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/** The one device that this build of the store is for. */
-const val SUPPORTED_DEVICE = BuildConfig.DEVICE
+/** The names of the one device that this build of the store is for. */
+val SUPPORTED_DEVICES: List<String> = BuildConfig.DEVICES.asList()
 const val MIN_MAGISK = 30000
 const val APK_NAME = BuildConfig.APK_NAME
 
@@ -59,7 +59,7 @@ data class EnvInfo(
     val dvfel: Boolean = false,
 ) {
     val root get() = rootResult == RootResult.GRANTED
-    val deviceOk get() = device == SUPPORTED_DEVICE
+    val deviceOk get() = device in SUPPORTED_DEVICES
     val magiskCode: Int get() = core?.code?.toInt() ?: 0
     val magiskOk get() = magiskCode >= MIN_MAGISK
     val canEnter get() = deviceOk && root && magiskOk
@@ -181,7 +181,7 @@ class StoreViewModel(app: Application) : AndroidViewModel(app) {
             refreshInstalled()
             try {
                 val (all, fromCache) = net.loadCatalog(BuildConfig.CATALOG_URL)
-                val catalog = all.forDevice(SUPPORTED_DEVICE)
+                val catalog = all.forDevice(Magisk.device)
                 _state.update { it.copy(catalog = catalog, catalogFromCache = fromCache, loadingCatalog = false) }
                 checkUpstream(catalog)
             } catch (e: Exception) {

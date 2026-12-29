@@ -1,6 +1,6 @@
 # SEI500VT - Google Voice Search
 
-Module Magisk cho SEI500VT (Android 9, Magisk 30.7), chuyển từ module Cube3 Google Voice v0.15.0. Dùng Google Voice Search 2.2 có sẵn trong ROM. Không cần Zygisk.
+Module Magisk cho SEI500VT, chạy trên Android 9 và cả Android 10 của SEI500C (tên máy `tai`), Magisk 30.7. Chuyển từ module Cube3 Google Voice v0.15.0. Dùng Google Voice Search 2.2 có sẵn trong ROM. Không cần Zygisk.
 
 - **Kênh TV:** nói "VTV1", hiện hàng của FPT Play, VTVgo, TV360, MyTV, TiviMate nếu máy có app đó. "Mở luôn kênh" bật trong cài đặt.
 - **Phim:** hàng Nuvio và Netflix nếu có app.

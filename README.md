@@ -46,9 +46,11 @@ Debug builds are available from the **Build** workflow runs (Actions tab, artifa
 
 ## The SEI500VT box
 
-`SEI500VTModuleStore.apk`, in the same releases, is this store for the SEI500VT TV box (Android 9, a ROM with Magisk). It has its own catalog and shows only modules for that box. It always is at `https://github.com/daivietpda/Cube3-ModuleStore/releases/latest/download/SEI500VTModuleStore.apk`.
+`SEI500VTModuleStore.apk`, in the same releases, is this store for the SEI500VT TV box: Android 9, or the Android 10 of its sister SEI500C, where the box calls itself `tai`. It needs a ROM with Magisk. It has its own catalog and shows only modules for that box. It always is at `https://github.com/daivietpda/Cube3-ModuleStore/releases/latest/download/SEI500VTModuleStore.apk`.
 
-*SEI500VT Module Store là bản dành riêng cho box SEI500VT, chỉ hiện module của box này.*
+Its modules, both by daivietpda under the MIT license: [Google Voice Search and karaoke](modules/sei500vt-google-voice) and [Recent Apps](modules/sei500vt-recent-apps).
+
+*SEI500VT Module Store là bản dành riêng cho box SEI500VT (Android 9 hoặc Android 10 của SEI500C), chỉ hiện module của box này.*
 
 ## If a module stops the Cube from starting
 

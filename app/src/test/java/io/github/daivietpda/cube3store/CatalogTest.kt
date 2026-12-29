@@ -34,10 +34,20 @@ class CatalogTest {
         val box = CatalogParser.parse(File("../catalog/sei500vt.json").readText())
         assertTrue(box.modules.isNotEmpty())
         assertEquals(box.modules, box.forDevice("SEI500VT").modules)
+        assertEquals(listOf("sei500vt_google_voice", "sei500vt_recent_apps"), box.forDevice("tai").modules.map { it.id })
         assertTrue(box.forDevice("gazelle").modules.isEmpty())
         val cube = CatalogParser.parse(shippedCatalog)
         assertEquals(cube.modules, cube.forDevice("gazelle").modules)
         assertTrue(cube.forDevice("SEI500VT").modules.isEmpty())
+        assertTrue(cube.forDevice("tai").modules.isEmpty())
+    }
+
+    /** The store that is being built has modules for every name of its device. */
+    @Test
+    fun everyDeviceOfThisStoreHasModules() {
+        val own = CatalogParser.parse(File("../catalog/" + BuildConfig.CATALOG_URL.substringAfterLast('/')).readText())
+        assertTrue(BuildConfig.DEVICES.isNotEmpty())
+        for (device in BuildConfig.DEVICES) assertTrue(device, own.forDevice(device).modules.isNotEmpty())
     }
 
     @Test
