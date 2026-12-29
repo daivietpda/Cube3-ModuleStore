@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Recent apps</string>
+    <string name="empty">No recent apps</string>
+    <string name="no_daemon">The Recent apps module is not running. Restart the Cube, or check in Magisk that the module is on.</string>
+    <string name="close_all">Close all apps</string>
+    <string name="hint">▲ Close this app\u2003\u2003▼ Close all\u2003\u2003☰ Settings</string>
+    <string name="hint_vertical">◀ Close this app\u2003\u2003▶ Close all\u2003\u2003☰ Settings</string>
+    <string name="fire_tv_settings">Settings</string>
+
+    <string name="settings_title">Recent apps window</string>
+    <string name="tiles">Tiles</string>
+    <string name="tiles_settings">Tiles settings</string>
+    <string name="type">Tiles type</string>
+    <string name="type_vertical">Vertical</string>
+    <string name="type_horizontal">Horizontal</string>
+    <string name="type_perspective">Horizontal with perspective</string>
+    <string name="size">Tile size</string>
+    <string name="unfocused">Not focused tile size</string>
+    <string name="spacing">Space between tiles</string>
+    <string name="loop">Go round at the ends</string>
+    <string name="background">Background</string>
+    <string name="background_settings">Background settings</string>
+    <string name="blue">Blue</string>
+    <string name="purple">Purple</string>
+    <string name="rainbow">Rainbow</string>
+    <string name="background_opacity">Background opacity</string>
+    <string name="tint_opacity">Tint opacity</string>
+    <string name="remote">Remote</string>
+    <string name="button">Recents button opens</string>
+    <string name="button_ours">This window</string>
+    <string name="button_theirs">Amazon\'s page</string>
+    <string name="reset">Tiles and background as at first</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+</resources>

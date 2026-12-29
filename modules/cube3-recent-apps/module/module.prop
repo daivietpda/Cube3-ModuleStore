@@ -1,0 +1,6 @@
+id=cube3_recent_apps
+name=Fire TV Cube 3 - Recent Apps
+version=v0.1.2
+versionCode=3
+author=daivietpda
+description=The remote's Recents button opens a window with the apps you used, each with its picture. Go back to one, close one, or close all. Tiles and background can be changed (Menu button). The settings give the button back to Amazon's page. Without that button, open Recent apps from the apps, or with this module's action.

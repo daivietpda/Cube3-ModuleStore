@@ -1,0 +1,113 @@
+package io.github.daivietpda.recentapps;
+
+import android.graphics.Bitmap;
+import android.graphics.Rect;
+import android.system.ErrnoException;
+import android.system.Os;
+import android.util.Log;
+import android.view.SurfaceControl;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.Set;
+
+/**
+ * Part of the daemon. Android keeps a picture of every app for the recent apps, but not on a TV, so
+ * this takes them. They are in a folder that only root can read, and go when their app is closed.
+ */
+final class Camera {
+    private static final int WIDTH = 640;
+    private static final int HEIGHT = 360;
+    private static final int QUALITY = 80;
+
+    private final File folder;
+
+    Camera(File folder) {
+        this.folder = folder;
+        folder.mkdirs();
+        try {
+            Os.chmod(folder.getPath(), 0700);
+        } catch (ErrnoException e) {
+            Log.w(Daemon.TAG, "No folder for the pictures", e);
+        }
+    }
+
+    static Bitmap look() {
+        return read(screen());
+    }
+
+    /** What is on the screen now. Only the graphics chip can read it. */
+    static Bitmap screen() {
+        return SurfaceControl.screenshot(new Rect(), WIDTH, HEIGHT, 0);
+    }
+
+    /** A picture that this program can read, or null when there is nothing on it: a film is black, because it is protected. */
+    static Bitmap read(Bitmap hardware) {
+        if (hardware == null) return null;
+        Bitmap picture = hardware.copy(Bitmap.Config.ARGB_8888, false);
+        hardware.recycle();
+        if (picture == null || !blank(picture)) return picture;
+        picture.recycle();
+        return null;
+    }
+
+    private static boolean blank(Bitmap picture) {
+        int[] low = {255, 255, 255};
+        int[] high = {0, 0, 0};
+        for (int y = HEIGHT / 40; y < HEIGHT; y += HEIGHT / 20) {
+            for (int x = WIDTH / 64; x < WIDTH; x += WIDTH / 32) {
+                int color = picture.getPixel(x, y);
+                for (int i = 0; i < 3; i++) {
+                    int value = color >> (8 * i) & 255;
+                    low[i] = Math.min(low[i], value);
+                    high[i] = Math.max(high[i], value);
+                }
+            }
+        }
+        return high[0] - low[0] < 12 && high[1] - low[1] < 12 && high[2] - low[2] < 12;
+    }
+
+    static byte[] jpeg(Bitmap picture) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(64 * 1024);
+        picture.compress(Bitmap.CompressFormat.JPEG, QUALITY, out);
+        return out.toByteArray();
+    }
+
+    /** The app's name is in the file's name, because Android may give a number to another app later. */
+    private File file(int task, String app) {
+        return new File(folder, task + "-" + app + ".jpg");
+    }
+
+    synchronized void save(int task, String app, Bitmap picture) {
+        File temporary = new File(folder, "new");
+        try (FileOutputStream out = new FileOutputStream(temporary)) {
+            out.write(jpeg(picture));
+        } catch (IOException e) {
+            Log.w(Daemon.TAG, "Cannot save a picture: " + e.getMessage());
+            return;
+        }
+        temporary.renameTo(file(task, app));
+    }
+
+    synchronized byte[] load(int task, String app) {
+        try {
+            return Files.readAllBytes(file(task, app).toPath());
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** Forgets the pictures of all other tasks. */
+    synchronized void keepOnly(Set<Integer> tasks) {
+        String[] names = folder.list();
+        if (names == null) return;
+        for (String name : names) {
+            int dash = name.indexOf('-');
+            if (dash > 0 && tasks.contains(Integer.valueOf(name.substring(0, dash)))) continue;
+            new File(folder, name).delete();
+        }
+    }
+}
