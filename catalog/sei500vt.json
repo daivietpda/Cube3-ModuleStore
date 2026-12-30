@@ -9,8 +9,8 @@
         "vi": "Tìm kiếm giọng nói và karaoke"
       },
       "description": {
-        "en": "Adds to the box's own Google Voice Search. Say a song's name or \"karaoke …\" and a page with only karaoke videos from YouTube opens, in rows of four. TV channels open in FPT Play, VTVgo, TV360, MyTV or TiviMate, films in Nuvio or Netflix, if installed. Say \"open\" and the name of an app to open it, or make commands of your own.",
-        "vi": "Bổ sung cho Google Voice Search có sẵn của box. Nói tên bài hoặc \"karaoke …\" là mở trang chỉ có các bài karaoke trên YouTube, xếp thành nhiều hàng. Kênh TV mở trong FPT Play, VTVgo, TV360, MyTV, TiviMate; phim mở trong Nuvio, Netflix, nếu đã cài app đó. Nói \"mở\" và tên app là app mở ngay, hoặc tự đặt lệnh riêng."
+        "en": "Adds to the box's own Google Voice Search. Say \"karaoke\" and a song's name and a page with only karaoke videos from YouTube opens, in rows of four. TV channels open in FPT Play, VTVgo, TV360, MyTV or TiviMate, films in Nuvio or Netflix, if installed. Say \"open\" and the name of an app to open it, or make commands of your own.",
+        "vi": "Bổ sung cho Google Voice Search có sẵn của box. Nói \"karaoke\" kèm tên bài là mở trang chỉ có các bài karaoke trên YouTube, xếp thành nhiều hàng. Kênh TV mở trong FPT Play, VTVgo, TV360, MyTV, TiviMate; phim mở trong Nuvio, Netflix, nếu đã cài app đó. Nói \"mở\" và tên app là app mở ngay, hoặc tự đặt lệnh riêng."
       },
       "category": "system",
       "author": "daivietpda",
@@ -20,11 +20,11 @@
         "en": "Made by daivietpda. Google Voice Search belongs to Google and is part of the box's ROM.",
         "vi": "Tác giả daivietpda. Google Voice Search là của Google và có sẵn trong ROM của box."
       },
-      "version": "v0.4.0",
-      "versionCode": 4,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/sei500vt-google-voice-v0.4.0/sei500vt-google-voice-v0.4.0.zip",
-      "sha256": "366b0024625fa3d3829e1926f1d53184f6564a8f3a90b89ba2ca0a1ccb022aff",
-      "size": 415186,
+      "version": "v0.4.1",
+      "versionCode": 5,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/sei500vt-google-voice-v0.4.1/sei500vt-google-voice-v0.4.1.zip",
+      "sha256": "a724f45edf059e27c886b501888e35f820b0316ad988263913d47c0ead91ccfe",
+      "size": 415375,
       "devices": [
         "SEI500VT",
         "tai"
@@ -33,8 +33,8 @@
       "conflicts": [],
       "minMagisk": 30000,
       "notes": {
-        "en": "For Android 9 and for the Android 10 of the SEI500C on this box. Needs Google Voice Search 2.2, which the ROM brings; a newer one opens Google Assistant instead. Run the module's Action for the settings. With karaoke set to \"Any song\", say \"movie …\" to look for a film. The words you say are sent to YouTube, and for films to the catalogue Cinemeta. The rows for TiviMate, TV360, MyTV, Netflix and Nuvio are untested on this box.",
-        "vi": "Dùng cho Android 9 và cả Android 10 của SEI500C chạy trên box này. Cần Google Voice Search 2.2 có sẵn trong ROM; bản mới hơn sẽ mở Google Assistant. Chạy Action của module để mở cài đặt. Khi karaoke để \"Mọi tên bài\", muốn tìm phim thì nói \"phim …\". Câu bạn nói được gửi tới YouTube, và tới danh mục Cinemeta khi tìm phim. Các hàng TiviMate, TV360, MyTV, Netflix, Nuvio chưa được thử trên box này."
+        "en": "For Android 9 and for the Android 10 of the SEI500C on this box. Needs Google Voice Search 2.2, which the ROM brings; a newer one opens Google Assistant instead. Say \"tìm kiếm giọng nói\" or run the module's Action for the settings. With karaoke set to \"Any song\", say \"movie …\" to look for a film. The words you say are sent to YouTube, and for films to the catalogue Cinemeta. The rows for TiviMate, TV360, MyTV, Netflix and Nuvio are untested on this box.",
+        "vi": "Dùng cho Android 9 và cả Android 10 của SEI500C chạy trên box này. Cần Google Voice Search 2.2 có sẵn trong ROM; bản mới hơn sẽ mở Google Assistant. Nói \"tìm kiếm giọng nói\" hoặc chạy Action của module để mở cài đặt. Khi karaoke để \"Mọi tên bài\", muốn tìm phim thì nói \"phim …\". Câu bạn nói được gửi tới YouTube, và tới danh mục Cinemeta khi tìm phim. Các hàng TiviMate, TV360, MyTV, Netflix, Nuvio chưa được thử trên box này."
       },
       "status": "experimental"
     },
