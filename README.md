@@ -26,6 +26,7 @@ A small store app for the **Amazon Fire TV Cube 3rd gen (gazelle)** rooted with 
 | Google Voice Search button (Google's APK not included) | daivietpda | MIT | [modules/cube3-google-voice](modules/cube3-google-voice) |
 | USB exFAT | daivietpda | GPL-2.0-or-later (with mkfs.exfat from exfatprogs) | [modules/cube3-exfat](modules/cube3-exfat) |
 | Recent Apps | daivietpda | MIT | [modules/cube3-recent-apps](modules/cube3-recent-apps) |
+| Hardware Monitor | daivietpda | MIT | [modules/cube3-hardware-monitor](modules/cube3-hardware-monitor) |
 
 The store does not rehost anyone's zip. It downloads the exact file from the author's release and credits the author on the module page. The FEL modules need Fire TV AV (for `dvfel.ko`) and Zygisk.
 

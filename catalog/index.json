@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "modules": [
     {
       "id": "firetv_passthrough",
@@ -272,6 +272,36 @@
       "notes": {
         "en": "Restart the Cube after installing, then press Recents. Left/Right: choose, OK: open, Up: close, Down then OK: close all, Menu: settings, where the button can also be given back to Amazon. Without a Recents button, open Recent apps from your apps or run the module's action. The module takes a picture of the screen when you leave an app; the pictures stay on the Cube, only root can read them, and closing an app deletes its picture.",
         "vi": "Khởi động lại Cube sau khi cài rồi bấm phím Recents. Trái/Phải: chọn app, OK: mở lại, Lên: đóng app, Xuống rồi OK: đóng tất cả, Menu: cài đặt, trong đó có công tắc trả phím lại cho Amazon. Remote không có phím Recents thì mở App gần đây trong danh sách app hoặc chạy thao tác của module. Module chụp màn hình khi bạn rời một app; ảnh chỉ nằm trên Cube, chỉ quyền root đọc được, và bị xoá khi bạn đóng app đó."
+      },
+      "status": "experimental"
+    },
+    {
+      "id": "cube3_hardware_monitor",
+      "name": { "en": "Hardware Monitor", "vi": "Theo dõi phần cứng" },
+      "description": {
+        "en": "A small window over all apps: network speed, CPU, RAM, the app in front, display mode, HDMI colors and sound, video codec, dropped frames. It also tells what film plays, such as Dolby Vision Profile 7 FEL, DTS:X or Atmos.",
+        "vi": "Cửa sổ nhỏ nằm trên mọi app: tốc độ mạng, CPU, RAM, app đang mở, chế độ hình, màu và âm thanh HDMI, codec video, số khung hình bị rớt. Cho biết cả loại phim đang phát, như Dolby Vision Profile 7 FEL, DTS:X hay Atmos."
+      },
+      "category": "system",
+      "author": "daivietpda",
+      "license": "MIT",
+      "source": "https://github.com/daivietpda/Cube3-ModuleStore/tree/main/modules/cube3-hardware-monitor",
+      "credits": {
+        "en": "Made by daivietpda.",
+        "vi": "Tác giả daivietpda."
+      },
+      "version": "v0.4.3",
+      "versionCode": 8,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-hardware-monitor-v0.4.3/cube3-hardware-monitor-v0.4.3.zip",
+      "sha256": "3da939518696d820c3906db659111629cb4718c285342cf29e0940d6a4e8aa3f",
+      "size": 135012,
+      "devices": ["gazelle"],
+      "requires": [],
+      "conflicts": [],
+      "minMagisk": 30000,
+      "notes": {
+        "en": "Restart the Cube after installing; the window is then at the left. Menu three times: show or hide it. Menu twice: only display and sound for some seconds. Settings: open Hardware monitor from your apps or run the module's action. The Dolby Vision profile, DTS:X and Atmos are told in Nuvio and Kodi. FEL itself needs Fire TV AV and the FEL module of the player.",
+        "vi": "Khởi động lại Cube sau khi cài, cửa sổ sẽ hiện bên trái màn hình. Bấm Menu 3 lần: hiện hoặc ẩn. Bấm Menu 2 lần: chỉ xem hình và âm thanh trong vài giây. Cài đặt: mở Theo dõi phần cứng trong danh sách app hoặc chạy thao tác của module. Profile Dolby Vision, DTS:X và Atmos đọc được trong Nuvio và Kodi. Bản thân FEL cần Fire TV AV và module FEL của trình phát."
       },
       "status": "experimental"
     }
