@@ -9,7 +9,10 @@ import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
 import android.provider.Settings;
 
+import java.text.Collator;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Which tasks are apps to the user, and how those are called and look. */
@@ -50,6 +53,7 @@ final class Apps {
     }
 
     private final Map<String, ResolveInfo> launchers = new HashMap<>();
+    private final ResolveInfo settings;
 
     Apps(Context context) {
         // The apps for TVs win over the others, because they are the ones the home screen has.
@@ -59,8 +63,31 @@ final class Apps {
             if ((info.activityInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0) add(info);
         }
         // The settings are on the home screen as well, but not as an app.
-        ResolveInfo settings = context.getPackageManager().resolveActivity(new Intent(Settings.ACTION_SETTINGS), 0);
+        settings = context.getPackageManager().resolveActivity(new Intent(Settings.ACTION_SETTINGS), 0);
         if (settings != null) add(settings);
+    }
+
+    /** An app that a button of the remote can open. */
+    static final class Choice {
+        final String target, label;
+
+        private Choice(String target, String label) {
+            this.target = target;
+            this.label = label;
+        }
+    }
+
+    /** All apps that the home screen has, by name. */
+    List<Choice> choices(Context context) {
+        List<Choice> choices = new ArrayList<>();
+        for (ResolveInfo info : launchers.values()) {
+            if (info == settings || info.activityInfo.packageName.equals(Link.PACKAGE)) continue;
+            choices.add(new Choice(new ComponentName(info.activityInfo.packageName, info.activityInfo.name).flattenToString(),
+                    info.loadLabel(context.getPackageManager()).toString()));
+        }
+        Collator order = Collator.getInstance();
+        choices.sort((one, other) -> order.compare(one.label, other.label));
+        return choices;
     }
 
     private void add(ResolveInfo info) {

@@ -26,8 +26,6 @@ final class Prefs {
     int background;
     int opacity;
     int tint;
-    /** What Android calls the button that opens the window, or "". */
-    String button;
 
     Prefs(Context context) {
         saved = context.getSharedPreferences("settings", Context.MODE_PRIVATE);
@@ -43,7 +41,6 @@ final class Prefs {
         background = in(saved.getInt("background", 0), 0, Backdrop.COUNT - 1);
         opacity = in(saved.getInt("opacity", 100), 0, 100);
         tint = in(saved.getInt("tint", 50), 0, 100);
-        button = saved.getString("button", "");
     }
 
     private static int in(int value, int min, int max) {
@@ -53,12 +50,12 @@ final class Prefs {
     void save() {
         saved.edit().putInt("type", type).putInt("size", size).putInt("unfocused", unfocused)
                 .putInt("spacing", spacing).putBoolean("loop", loop).putInt("background", background)
-                .putInt("opacity", opacity).putInt("tint", tint).putString("button", button).apply();
+                .putInt("opacity", opacity).putInt("tint", tint).apply();
     }
 
     /** How the window looks, as at first. */
     void reset() {
-        saved.edit().clear().putString("button", button).apply();
+        saved.edit().clear().apply();
         load();
     }
 }

@@ -16,13 +16,22 @@ final class Layout {
     /** In the order in which Android looks. */
     private static final String[] ROOTS = {"/odm", "/vendor", "/system"};
 
+    /** The remote's maker and model, as in the name of its table. */
+    String remote = "";
+
     private final Map<Integer, String> codes = new HashMap<>();
     private final Map<Integer, String> usages = new HashMap<>();
 
     /** @param event the remote's name in /dev/input */
     static Layout of(String event) {
         String device = "/sys/class/input/" + event + "/device/";
-        String ids = "Vendor_" + word(device + "id/vendor") + "_Product_" + word(device + "id/product");
+        String vendor = word(device + "id/vendor"), product = word(device + "id/product");
+        Layout layout = find("Vendor_" + vendor + "_Product_" + product, device);
+        layout.remote = vendor + ":" + product;
+        return layout;
+    }
+
+    private static Layout find(String ids, String device) {
         String[] names = {ids + "_Version_" + word(device + "id/version"), ids, file(word(device + "name")), "Generic"};
         for (String name : names) {
             for (String root : ROOTS) {

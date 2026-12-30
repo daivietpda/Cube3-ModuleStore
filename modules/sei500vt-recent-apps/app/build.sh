@@ -24,7 +24,7 @@ SEP=:; case "$(uname -s)" in MINGW*|MSYS*) SEP=';'; export MSYS2_ARG_CONV_EXCL='
 javac -nowarn -encoding UTF-8 --release 8 -Xlint:-options -cp "$JAR" -d "$OUT/stubs" $(find app/stubs -name '*.java')
 javac -nowarn -encoding UTF-8 --release 8 -Xlint:-options -cp "$OUT/stubs$SEP$JAR" -d "$OUT/classes" $SRC
 javac -nowarn -encoding UTF-8 --release 8 -Xlint:-options -cp "$OUT/classes" -d "$OUT/test" $(find app/test -name '*.java')
-for test in GeometryTest DoublePressTest LayoutTest; do
+for test in GeometryTest DoublePressTest LayoutTest ButtonsTest; do
   java -cp "$OUT/test$SEP$OUT/classes" io.github.daivietpda.recentapps.$test
 done
 java -cp "$LIB/d8.jar" com.android.tools.r8.D8 --release --min-api 28 --lib "$JAR" --classpath "$OUT/stubs" \

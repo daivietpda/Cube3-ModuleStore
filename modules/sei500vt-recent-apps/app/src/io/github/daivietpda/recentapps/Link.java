@@ -22,8 +22,15 @@ final class Link {
     static final int CLOSE = LIST + 3;
     /** Whether pressing Home twice opens the window: 0, 1, or ASK. */
     static final int HOME = LIST + 4;
-    /** The number of the remote's button that opens the window: 0 for none, or ASK. */
-    static final int BUTTON = LIST + 5;
+    /** All buttons that open something. */
+    static final int BUTTONS = LIST + 5;
+    static final int ASSIGN = LIST + 6;
+    /** 1: the buttons open nothing for some seconds, because the user is choosing one. 0: that is over. */
+    static final int CHOOSE = LIST + 7;
+    /** The button that was pressed last. */
+    static final int LAST = LIST + 8;
+    /** The buttons as at first. */
+    static final int RESET = LIST + 9;
     static final int ASK = -1;
 
     /** An app that was used, as the daemon tells of it. */
@@ -109,6 +116,41 @@ final class Link {
         return number(call(which, value));
     }
 
+    static List<Buttons.Button> buttons() throws RemoteException {
+        Parcel reply = call(BUTTONS, 0);
+        try {
+            List<Buttons.Button> all = new ArrayList<>();
+            for (int left = reply.readInt(); left > 0; left--) {
+                all.add(new Buttons.Button(reply.readString(), reply.readString(), reply.readString(), reply.readInt() == 1));
+            }
+            return all;
+        } finally {
+            reply.recycle();
+        }
+    }
+
+    static void assign(Buttons.Button button, String target) throws RemoteException {
+        call(ASSIGN, 0, button.id, button.name, target).recycle();
+    }
+
+    static void resetButtons() throws RemoteException {
+        call(RESET, 0).recycle();
+    }
+
+    static void choose(boolean now) throws RemoteException {
+        call(CHOOSE, now ? 1 : 0).recycle();
+    }
+
+    /** Its id, and what Android calls it. */
+    static String[] last() throws RemoteException {
+        Parcel reply = call(LAST, 0);
+        try {
+            return new String[]{reply.readString(), reply.readString()};
+        } finally {
+            reply.recycle();
+        }
+    }
+
     private static boolean yes(Parcel reply) {
         return number(reply) == 1;
     }
@@ -121,13 +163,14 @@ final class Link {
         }
     }
 
-    private static Parcel call(int what, int number) throws RemoteException {
+    private static Parcel call(int what, int number, String... texts) throws RemoteException {
         IBinder binder = daemon;
         if (binder == null) throw new RemoteException("no daemon");
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
         try {
             data.writeInt(number);
+            for (String text : texts) data.writeString(text);
             if (!binder.transact(what, data, reply, 0)) throw new RemoteException("refused");
             reply.readException();
             return reply;

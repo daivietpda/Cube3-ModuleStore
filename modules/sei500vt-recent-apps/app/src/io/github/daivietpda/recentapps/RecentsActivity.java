@@ -90,7 +90,7 @@ public final class RecentsActivity extends Activity implements Link.Listener {
 
     @Override
     protected void onNewIntent(Intent intent) {
-        // The button that opened this also closes it, unless the user is choosing it again.
+        // The button that opened this also closes it, unless the user is choosing one.
         if (settings.isShown() && settings.choosing()) return;
         if (intent.getBooleanExtra(SETTINGS, false)) openSettings();
         else leave();

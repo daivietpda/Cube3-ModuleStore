@@ -1,6 +1,7 @@
 package io.github.daivietpda.recentapps;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
@@ -13,14 +14,17 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
 /** The settings, at the right edge, so that the cards show every change at once. */
 final class SettingsPanel extends LinearLayout {
-    private static final int MAIN = 0, TILES = 1, BACKGROUND = 2;
+    private static final int MAIN = 0, TILES = 1, BACKGROUND = 2, BUTTONS = 3, APPS = 4;
     private static final int STEP = 5;
     private static final int ACCENT = 0xff7fd3f0;
     private static final int CHOOSE_TIMEOUT = 10000;  // milliseconds
@@ -30,11 +34,15 @@ final class SettingsPanel extends LinearLayout {
     private final Runnable closed;
     private final TextView title;
     private final LinearLayout rows;
+    private final ScrollView scroll;
     private final Runnable giveUp = () -> choose(null);
     private int page;
     private Choice homeRow;
-    private Button buttonRow;
+    private Action addRow;
     private boolean choosing;
+    /** The button that gets an app, and its row on the page before. */
+    private Buttons.Button button;
+    private int buttonRow;
 
     SettingsPanel(Context context, Prefs prefs, Runnable changed, Runnable closed) {
         super(context);
@@ -53,7 +61,10 @@ final class SettingsPanel extends LinearLayout {
         addView(title, new LayoutParams(LayoutParams.MATCH_PARENT, dp(104)));
         rows = new LinearLayout(context);
         rows.setOrientation(VERTICAL);
-        addView(rows, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        scroll = new ScrollView(context);
+        scroll.setFocusable(false);
+        scroll.addView(rows);
+        addView(scroll, new LayoutParams(LayoutParams.MATCH_PARENT, 0, 1));
     }
 
     void open() {
@@ -64,12 +75,14 @@ final class SettingsPanel extends LinearLayout {
     /** One page back, or the end. */
     void back() {
         if (page == MAIN) closed.run();
-        else show(MAIN, page == TILES ? 0 : 1);
+        else if (page == APPS) show(BUTTONS, buttonRow);
+        else show(MAIN, page == TILES ? 0 : page == BACKGROUND ? 1 : 3);
     }
 
     private void show(int wanted, int focused) {
         page = wanted;
         rows.removeAllViews();
+        scroll.scrollTo(0, 0);
         switch (page) {
             case MAIN:
                 title.setText(R.string.settings_title);
@@ -81,8 +94,7 @@ final class SettingsPanel extends LinearLayout {
                 homeRow = new Choice(R.string.home, new int[]{R.string.home_nothing, R.string.home_window},
                         () -> setting(Link.HOME, Link.ASK, 1), value -> setting(Link.HOME, value, 1));
                 rows.addView(homeRow);
-                buttonRow = new Button();
-                rows.addView(buttonRow);
+                link(R.string.buttons, BUTTONS);
                 rows.addView(new Action(R.string.reset, () -> {
                     prefs.reset();
                     changed.run();
@@ -110,10 +122,22 @@ final class SettingsPanel extends LinearLayout {
                         () -> prefs.opacity, value -> prefs.opacity = value));
                 rows.addView(new Slider(R.string.tint_opacity, 0, 100, () -> prefs.tint, value -> prefs.tint = value));
                 break;
+            case BUTTONS:
+                title.setText(R.string.buttons);
+                showAllButtons();
+                break;
+            case APPS:
+                title.setText(getContext().getString(R.string.button_opens, button.name));
+                showApps();
+                break;
         }
+        focus(focused);
+    }
+
+    private void focus(int wanted) {
         for (int i = 0, row = 0; i < rows.getChildCount(); i++) {
             View view = rows.getChildAt(i);
-            if (view.isFocusable() && row++ == focused) view.requestFocus();
+            if (view.isFocusable() && row++ == wanted) view.requestFocus();
         }
     }
 
@@ -130,31 +154,155 @@ final class SettingsPanel extends LinearLayout {
 
     /** The daemon may come later than this page. */
     void showButtons() {
-        if (page != MAIN) return;
-        homeRow.show();
-        buttonRow.show();
+        if (page == MAIN) homeRow.show();
+        else if (page == BUTTONS && !choosing) show(BUTTONS, 0);
     }
 
-    /** Whether the next button that is pressed is the one that will open the window. */
+    private void showAllButtons() {
+        List<Buttons.Button> all;
+        try {
+            all = Link.buttons();
+        } catch (RemoteException | RuntimeException e) {
+            Log.w("RecentApps", "No daemon for the buttons");
+            all = new ArrayList<>();
+        }
+        boolean others = false;
+        int row = 0;
+        for (Buttons.Button one : all) {
+            if (row == 0) section(R.string.buttons_own);
+            if (!one.own && !others) {
+                others = true;
+                section(R.string.buttons_others);
+            }
+            int at = row++;
+            Action action = new Action(one.name, () -> {
+                button = one;
+                buttonRow = at;
+                show(APPS, 0);
+            });
+            action.tell(name(one.target));
+            rows.addView(action);
+        }
+        if (all.isEmpty()) return;
+        section(R.string.buttons_more);
+        addRow = new Action(getContext().getString(R.string.button_add), this::startChoosing);
+        addRow.tell(getContext().getString(R.string.button_add_hint));
+        rows.addView(addRow);
+        rows.addView(new Action(R.string.buttons_reset, () -> {
+            try {
+                Link.resetButtons();
+            } catch (RemoteException | RuntimeException e) {
+                Log.w("RecentApps", "Cannot reset the buttons", e);
+            }
+            show(BUTTONS, 0);
+        }));
+    }
+
+    /** What the user calls it. */
+    private String name(String target) {
+        if (target.equals(Buttons.NOTHING)) return getContext().getString(R.string.opens_nothing);
+        if (target.equals(Buttons.RECENTS)) return getContext().getString(R.string.opens_recents);
+        if (target.equals(Buttons.SETTINGS)) return getContext().getString(R.string.opens_settings);
+        String app = target.split("/")[0];
+        PackageManager packages = getContext().getPackageManager();
+        try {
+            return packages.getApplicationLabel(packages.getApplicationInfo(app, 0)).toString();
+        } catch (PackageManager.NameNotFoundException e) {
+            return getContext().getString(R.string.opens_missing, app);
+        }
+    }
+
+    private void showApps() {
+        choice(Buttons.NOTHING, name(Buttons.NOTHING));
+        choice(Buttons.RECENTS, name(Buttons.RECENTS));
+        choice(Buttons.SETTINGS, name(Buttons.SETTINGS));
+        Buttons.Button mine = button;
+        // The names of all apps take a while.
+        new Thread(() -> {
+            List<Apps.Choice> apps = new Apps(getContext()).choices(getContext());
+            post(() -> {
+                if (page != APPS || button != mine) return;
+                section(R.string.apps);
+                int first = rows.getFocusedChild() == rows.getChildAt(0) ? 3 : -1;
+                for (Apps.Choice app : apps) {
+                    choice(app.target, app.label);
+                    boolean chosen = app.target.split("/")[0].equals(mine.target.split("/")[0]);
+                    if (chosen && first >= 0) focus(first);
+                    if (first >= 0) first++;
+                }
+            });
+        }).start();
+        if (mine.target.equals(Buttons.RECENTS)) post(() -> focus(1));
+        else if (mine.target.equals(Buttons.SETTINGS)) post(() -> focus(2));
+    }
+
+    private void choice(String target, String label) {
+        boolean now = target.isEmpty() ? button.target.isEmpty() : target.split("/")[0].equals(button.target.split("/")[0]);
+        rows.addView(new Action(now ? "✓ " + label : label, () -> {
+            try {
+                Link.assign(button, target);
+            } catch (RemoteException | RuntimeException e) {
+                Log.w("RecentApps", "Cannot save the button", e);
+            }
+            show(BUTTONS, buttonRow);
+        }));
+    }
+
+    private void startChoosing() {
+        try {
+            Link.choose(true);
+        } catch (RemoteException | RuntimeException e) {
+            return;
+        }
+        choosing = true;
+        addRow.tell(getContext().getString(R.string.button_press));
+        postDelayed(giveUp, CHOOSE_TIMEOUT);
+    }
+
+    /** Whether the next button that is pressed is the one that gets an app. */
     boolean choosing() {
         return choosing;
     }
 
     /** @param event null when the user took too long */
     void choose(KeyEvent event) {
-        String name = event == null ? "BACK" : KeyEvent.keyCodeToString(event.getKeyCode()).replace("KEYCODE_", "");
-        // The window needs these itself, and a button without a number cannot be told from others.
-        boolean back = name.equals("BACK");
-        if (!back && (name.startsWith("DPAD_") || name.startsWith("VOLUME_") || name.equals("ENTER") || name.equals("MENU")
-                || event.getScanCode() <= 0)) return;
+        Buttons.Button found = null;
+        int row = 0;
+        try {
+            if (event != null && event.getKeyCode() != KeyEvent.KEYCODE_BACK) {
+                // Android gives many buttons the same number, but the daemon can tell them apart.
+                String[] last = Link.last();
+                if (last[0].isEmpty() || Buttons.taken(last[1])) {
+                    addRow.tell(getContext().getString(R.string.button_taken));
+                    return;
+                }
+                List<Buttons.Button> all = Link.buttons();
+                for (Buttons.Button one : all) {
+                    if (one.id.equals(last[0])) {
+                        found = one;
+                        break;
+                    }
+                    row++;
+                }
+                String number = last[0].substring(last[0].lastIndexOf(':') + 1);
+                if (found == null) {
+                    found = new Buttons.Button(last[0], last[1].isEmpty() ? getContext().getString(R.string.button_name, number) : last[1],
+                            Buttons.NOTHING, false);
+                }
+            }
+            Link.choose(false);
+        } catch (RemoteException | RuntimeException e) {
+            Log.w("RecentApps", "Cannot choose a button", e);
+        }
         choosing = false;
         removeCallbacks(giveUp);
-        if (!back) {
-            prefs.button = name;
-            prefs.save();
-            setting(Link.BUTTON, event.getScanCode(), 0);
+        if (found == null) {
+            addRow.tell(getContext().getString(R.string.button_add_hint));
+            return;
         }
-        buttonRow.show();
+        button = found;
+        buttonRow = row;
+        show(APPS, 0);
     }
 
     private void section(int text) {
@@ -182,7 +330,7 @@ final class SettingsPanel extends LinearLayout {
     }
 
     private abstract class Row extends LinearLayout {
-        Row(int name) {
+        Row(CharSequence name) {
             super(SettingsPanel.this.getContext());
             setOrientation(VERTICAL);
             setGravity(Gravity.CENTER_VERTICAL);
@@ -214,10 +362,21 @@ final class SettingsPanel extends LinearLayout {
 
     private final class Action extends Row {
         private final Runnable action;
+        private TextView note;
 
         Action(int name, Runnable action) {
+            this(SettingsPanel.this.getContext().getString(name), action);
+        }
+
+        Action(String name, Runnable action) {
             super(name);
             this.action = action;
+        }
+
+        /** A second line. */
+        void tell(String text) {
+            if (note == null) addView(note = text(14, 0xffc4c7cc));
+            note.setText(text);
         }
 
         @Override
@@ -233,7 +392,7 @@ final class SettingsPanel extends LinearLayout {
         private final TextView value;
 
         Choice(int name, int[] names, IntSupplier get, IntConsumer set) {
-            super(name);
+            super(SettingsPanel.this.getContext().getString(name));
             this.names = names;
             this.get = get;
             this.set = set;
@@ -258,36 +417,6 @@ final class SettingsPanel extends LinearLayout {
         }
     }
 
-    private final class Button extends Row {
-        private final TextView value = text(14, 0xffc4c7cc);
-
-        Button() {
-            super(R.string.button);
-            addView(value);
-            show();
-        }
-
-        void show() {
-            int number = setting(Link.BUTTON, Link.ASK, 0);
-            if (choosing) value.setText(R.string.button_press);
-            else if (number == 0) value.setText(R.string.button_none);
-            else value.setText(getContext().getString(R.string.button_is,
-                    prefs.button.isEmpty() || prefs.button.equals("UNKNOWN") ? String.valueOf(number) : prefs.button));
-        }
-
-        /** OK waits for a button, and Left takes it away. */
-        @Override
-        void change(int by, boolean round) {
-            if (round) {
-                choosing = true;
-                postDelayed(giveUp, CHOOSE_TIMEOUT);
-            } else if (by < 0) {
-                setting(Link.BUTTON, 0, 0);
-            }
-            show();
-        }
-    }
-
     private final class Slider extends Row {
         private final int min, max;
         private final IntSupplier get;
@@ -296,7 +425,7 @@ final class SettingsPanel extends LinearLayout {
         private final TextView value;
 
         Slider(int name, int min, int max, IntSupplier get, IntConsumer set) {
-            super(name);
+            super(SettingsPanel.this.getContext().getString(name));
             this.min = min;
             this.max = max;
             this.get = get;

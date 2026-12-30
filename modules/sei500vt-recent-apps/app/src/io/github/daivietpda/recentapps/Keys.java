@@ -22,8 +22,11 @@ import java.util.TreeMap;
  */
 final class Keys implements Runnable {
     interface Listener {
-        /** @param name what the key means, without KEYCODE_ in front, or "" when it means nothing */
-        void onKey(String name, int code, boolean down);
+        /**
+         * @param button see {@link Buttons}
+         * @param name what the key means, without KEYCODE_ in front, or "" when it means nothing
+         */
+        void onKey(String button, String name, boolean down);
     }
 
     private static final String FOLDER = "/dev/input";
@@ -138,7 +141,7 @@ final class Keys implements Runnable {
         if (type == EV_MSC && code == MSC_SCAN) remote.usage = value;
         else if (type == EV_SYN) remote.usage = 0;
         else if (type == EV_KEY && (value == DOWN || value == UP)) {
-            listener.onKey(remote.layout.name(code, remote.usage), code, value == DOWN);
+            listener.onKey(Buttons.id(remote.layout.remote, code, remote.usage), remote.layout.name(code, remote.usage), value == DOWN);
         }
     }
 }

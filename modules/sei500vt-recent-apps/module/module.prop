@@ -1,6 +1,6 @@
 id=sei500vt_recent_apps
 name=SEI500VT - Recent Apps
-version=v0.1.0
-versionCode=1
+version=v0.2.0
+versionCode=3
 author=daivietpda
-description=Press HOME twice for a window with the apps you used, each with its picture. Go back to one, close one, or close all to free memory. Tiles, background and the button that opens it can be changed (Menu, or hold OK). For Android 9 and 10.
+description=Press HOME twice for a window with the apps you used, each with its picture. Go back to one, close one, or close all to free memory. The remote's app buttons (GUIDE, REC and the three below on the B13C) open apps that you choose. All of it can be changed (Menu, or hold OK). For Android 9 and 10.

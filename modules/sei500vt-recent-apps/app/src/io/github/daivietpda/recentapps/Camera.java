@@ -1,6 +1,7 @@
 package io.github.daivietpda.recentapps;
 
 import android.graphics.Bitmap;
+import android.graphics.GraphicBuffer;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.media.Image;
@@ -50,7 +51,14 @@ final class Camera {
         // In Android 9 only the graphics chip can read this, and its driver needs 10 MB of memory.
         if (Build.VERSION.SDK_INT < 29) return SurfaceControl.screenshot(new Rect(), WIDTH, HEIGHT, 0);
         if (reader == null) reader = ImageReader.newInstance(WIDTH, HEIGHT, PixelFormat.RGBA_8888, 2);
-        SurfaceControl.screenshot(SurfaceControl.getInternalDisplayToken(), reader.getSurface(), new Rect(), WIDTH, HEIGHT, false, 0);
+        // SurfaceControl.screenshot() with a surface does the same, but leaves the 900 KB of every picture to the garbage
+        // collector, which has nothing else to do here and hardly ever comes.
+        GraphicBuffer shot = SurfaceControl.screenshotToBuffer(SurfaceControl.getInternalDisplayToken(), new Rect(), WIDTH, HEIGHT, false, 0).getGraphicBuffer();
+        try {
+            reader.getSurface().attachAndQueueBuffer(shot);
+        } finally {
+            shot.destroy();
+        }
         try (Image image = reader.acquireLatestImage()) {
             if (image == null) return null;
             Image.Plane pixels = image.getPlanes()[0];

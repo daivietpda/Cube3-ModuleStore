@@ -6,9 +6,12 @@ import android.app.IActivityManager;
 import android.app.TaskStackListener;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.IPackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,6 +25,7 @@ import android.os.Process;
 import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.service.dreams.IDreamManager;
 import android.system.Os;
 import android.util.Log;
@@ -54,12 +58,19 @@ public final class Daemon {
     private static final long[] SETTLED = {3000, 15000};
     /** The home screen may be late, and then it is in front of the window. */
     private static final long LATE = 400;
+    /** Time for the picture of the app that is on the screen. */
+    private static final int AFTER_BUTTON = 40;
+    private static final long CHOOSING = 11000;
+    private static final String STORE = "com.android.vending";
 
     private final IActivityManager activities = IActivityManager.Stub.asInterface(ServiceManager.getService("activity"));
     private final IPowerManager power = IPowerManager.Stub.asInterface(ServiceManager.getService("power"));
     private final Runnable openAgain = this::openAgain;
     private Camera camera;
     private Opener opener;
+    private Buttons buttons;
+    private volatile String lastButton = "", lastName = "";
+    private volatile long choosing;
     private Handler photos;
     private Handler links;
     private long lastPicture;
@@ -81,7 +92,7 @@ public final class Daemon {
                 look(args[1]);
                 break;
             case "keys":
-                new Keys((name, code, down) -> System.out.println(code + " " + name + (down ? " down" : " up"))).run();
+                new Keys((button, name, down) -> System.out.println(button + " " + name + (down ? " down" : " up"))).run();
                 break;
             default:
                 System.err.println("serve | list | look FILE | keys");
@@ -120,6 +131,7 @@ public final class Daemon {
         Os.umask(0077);  // the pictures are for root only
         camera = new Camera(new File(FOLDER, "pictures"));
         opener = new Opener(new File(FOLDER, "buttons"));
+        buttons = new Buttons(new File(FOLDER, "apps"), opener.button);
         photos = handler("photos");
         links = handler("links");
         activities.registerTaskStackListener(new TaskStackListener() {
@@ -155,17 +167,72 @@ public final class Daemon {
         return new Handler(thread.getLooper());
     }
 
-    private void onKey(String name, int code, boolean down) {
+    private void onKey(String button, String name, boolean down) {
         links.removeCallbacks(openAgain);
-        int delay = opener.onKey(name, code, down);
-        boolean button = delay == Opener.AFTER_BUTTON;
-        if (button || down && !Layout.stays(name)) {
-            long pause = button || name.equals("HOME") ? 0 : KEY_PAUSE;
+        if (down) {
+            lastName = name;
+            lastButton = button;
+        }
+        int delay = opener.onKey(name, down);
+        // The user is choosing a button in the settings.
+        if (SystemClock.uptimeMillis() < choosing) return;
+        String target = down ? buttons.target(button) : Buttons.NOTHING;
+        // Some remotes have a button for the window, but Android does nothing with it on a TV.
+        if (down && target.isEmpty() && name.equals("APP_SWITCH")) target = Buttons.RECENTS;
+        boolean opens = !target.isEmpty();
+        if (opens || down && !Layout.stays(name)) {
+            long pause = opens || name.equals("HOME") ? 0 : KEY_PAUSE;
             photos.postAtFrontOfQueue(() -> takePicture(pause));
         }
-        if (delay == Opener.NEVER) return;
-        links.postDelayed(this::open, delay);
-        if (!button) links.postDelayed(openAgain, delay + LATE);
+        if (opens) {
+            String wanted = target;
+            links.postDelayed(() -> open(wanted), AFTER_BUTTON);
+        } else if (delay != Opener.NEVER) {
+            links.postDelayed(this::open, delay);
+            links.postDelayed(openAgain, delay + LATE);
+        }
+    }
+
+    /** @param target see {@link Buttons} */
+    private void open(String target) {
+        if (target.equals(Buttons.RECENTS)) {
+            open();
+            return;
+        }
+        try {
+            if (!power.isInteractive()) return;
+            if (target.equals(Buttons.SETTINGS)) {
+                start(new Intent(Settings.ACTION_SETTINGS));
+                return;
+            }
+            ComponentName activity = ComponentName.unflattenFromString(target);
+            String app = activity == null ? target : activity.getPackageName();
+            // The user's choice, or after an update of the app whatever it opens with now, or its page in the store.
+            if (activity != null && start(new Intent(Intent.ACTION_MAIN).setComponent(activity))) return;
+            if (startApp(app, Intent.CATEGORY_LEANBACK_LAUNCHER) || startApp(app, Intent.CATEGORY_LAUNCHER)) return;
+            start(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + app)).setPackage(STORE));
+        } catch (RemoteException | RuntimeException e) {
+            Log.w(TAG, "Cannot open " + target, e);
+        }
+    }
+
+    /** Android itself would only find the apps that also say they are for the category DEFAULT, and many do not. */
+    private boolean startApp(String app, String category) throws RemoteException {
+        Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(category).setPackage(app);
+        List<ResolveInfo> found = packages().queryIntentActivities(intent, null, 0, USER).getList();
+        if (found.isEmpty()) return false;
+        ActivityInfo activity = found.get(0).activityInfo;
+        return start(intent.setPackage(null).setClassName(activity.packageName, activity.name));
+    }
+
+    private static IPackageManager packages() {
+        return IPackageManager.Stub.asInterface(ServiceManager.getService("package"));
+    }
+
+    private boolean start(Intent intent) throws RemoteException {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        // Less than 0 is an error, such as no such activity.
+        return activities.startActivity(null, "com.android.shell", intent, null, null, null, 0, 0, null, null) >= 0;
     }
 
     private void open() {
@@ -333,7 +400,7 @@ public final class Daemon {
     private final Binder service = new Binder() {
         @Override
         protected boolean onTransact(int what, Parcel data, Parcel reply, int flags) throws RemoteException {
-            if (what < Link.LIST || what > Link.BUTTON) return super.onTransact(what, data, reply, flags);
+            if (what < Link.LIST || what > Link.RESET) return super.onTransact(what, data, reply, flags);
             // Only our app gets this binder, and another app cannot use it when it got it from there.
             if (Binder.getCallingUid() != uid()) return false;
             int id = data.readInt();
@@ -362,10 +429,39 @@ public final class Daemon {
                     reply.writeInt(closed ? 1 : 0);
                     break;
                 case Link.HOME:
-                case Link.BUTTON:
-                    int value = opener.setting(what, id);
+                    int value = opener.setting(id);
                     reply.writeNoException();
                     reply.writeInt(value);
+                    break;
+                case Link.BUTTONS:
+                    List<Buttons.Button> all = buttons.all();
+                    reply.writeNoException();
+                    reply.writeInt(all.size());
+                    for (Buttons.Button button : all) {
+                        reply.writeString(button.id);
+                        reply.writeString(button.name);
+                        reply.writeString(button.target);
+                        reply.writeInt(button.own ? 1 : 0);
+                    }
+                    break;
+                case Link.ASSIGN:
+                case Link.RESET:
+                    try {
+                        if (what == Link.RESET) buttons.reset();
+                        else buttons.set(data.readString(), data.readString(), data.readString());
+                    } catch (IOException e) {
+                        Log.w(TAG, "Cannot save the buttons", e);
+                    }
+                    reply.writeNoException();
+                    break;
+                case Link.CHOOSE:
+                    choosing = id == 0 ? 0 : SystemClock.uptimeMillis() + CHOOSING;
+                    reply.writeNoException();
+                    break;
+                case Link.LAST:
+                    reply.writeNoException();
+                    reply.writeString(lastButton);
+                    reply.writeString(lastName);
                     break;
             }
             return true;
@@ -375,7 +471,7 @@ public final class Daemon {
     /** The user that Android made for our app. */
     private int uid() throws RemoteException {
         if (uid < 0) {
-            uid = IPackageManager.Stub.asInterface(ServiceManager.getService("package")).getPackageUid(Link.PACKAGE, 0, USER);
+            uid = packages().getPackageUid(Link.PACKAGE, 0, USER);
         }
         return uid;
     }
