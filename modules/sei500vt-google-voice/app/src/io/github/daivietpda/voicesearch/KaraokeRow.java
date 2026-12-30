@@ -34,9 +34,9 @@ final class KaraokeRow extends Row {
         return SystemClock.elapsedRealtime() < singingUntil;
     }
 
-    /** Whether a song's name alone is always enough, and not only after "karaoke" was said. */
+    /** Whether a song's name alone is always enough, and not only after "karaoke" was said, as at first. */
     private static boolean always(Context context) {
-        return !"word".equals(prefs(context).getString("karaoke", ""));
+        return "always".equals(prefs(context).getString("karaoke", ""));
     }
 
     /** Every name, only with the word, off. */

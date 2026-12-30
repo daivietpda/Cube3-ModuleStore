@@ -4,9 +4,9 @@ Module Magisk cho SEI500VT, chạy trên Android 9 và cả Android 10 của SEI
 
 - **Kênh TV:** nói "VTV1", hiện hàng của FPT Play, VTVgo, TV360, MyTV, TiviMate nếu máy có app đó. "Mở luôn kênh" bật trong cài đặt.
 - **Phim:** hàng Nuvio và Netflix nếu có app.
-- **Mở app:** "mở Netflix", hoặc lệnh riêng tự đặt.
+- **Mở app:** "mở Netflix", hoặc lệnh riêng tự đặt. Có sẵn lệnh "tìm kiếm giọng nói" để mở app cài đặt của module.
 - **YouTube:** "mở bài ...", "mở video ...".
-- **Karaoke:** nói tên bài hoặc "karaoke ...", mở trang chỉ có các bài karaoke trên YouTube, 4 bài một hàng, cuộn xuống tự tải thêm. Tìm phim thì nói "phim ...". Đổi trong cài đặt: Mọi tên bài, Khi nói karaoke, Tắt.
+- **Karaoke:** nói "karaoke ..." (hoặc chỉ tên bài, nếu chọn "Mọi tên bài"), mở trang chỉ có các bài karaoke trên YouTube, 4 bài một hàng, cuộn xuống tự tải thêm. Tìm phim thì nói "phim ...". Đổi trong cài đặt: Mọi tên bài, Khi nói karaoke, Tắt.
 - **Cài đặt:** nút Action của module trong Magisk, hoặc app "Tìm kiếm giọng nói".
 
 Đã bỏ so với bản Cube: thay nút Alexa, micro trên thân máy, "OK Google", đọc chữ vào bàn phím Fire TV, cấp micro cho app, tắt tiếng "bing".

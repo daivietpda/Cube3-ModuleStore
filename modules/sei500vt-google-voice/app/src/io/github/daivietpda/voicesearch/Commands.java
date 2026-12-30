@@ -7,10 +7,22 @@ import java.util.TreeMap;
 
 /** The user's own words for opening an app, as "xem đá bóng" for FPT Play: words to target, see {@link AppList#start}. */
 final class Commands {
+    /** The one command that is there at first: it opens this app. */
+    private static final String FIRST = "tìm kiếm giọng nói";
+
     private Commands() {}
 
-    private static SharedPreferences prefs(Context context) {
-        return context.getSharedPreferences("commands", Context.MODE_PRIVATE);
+    private static synchronized SharedPreferences prefs(Context context) {
+        SharedPreferences commands = context.getSharedPreferences("commands", Context.MODE_PRIVATE);
+        SharedPreferences settings = context.getSharedPreferences("settings", Context.MODE_PRIVATE);
+        // Only once, so that it stays away when the user removes it.
+        if (!settings.getBoolean("first_command", false)) {
+            settings.edit().putBoolean("first_command", true).apply();
+            boolean taken = false;
+            for (String command : commands.getAll().keySet()) taken |= AppNames.isSame(command, FIRST);
+            if (!taken) commands.edit().putString(FIRST, context.getPackageName()).apply();
+        }
+        return commands;
     }
 
     static Map<String, String> all(Context context) {
