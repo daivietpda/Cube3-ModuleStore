@@ -45,8 +45,8 @@
         "vi": "App gần đây"
       },
       "description": {
-        "en": "Press HOME twice for a window with the apps you used, each with a picture of its screen. Go back to an app, close one, or close all to free memory. Tiles, their size and the background can be changed, and another button of the remote can open it as well.",
-        "vi": "Bấm HOME hai lần là hiện cửa sổ các app vừa dùng, mỗi app có ảnh màn hình của nó. Mở lại app, đóng một app hoặc đóng tất cả để giải phóng RAM. Đổi được kiểu thẻ, cỡ thẻ, nền, và chọn thêm một nút khác trên remote để mở."
+        "en": "Press HOME twice for a window with the apps you used, each with a picture of its screen. Go back to an app, close one, or close all to free memory. The remote's app buttons work too: GUIDE, REC, T|V, NETFLIX and YouTube of the B13C, or any other button, each opens the app that you choose.",
+        "vi": "Bấm HOME hai lần là hiện cửa sổ các app vừa dùng, mỗi app có ảnh màn hình của nó. Mở lại app, đóng một app hoặc đóng tất cả để giải phóng RAM. Dùng được cả các nút ứng dụng trên remote: GUIDE, REC, T|V, NETFLIX, YouTube của B13C hoặc nút bất kỳ, mỗi nút mở app bạn chọn."
       },
       "category": "system",
       "author": "daivietpda",
@@ -56,11 +56,11 @@
         "en": "Made by daivietpda.",
         "vi": "Tác giả daivietpda."
       },
-      "version": "v0.1.0",
-      "versionCode": 1,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/sei500vt-recent-apps-v0.1.0/sei500vt-recent-apps-v0.1.0.zip",
-      "sha256": "4b541a0a9444e16819466022b52d3825c2e34f7302664dae7bd7bb859517a98f",
-      "size": 96722,
+      "version": "v0.2.0",
+      "versionCode": 3,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/sei500vt-recent-apps-v0.2.0/sei500vt-recent-apps-v0.2.0.zip",
+      "sha256": "3e95c94d6bf34123d6beb873fcef51bedab6e91cc50ed9b2d50d7881b2988d4a",
+      "size": 102993,
       "devices": [
         "SEI500VT",
         "tai"
@@ -69,8 +69,8 @@
       "conflicts": [],
       "minMagisk": 30000,
       "notes": {
-        "en": "For Android 9 and for the Android 10 of the SEI500C on this box. Restart the box after installing, then press HOME twice. Left/Right: choose, OK: open, Up: close, Down then OK: close all, Menu or holding OK: settings, where HOME twice can be turned off and another button chosen, such as F1. The module takes a picture of the screen when you leave an app; the pictures stay on the box, only root can read them, and closing an app deletes its picture.",
-        "vi": "Dùng cho Android 9 và cả Android 10 của SEI500C chạy trên box này. Khởi động lại box sau khi cài rồi bấm HOME hai lần. Trái/Phải: chọn app, OK: mở lại, Lên: đóng app, Xuống rồi OK: đóng tất cả, Menu hoặc giữ OK: cài đặt, trong đó tắt được HOME hai lần và chọn được nút khác như F1. Module chụp màn hình khi bạn rời một app; ảnh chỉ nằm trên box, chỉ quyền root đọc được, và bị xoá khi bạn đóng app đó."
+        "en": "For Android 9 and for the Android 10 of the SEI500C on this box. Restart the box after installing, then press HOME twice. Left/Right: choose, OK: open, Up: close, Down then OK: close all, Menu or holding OK: settings, where HOME twice can be turned off and the app buttons get their apps. At first GUIDE opens the settings of the box, REC this window, T|V VTVgo, NETFLIX FPT Play and YouTube YouTube. The module takes a picture of the screen when you leave an app; the pictures stay on the box, only root can read them, and closing an app deletes its picture.",
+        "vi": "Dùng cho Android 9 và cả Android 10 của SEI500C chạy trên box này. Khởi động lại box sau khi cài rồi bấm HOME hai lần. Trái/Phải: chọn app, OK: mở lại, Lên: đóng app, Xuống rồi OK: đóng tất cả, Menu hoặc giữ OK: cài đặt, trong đó tắt được HOME hai lần và gán app cho các nút. Ban đầu GUIDE mở Cài đặt của box, REC mở cửa sổ này, T|V mở VTVgo, NETFLIX mở FPT Play, YouTube mở YouTube. Module chụp màn hình khi bạn rời một app; ảnh chỉ nằm trên box, chỉ quyền root đọc được, và bị xoá khi bạn đóng app đó."
       },
       "status": "experimental"
     }
