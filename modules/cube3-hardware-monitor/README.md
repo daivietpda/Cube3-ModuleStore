@@ -1,0 +1,140 @@
+# Fire TV Cube 3 - Hardware Monitor
+
+A Magisk module that gives the Fire TV Cube 3rd gen (`gazelle`, Fire OS 7) a small window over all
+apps with what the hardware does, like the Hardware monitor of the Ugoos AM6. It also tells what kind
+of Dolby Vision film plays, such as Profile 7 FEL. All code and pictures here are our own; nothing is
+taken from Ugoos, Amazon or onn.
+
+## Use
+
+| Menu button | Does |
+| --- | --- |
+| three quick presses | show or hide the window |
+| two quick presses | show the display mode and the sound for some seconds |
+
+The button still does what it does in the app that is open.
+
+For the settings open **Hardware monitor** (Theo dõi phần cứng) from your apps, or run this module's
+action in Magisk or the Cube3 Module Store.
+
+| Line | Example | From |
+| --- | --- | --- |
+| Network speed, down and up | `10.3 kB/s` | `/proc/net/dev`, cable and Wi-Fi |
+| Wi-Fi signal | `-41 dBm` | `/proc/net/wireless`; no line with a cable |
+| IP address, MAC address | | the network in use |
+| CPU temperature | `45°C` | the warmer of the two sensors of the cores |
+| CPU frequency | `2208/666 MHz` | cores 0-3 / cores 4-7 |
+| CPU load | `32%` | `/proc/stat`, all cores |
+| RAM in use | `1.09 GB/1.93 GB` | `/proc/meminfo` |
+| App in front, and its RAM | `com.nuvio.tv.test`, `312 MB` | Android; the RAM of all its processes, every 5 seconds, as the TOTAL of `dumpsys meminfo` |
+| Display mode | `2160p 59.94Hz` | the HDMI driver |
+| HDMI colors | `HDR10 420 8bit` | the HDMI driver |
+| HDMI sound | `PCM stereo 48kHz`, `DTS:X` | see below; `No sound` when nothing plays |
+| HDCP version | `HDCP 2.2` | the HDMI driver |
+| Video | `HEVC 3840x2160 23.98fps` | the driver of the video decoders; no line when none is at work |
+| Dropped frames | `0 dropped` | the same; since the film started |
+| Dolby Vision film | `P7 FEL · display-led` | see below; no line when none plays |
+| Time since start, Root | `01:02:03`, `Magisk 30.7` | |
+
+IP, MAC, HDCP, time and root are off at first. The window's place, text size, background and headers can be
+changed. The message can also come by itself when the display mode changes (on at first) or when the
+sound changes (off at first); its color, place, time, size and background can be changed.
+
+HDMI lines tell what goes to the TV; the lines for video tell what the film is. An app that decodes the
+film by itself, without the decoders of the Cube, has no line for video.
+
+### Sound
+
+The HDMI driver tells the kind of sound, but has no name for DTS-HD MA (it writes `MAX`) and keeps the last
+kind when nothing plays any more; the window has the right name, and `No sound`. DTS:X goes to the TV
+inside of DTS-HD MA, and Atmos inside of Dolby Digital+ or TrueHD, so the drivers cannot tell these apart.
+The player can: Nuvio writes it to the log when a film starts, and Kodi answers when it is asked. Then the
+line is `DTS:X`, `Dolby Digital+ Atmos` or `Dolby TrueHD Atmos`. With other players it is `DTS-HD MA`,
+`Dolby Digital+` or `Dolby TrueHD`.
+
+Kodi has two ways for passthrough, and the line is right with both. With `AudioTrack (IEC)` Kodi packs the
+sound itself; the driver then takes DTS-HD MA for `Dolby TrueHD` and DTS-HD HRA for PCM with 192 kHz. With
+`AudioTrack (RAW)` the driver cannot tell DTS-HD HRA from DTS-HD MA. So while Kodi is in front, the daemon
+asks it once a second on the port 9090 of the Cube itself. That needs `Allow remote control from
+applications on this system` in Kodi (Settings, Services, Control), which is on by default. When Kodi sends
+PCM, as it does for a moment when a film starts, the line is `PCM`.
+
+### Dolby Vision
+
+While a Dolby Vision film plays, the window has a line with its kind, such as `P7 FEL · display-led`.
+
+| Text | Means |
+| --- | --- |
+| `P7 FEL` | the full second layer is put into the picture: the driver's count of such pictures goes up |
+| `P7 FEL (base layer only)` | the film has that layer, but it does not get into the picture |
+| `P7 MEL`, `P5`, `P8` | from what the FEL modules for Nuvio and Kodi write to the log, or from Kodi itself |
+| `P7` alone | Kodi tells the profile, but not the kind of the second layer |
+| `Dolby Vision` alone | the profile is not known: other players do not tell |
+| `display-led`, `player-led` | whether the TV or the Cube does the work (`player-led` is also called LLDV) |
+| `HDR10`, `SDR` at the end | the TV gets this in place of Dolby Vision |
+
+FEL needs the `dvfel` driver of the module Fire TV AV (`firetv_passthrough`) and a player that uses it,
+such as Nuvio with the module `cube3_nuvio_fel`. This module only reads; it does not bring FEL itself.
+
+## Tested
+
+On two Cubes with Fire OS 7.7.1.8 and Magisk 30.7.
+
+- v0.1.0, first Cube: the window after a restart, over the home screen, YouTube and Downloader; two and
+  three presses on Menu, sent as the infrared remote sends them; all lines, the settings and that they
+  are kept after a restart; the message when the display mode changes, with a stand-in for the driver's
+  file; sleeping and waking.
+- v0.2.0, second Cube: two and three presses on Menu again; a Profile 7 FEL film in Nuvio, with no
+  picture dropped by the decoders in the ten seconds measured. The screen cannot be captured while such
+  a film plays, so how the line looks, and "base layer only", were checked over other screens with
+  stand-ins for the driver's files.
+- v0.2.1 only takes out the badge that v0.2.0 showed when a Dolby Vision film started.
+- v0.4.0, both Cubes: the app in front and its RAM, against `dumpsys meminfo` (within 1%); the Wi-Fi
+  signal; codec, size, frame rate and dropped frames of an AV1 video in YouTube and the Profile 7 FEL film
+  in Nuvio, the first against Amazon's System X-Ray, both against the driver's file; no picture dropped in
+  15 seconds of the film; new lines are on after an update, also when others were chosen before.
+- v0.4.1, second Cube, in Nuvio: files with DTS:X (also after a pause), DTS-HD MA and Dolby Digital+ with
+  Atmos, against the kernel's own name for the sound; `No sound` after them; Dolby Vision files with
+  Profile 5 and Profile 7 MEL.
+- v0.4.2, second Cube: in Kodi 22 with the module `cube3_kodi_fel`, eight files with Profile 5, 7 MEL and
+  8; in Nuvio, Profile 7 MEL, Profile 8 and DTS:X. A film with Profile 7 in two tracks is HDR10 in Kodi, and
+  then there is no Dolby Vision line.
+- v0.4.3, second Cube, in Kodi 22 with passthrough by `AudioTrack (RAW)` and by `AudioTrack (IEC)`, against
+  Kodi's log and the driver: DTS:X, DTS:X IMAX, DTS-HD MA, DTS-HD HRA, DTS, Dolby TrueHD and Dolby Digital+
+  with and without Atmos, Dolby Digital, PCM. In the build `org.xbmc.kodi.fel`: DTS:X, Profile 5, 7 and 8.
+  In Nuvio again: DTS:X (also after a pause), DTS-HD MA, Dolby Digital+ with Atmos, Profile 5, 7 MEL, 7 FEL
+  and 8. Nuvio plays a `.ts` file with Profile 8 as HDR10, and then there is no Dolby Vision line.
+- v0.4.3, first Cube: removing the module. After a restart the app, its settings and the daemon are gone.
+
+While a film plays the daemon and the app each take about 1% of one core. They take about 19 and 27 MB
+of RAM.
+
+Not tested: other codecs than AV1, HEVC and H.264, other players than Nuvio and Kodi for Dolby Vision,
+`player-led`, HDR10+, a change of the display mode made in the settings of the Cube, the message for a
+change of the sound, the Menu button of the real remote, other versions of Fire OS 7.
+
+## How it works
+
+- `Daemon.java` is in the same APK as the app, but `service.sh` starts it as root with `app_process`.
+  It reads the hardware once a second (`Sensors.java`), as most of it is closed to apps, and looks at
+  the keys of the remote (`Keys.java`) without taking them.
+- `Dolby.java` and `Sound.java` put together what is known of the film. It is read from files, as another
+  process each second could cost the film pictures; only when a film or its sound starts, `logcat` runs
+  once or twice.
+- `Kodi.java` asks Kodi for the kind of sound and the Dolby Vision profile, on one connection that stays
+  open while Kodi is in front.
+- The app only draws: `Overlay.java`, `Message.java` and the settings. It is in `/system/priv-app`
+  because Android then lets it draw over other apps without asking. Only root can send it values.
+- While the window is hidden, the daemon lets go of the app and Android may stop it. While the Cube
+  sleeps, nothing is read.
+
+## Build
+
+`bash build.sh` needs python3, a JDK and the Android SDK. Set `APP_KEYSTORE` and `APP_KEYSTORE_PASS`
+to sign with a lasting key; otherwise the APK gets a throwaway key, and cannot replace another build.
+
+To look for faults on the Cube, as root:
+
+    export CLASSPATH=/data/adb/modules/cube3_hardware_monitor/system/priv-app/Cube3HardwareMonitor/Cube3HardwareMonitor.apk
+    app_process /system/bin io.github.daivietpda.hwmonitor.Daemon read
+    logcat -s Cube3HwMonitor

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Theo dõi phần cứng</string>
+    <string name="no_daemon">Module Theo dõi phần cứng chưa chạy. Hãy khởi động lại Cube, hoặc xem trong Magisk module đã bật chưa.</string>
+
+    <string name="shown">Hiện cửa sổ thông số</string>
+    <string name="shown_hint">Bấm nhanh 3 lần nút Menu để ẩn/hiện</string>
+    <string name="window_settings">Cài đặt cửa sổ</string>
+    <string name="message_settings">Thông báo hình ảnh và âm thanh</string>
+    <string name="message_hint">Bấm nhanh 2 lần nút Menu để xem</string>
+
+    <string name="network">Mạng</string>
+    <string name="network_usage">Tốc độ mạng</string>
+    <string name="wifi">Tín hiệu Wi-Fi</string>
+    <string name="ip">Địa chỉ IP</string>
+    <string name="mac">Địa chỉ MAC</string>
+    <string name="bytes">Tốc độ tính bằng byte thay vì bit</string>
+
+    <string name="processor">CPU và RAM</string>
+    <string name="temperature">Nhiệt độ CPU</string>
+    <string name="frequency">Xung nhịp CPU</string>
+    <string name="load">Mức tải CPU</string>
+    <string name="ram">RAM đang dùng</string>
+    <string name="app">Ứng dụng đang mở và RAM của nó</string>
+
+    <string name="other">Khác</string>
+    <string name="display">Chế độ hiển thị</string>
+    <string name="color">Màu HDMI</string>
+    <string name="dolby">Phim Dolby Vision</string>
+    <string name="base_only">chỉ lớp nền</string>
+    <string name="audio">Âm thanh HDMI</string>
+    <string name="silent">Không có âm thanh</string>
+    <string name="hdcp">Phiên bản HDCP</string>
+    <string name="video">Codec, độ phân giải và fps của video</string>
+    <string name="dropped">Khung hình bị rớt</string>
+    <string name="dropped_count">Rớt %d khung hình</string>
+    <string name="uptime">Thời gian hoạt động</string>
+    <string name="root">Root</string>
+    <string name="reset">Đặt lại như ban đầu</string>
+
+    <string name="across">Vị trí ngang</string>
+    <string name="down">Vị trí dọc</string>
+    <string name="size">Cỡ chữ</string>
+    <string name="opacity">Độ đậm của nền</string>
+    <string name="headers">Hiện tiêu đề nhóm</string>
+
+    <string name="tells_display">Khi đổi chế độ hiển thị</string>
+    <string name="tells_audio">Khi đổi định dạng âm thanh</string>
+    <string name="message_color">Màu chữ</string>
+    <string name="message_place">Vị trí</string>
+    <string name="message_time">Số giây hiển thị</string>
+    <string name="message_now">Xem thử ngay</string>
+    <string name="top">Trên</string>
+    <string name="bottom">Dưới</string>
+    <string name="blue">Xanh dương</string>
+    <string name="white">Trắng</string>
+    <string name="green">Xanh lá</string>
+    <string name="yellow">Vàng</string>
+    <string name="orange">Cam</string>
+</resources>

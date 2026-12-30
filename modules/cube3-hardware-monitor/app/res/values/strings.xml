@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hardware monitor</string>
+    <string name="no_daemon">The Hardware monitor module is not running. Restart the Cube, or check in Magisk that the module is on.</string>
+
+    <string name="shown">Show the window</string>
+    <string name="shown_hint">Three presses on Menu show or hide it</string>
+    <string name="window_settings">Window settings</string>
+    <string name="message_settings">Display and sound message</string>
+    <string name="message_hint">Two presses on Menu show it</string>
+
+    <string name="network">Network</string>
+    <string name="network_usage">Network speed</string>
+    <string name="wifi">Wi-Fi signal</string>
+    <string name="ip">IP address</string>
+    <string name="mac">MAC address</string>
+    <string name="bytes">Speed in bytes, not bits</string>
+
+    <string name="processor">CPU and RAM</string>
+    <string name="temperature">CPU temperature</string>
+    <string name="frequency">CPU frequency</string>
+    <string name="load">CPU load</string>
+    <string name="ram">RAM in use</string>
+    <string name="app">App in front, with its RAM</string>
+
+    <string name="other">Other</string>
+    <string name="display">Display mode</string>
+    <string name="color">HDMI colors</string>
+    <string name="dolby">Dolby Vision film</string>
+    <string name="base_only">base layer only</string>
+    <string name="audio">HDMI sound</string>
+    <string name="silent">No sound</string>
+    <string name="hdcp">HDCP version</string>
+    <string name="video">Video codec, size and frame rate</string>
+    <string name="dropped">Dropped frames</string>
+    <string name="dropped_count">%d dropped</string>
+    <string name="uptime">Time since start</string>
+    <string name="root">Root</string>
+    <string name="reset">All settings as at first</string>
+
+    <string name="across">Left to right</string>
+    <string name="down">Top to bottom</string>
+    <string name="size">Text size</string>
+    <string name="opacity">Background opacity</string>
+    <string name="headers">Show headers</string>
+
+    <string name="tells_display">When the display mode changes</string>
+    <string name="tells_audio">When the sound changes</string>
+    <string name="message_color">Text color</string>
+    <string name="message_place">Place</string>
+    <string name="message_time">Seconds on the screen</string>
+    <string name="message_now">Show it now</string>
+    <string name="top">Top</string>
+    <string name="bottom">Bottom</string>
+    <string name="blue">Blue</string>
+    <string name="white">White</string>
+    <string name="green">Green</string>
+    <string name="yellow">Yellow</string>
+    <string name="orange">Orange</string>
+</resources>
