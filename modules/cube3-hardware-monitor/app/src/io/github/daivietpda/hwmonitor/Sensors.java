@@ -60,6 +60,7 @@ final class Sensors {
     private final List<String> streams = new ArrayList<>();
     private final Sound film = new Sound();
     private String sound = "";
+    private int soundTries;
     private long soundTime = -SOUND_EVERY;
 
     Sensors(String root, IActivityManager activities) {
@@ -226,11 +227,16 @@ final class Sensors {
         if (!Sound.hides(audio)) return audio;
         // As for the film, only when the sound starts, and not at each start if there are many.
         String now = audio + started;
-        long time = SystemClock.elapsedRealtime();
-        if (!now.equals(sound) && time - soundTime >= SOUND_EVERY) {
+        if (!now.equals(sound)) {
             sound = now;
+            soundTries = LOG_TRIES;
+        }
+        long time = SystemClock.elapsedRealtime();
+        if (soundTries > 0 && time - soundTime >= SOUND_EVERY) {
             soundTime = time;
-            if (!film.readLog(log("PlayerViewModel")) && !isInFront(film.process)) film.forget();
+            boolean isNew = film.readLog(log(Sound.WRITERS));
+            soundTries = isNew ? 0 : soundTries - 1;
+            if (!isNew && !isInFront(film.process)) film.forget();
         }
         return film.text(audio);
     }

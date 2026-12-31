@@ -52,12 +52,17 @@ The player can: Nuvio writes it to the log when a film starts, and Kodi answers 
 line is `DTS:X`, `Dolby Digital+ Atmos` or `Dolby TrueHD Atmos`. With other players it is `DTS-HD MA`,
 `Dolby Digital+` or `Dolby TrueHD`.
 
-Kodi has two ways for passthrough, and the line is right with both. With `AudioTrack (IEC)` Kodi packs the
-sound itself; the driver then takes DTS-HD MA for `Dolby TrueHD` and DTS-HD HRA for PCM with 192 kHz. With
-`AudioTrack (RAW)` the driver cannot tell DTS-HD HRA from DTS-HD MA. So while Kodi is in front, the daemon
-asks it once a second on the port 9090 of the Cube itself. That needs `Allow remote control from
-applications on this system` in Kodi (Settings, Services, Control), which is on by default. When Kodi sends
-PCM, as it does for a moment when a film starts, the line is `PCM`.
+Kodi and Nuvio Arc have two ways for passthrough, and the line is right with both:
+
+| Way | Kodi | Nuvio Arc | What the driver says |
+| --- | --- | --- | --- |
+| the player packs the sound itself (IEC 61937) | `AudioTrack (IEC)` | `System Passthrough` off | TrueHD for DTS-HD MA and DTS:X, PCM with 192 kHz for DTS-HD HRA |
+| the Cube packs it | `AudioTrack (RAW)` | `System Passthrough` on | the same for all kinds of DTS-HD |
+
+So while Kodi is in front, the daemon asks it once a second on the port 9090 of the Cube itself. That needs
+`Allow remote control from applications on this system` in Kodi (Settings, Services, Control), which is on by
+default. When Kodi sends PCM, as it does for a moment when a film starts, the line is `PCM`. Nuvio writes to
+the log each time that a sound begins, also after another track was chosen.
 
 ### Dolby Vision
 
@@ -105,13 +110,19 @@ On two Cubes with Fire OS 7.7.1.8 and Magisk 30.7.
   In Nuvio again: DTS:X (also after a pause), DTS-HD MA, Dolby Digital+ with Atmos, Profile 5, 7 MEL, 7 FEL
   and 8. Nuvio plays a `.ts` file with Profile 8 as HDR10, and then there is no Dolby Vision line.
 - v0.4.3, first Cube: removing the module. After a restart the app, its settings and the daemon are gone.
+- v0.4.4, second Cube, in Nuvio Arc, against its log and the driver. With `System Passthrough` off: DTS:X (also
+  after a pause), DTS-HD MA, Dolby TrueHD with and without Atmos, Dolby Digital+ with and without Atmos,
+  Dolby Digital; one film after another, and other tracks within a film. With it on: DTS:X, DTS-HD MA,
+  Dolby TrueHD with Atmos. A VC-1 film for which Nuvio changes to its player MPV: `PCM 5.1`, as MPV decodes
+  DTS-HD MA itself.
 
 While a film plays the daemon and the app each take about 1% of one core. They take about 19 and 27 MB
 of RAM.
 
 Not tested: other codecs than AV1, HEVC and H.264, other players than Nuvio and Kodi for Dolby Vision,
-`player-led`, HDR10+, a change of the display mode made in the settings of the Cube, the message for a
-change of the sound, the Menu button of the real remote, other versions of Fire OS 7.
+`player-led`, HDR10+, DTS-HD HRA in Nuvio, a change of the display mode made in the settings of the
+Cube, the message for a change of the sound, the Menu button of the real remote, other versions of Fire
+OS 7.
 
 ## How it works
 

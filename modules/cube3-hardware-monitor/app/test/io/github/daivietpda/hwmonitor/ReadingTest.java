@@ -53,6 +53,7 @@ public final class ReadingTest {
         is(Reading.audio("audio type: MAX\naudio channel num: 8 channels\naudio sample rate: 192kHz\n"), "DTS-HD MA");
         is(Reading.audio("audio type: Dobly Digital+\n"), "Dolby Digital+");
         sound();
+        packedSound();
         is(Reading.audio(""), "");
 
         is(Reading.speed(EN, 65, true), "65 B/s");
@@ -121,9 +122,21 @@ public final class ReadingTest {
         return Video.text(EN, video.codec, video.width, video.height, video.rate) + "/" + video.dropped;
     }
 
+    private static int lines;
+
     private static String started(String kind) {
-        return "         1798643373.799 10932 10932 I PlayerViewModel: AUDIO_START: route=type:hdmi|name:aftgazl session=577 output=" + kind
-                + " \u2192 Passthrough (DTS-HD) (48 kHz, 8ch) tunnel=off outputTakes=[AC3,EAC3,EAC3-JOC,AC4,TrueHD,DTS,DTS-HD] muted=no\n";
+        return started(kind, "Passthrough (DTS-HD)");
+    }
+
+    private static String started(String kind, String way) {
+        return "         1798643373." + (100 + lines++) + " 10932 10932 I PlayerViewModel: AUDIO_START: route=type:hdmi|name:aftgazl session=577 output="
+                + kind + " \u2192 " + way + " (48 kHz, 8ch) tunnel=off outputTakes=[AC3,EAC3,EAC3-JOC,AC4,TrueHD,DTS,DTS-HD] muted=no\n";
+    }
+
+    private static String packed(String mime) {
+        return "         1798643373." + (100 + lines++) + " 10932 28324 I IecPassthrough: opened IEC61937 192000/8 buffer=3072000 bytes (1000 ms) frames=192000\n"
+                + "         1798643373." + (100 + lines++) + " 10932 28324 I IecPassthrough: HBR active payload=IEC_BURST mime=" + mime
+                + " path=IEC 61937 rate=192000\n";
     }
 
     private static void sound() {
@@ -146,6 +159,59 @@ public final class ReadingTest {
         is(film.text("PCM stereo 48kHz"), "PCM stereo 48kHz");
         film.forget();
         is(film.text("Dolby Digital+"), "Dolby Digital+");
+        is(film.readLog(started("DTS:X IMAX")), true);
+        is(film.text("DTS-HD MA"), "DTS:X IMAX");
+        is(film.readLog(started("DTS-HD HRA")), true);
+        is(film.text("DTS-HD MA"), "DTS-HD HRA");
+        is(film.readLog(started("DTS-HD")), true);
+        is(film.text("DTS-HD MA"), "DTS-HD MA");
+        is(film.readLog(started("TrueHD Atmos")), true);
+        is(film.text("Dolby TrueHD"), "Dolby TrueHD Atmos");
+        is(film.text("DTS-HD MA"), "DTS-HD MA");
+        is(film.text("Dolby Digital+"), "Dolby Digital+");
+    }
+
+    /** Nuvio with "system passthrough" switched off, as seen on the Cube. */
+    private static void packedSound() {
+        String way = "Passthrough, IEC 61937 (DTS-HD MA)";
+        Sound film = new Sound();
+        String start = packed("audio/vnd.dts.hd") + started("DTS-HD MA", way);
+        is(film.readLog(start), true);
+        is(film.text("Dolby TrueHD"), "DTS-HD MA");
+        is(film.text("DTS"), "DTS");
+        is(film.text("PCM stereo 48kHz"), "PCM stereo 48kHz");
+        // After a pause there is nothing new in it.
+        is(film.readLog(start), false);
+        is(film.readLog(""), false);
+        is(film.text("Dolby TrueHD"), "DTS-HD MA");
+        is(film.readLog(packed("audio/vnd.dts.hd") + started("DTS:X", way)), true);
+        is(film.text("Dolby TrueHD"), "DTS:X");
+        is(film.readLog(started("DTS-HD HRA", way)), true);
+        is(film.text("PCM stereo 192kHz"), "DTS-HD HRA");
+        is(film.readLog(packed("audio/true-hd") + started("TrueHD Atmos", way)), true);
+        is(film.text("Dolby TrueHD"), "Dolby TrueHD Atmos");
+        // Another track of the same film.
+        is(film.readLog(packed("audio/vnd.dts.hd")), false);
+        is(film.text("Dolby TrueHD"), "DTS-HD");
+        is(film.readLog(packed("audio/true-hd")), false);
+        is(film.text("Dolby TrueHD"), "Dolby TrueHD Atmos");
+        is(film.readLog(started("DTS:X", way) + packed("audio/true-hd")), true);
+        is(film.text("Dolby TrueHD"), "Dolby TrueHD");
+        // The line with the kind comes a little later.
+        film.forget();
+        is(film.readLog(packed("audio/vnd.dts.hd")), false);
+        is(film.process, 10932);
+        is(film.text("Dolby TrueHD"), "DTS-HD");
+        // The Cube packs it again, so its driver is right.
+        is(film.readLog(started("TrueHD")), true);
+        is(film.text("Dolby TrueHD"), "Dolby TrueHD");
+        is(film.readLog(started("DTS-HD MA", "PCM decode")), true);
+        is(film.text("PCM 7.1 192kHz"), "PCM 7.1 192kHz");
+        film.forget();
+        is(film.text("Dolby TrueHD"), "Dolby TrueHD");
+        is(Sound.hides("PCM stereo 192kHz"), true);
+        is(Sound.hides("PCM stereo 48kHz"), false);
+        is(Sound.hides("DTS"), false);
     }
 
     /** As seen on the Cube, first with AudioTrack (RAW), then with AudioTrack (IEC). */

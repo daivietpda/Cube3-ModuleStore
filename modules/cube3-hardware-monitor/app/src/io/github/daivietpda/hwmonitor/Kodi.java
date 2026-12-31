@@ -126,7 +126,7 @@ final class Kodi {
                 return isTrueHd && codec.endsWith("_atmos") ? driver + " Atmos" : driver;
             case "pt-dtshd":
                 // Packed by Kodi, DTS-HD MA looks like TrueHD, and DTS-HD HRA like PCM with four times the rate.
-                if (!isTrueHd && !driver.matches("DTS-HD.*|PCM .* (192|176\\.4)kHz")) return driver;
+                if (!Sound.mayBeDts(driver)) return driver;
                 if (codec.endsWith("_x_imax")) return "DTS:X IMAX";
                 if (codec.endsWith("_x")) return "DTS:X";
                 return codec.endsWith("_hra") ? "DTS-HD HRA" : codec.endsWith("_ma") ? "DTS-HD MA" : "DTS-HD";
