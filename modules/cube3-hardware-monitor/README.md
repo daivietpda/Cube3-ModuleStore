@@ -81,6 +81,31 @@ While a Dolby Vision film plays, the window has a line with its kind, such as `P
 FEL needs the `dvfel` driver of the module Fire TV AV (`firetv_passthrough`) and a player that uses it,
 such as Nuvio with the module `cube3_nuvio_fel`. This module only reads; it does not bring FEL itself.
 
+## What it takes
+
+Little: the daemon and the app together take about 0.3% of the Cube's eight cores and 35 to 38 MB of its
+2 GB of RAM. With what Android takes for the window it is about 0.6% while a film plays. Measured with
+v0.4.4 on one Cube, with the window shown:
+
+| | While a 4K film plays in Nuvio | On the home screen | RAM |
+| --- | --- | --- | --- |
+| Daemon, reads the hardware | 1.4% of one core | 1.1% | 9 MB |
+| App, draws the window | 1.2% of one core | 1.2% | 26 to 29 MB |
+| Android, to put the window on the screen | about 2.5% of one core | no difference seen | |
+
+- The decoders dropped no picture of the film, with the window shown or hidden.
+- Over more than three and a half hours the daemon and the app together took 0.8% of one core on average.
+  They do not keep the Cube awake, and write next to nothing to its storage.
+- Most lines take 1 to 3 ms each second. The RAM of the app in front takes about 27 ms, so it is read only
+  every 5 seconds.
+- While the window is hidden, the app takes next to nothing. The daemon still reads the display mode and
+  the sound each second if the message is to come by itself; with both of its switches off
+  (`When the display mode changes`, `When the sound changes`) it only waits for the Menu button. What the
+  daemon does while the window is hidden is from the code, not measured.
+
+The RAM is the TOTAL of `dumpsys meminfo`. What Android takes for the window while a film plays comes from
+one comparison of 13 seconds each, so it is only a rough figure.
+
 ## Tested
 
 On two Cubes with Fire OS 7.7.1.8 and Magisk 30.7.
@@ -115,9 +140,6 @@ On two Cubes with Fire OS 7.7.1.8 and Magisk 30.7.
   Dolby Digital; one film after another, and other tracks within a film. With it on: DTS:X, DTS-HD MA,
   Dolby TrueHD with Atmos. A VC-1 film for which Nuvio changes to its player MPV: `PCM 5.1`, as MPV decodes
   DTS-HD MA itself.
-
-While a film plays the daemon and the app each take about 1% of one core. They take about 19 and 27 MB
-of RAM.
 
 Not tested: other codecs than AV1, HEVC and H.264, other players than Nuvio and Kodi for Dolby Vision,
 `player-led`, HDR10+, DTS-HD HRA in Nuvio, a change of the display mode made in the settings of the
