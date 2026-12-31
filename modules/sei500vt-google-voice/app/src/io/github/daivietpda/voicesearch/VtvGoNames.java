@@ -1,5 +1,7 @@
 package io.github.daivietpda.voicesearch;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -16,6 +18,13 @@ final class VtvGoNames {
     /** Whether VTVgo asks to sign in first. It does so for all channels of these groups, also where its list says otherwise. */
     static boolean needsAccount(String id, boolean listed) {
         return listed || ACCOUNT.matcher(id).matches();
+    }
+
+    /** The link to a channel for VTVgo 12.6.29, whose last part is JSON in Base64. Type 1 is a channel. */
+    static String earlierLink(String id) {
+        String json = "{\"type\":1,\"id\":\"" + id.replaceAll("[^\\w-]", "") + "\"}";
+        return "vtvgo://vn.vtv.vtvgotv/playProgram/"
+                + Base64.getUrlEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
     }
 
     /** "Truyền hình Hà Nội 1" is "Hà Nội 1", and "ON Sports" with the id vtvcab3 "VTVcab 3 - ON Sports". */

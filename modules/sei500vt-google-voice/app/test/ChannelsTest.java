@@ -115,6 +115,8 @@ public final class ChannelsTest {
             Channels.Item one = Channels.sure(Channels.find(vtvgo, Query.channel(c[0]), 5), Query.channel(c[0]), Query.asksForChannel(c[0]));
             is(c[1], one == null ? "" : one.id, "VTVgo " + c[0]);
         }
+        is("vtvgo://vn.vtv.vtvgotv/playProgram/eyJ0eXBlIjoxLCJpZCI6IjIifQ==", VtvGoNames.earlierLink("2"), "VTVgo 12.6 link");
+        for (Channels.Item c : vtvgo) is(true, VtvGoNames.earlierLink(c.id).matches("vtvgo://vn\\.vtv\\.vtvgotv/playProgram/[A-Za-z0-9=]+"), "VTVgo 12.6 link " + c.id);
         is(true, VtvGoNames.needsAccount("sctv15", false) && VtvGoNames.needsAccount("vtvcab1", false), "VTVgo sign in");
         is(false, VtvGoNames.needsAccount("1", false) || VtvGoNames.needsAccount("vov1", false), "VTVgo without");
         for (Channels.Item c : vtvgo) if (VtvGoNames.needsAccount(c.id, false)) is(false, c.free, "VTVgo plan " + c.id);

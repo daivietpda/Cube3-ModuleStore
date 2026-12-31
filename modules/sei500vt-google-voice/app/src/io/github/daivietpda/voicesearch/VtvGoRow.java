@@ -1,9 +1,11 @@
 package io.github.daivietpda.voicesearch;
 
 import android.app.ActivityManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import java.io.IOException;
 import java.util.HashSet;
@@ -13,12 +15,14 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** VTVgo's channels. The app has a link for each, so this needs no root. Made with VTVgo TV 12.11.18. */
+/** VTVgo's channels. The app has a link for each, so this needs no root. Made with VTVgo TV 12.11.18 and 12.6.29. */
 final class VtvGoRow extends ChannelRow {
     private static final String PKG = "vn.vtv.vtvgotv";
     private static final String CHANNELS = "vtvgo-channels.tsv";
     private static final String LIST = "https://api.vtvdigital.org/display/v21.0/catalogs/with-channels";
     private static final String PLAY = "vtvgo://play?mediaType=CHANNEL&contentId=";
+    /** Takes the links in VTVgo 12.6.29, which knows no {@link #PLAY}. 12.11 has it no more. */
+    private static final ComponentName EARLIER = new ComponentName(PKG, "com.vtvcab.activities.SProgramActivity");
     private static final String ASKED = "vtvgo_account";
     private static final int ENOUGH = 60;
 
@@ -58,7 +62,18 @@ final class VtvGoRow extends ChannelRow {
         boolean account = VtvGoNames.needsAccount(id, false);
         for (Channels.Item channel : table(context, CHANNELS)) if (channel.id.equals(id)) account |= !channel.free;
         prefs.edit().putBoolean(ASKED, account).apply();
-        return start(context, new Intent(Intent.ACTION_VIEW, link).setPackage(PKG));
+        Uri known = earlier(context) ? Uri.parse(VtvGoNames.earlierLink(id)) : link;
+        return start(context, new Intent(Intent.ACTION_VIEW, known).setPackage(PKG));
+    }
+
+    /** Whether the VTVgo of Android 9 is installed. Asked each time, as an update can replace it. */
+    private static boolean earlier(Context context) {
+        try {
+            context.getPackageManager().getActivityInfo(EARLIER, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     /** Lines for {@link Channels#parse}. A channel can stand in several groups. */
