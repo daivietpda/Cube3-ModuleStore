@@ -82,6 +82,8 @@ final class SettingsPanel extends LinearLayout {
                 item(R.string.ram, Item.RAM);
                 item(R.string.app, Item.APP);
                 section(R.string.other);
+                item(R.string.input, Item.INPUT);
+                item(R.string.delay, Item.DELAY);
                 item(R.string.display, Item.DISPLAY);
                 item(R.string.color, Item.COLOR);
                 item(R.string.audio, Item.AUDIO);

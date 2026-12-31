@@ -24,6 +24,10 @@
     <string name="app">Ứng dụng đang mở và RAM của nó</string>
 
     <string name="other">Khác</string>
+    <string name="input">Tín hiệu HDMI vào</string>
+    <string name="input_signal">HDMI vào: %s</string>
+    <string name="delay">Độ trễ hình của HDMI vào</string>
+    <string name="delay_time">Trễ hình: %d ms</string>
     <string name="display">Chế độ hiển thị</string>
     <string name="color">Màu HDMI</string>
     <string name="dolby">Phim Dolby Vision</string>

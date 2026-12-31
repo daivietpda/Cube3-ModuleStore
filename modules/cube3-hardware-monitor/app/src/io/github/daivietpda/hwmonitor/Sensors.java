@@ -30,9 +30,15 @@ final class Sensors {
             DOLBY_PROFILE = "dolby_profile", DOLBY_LAYER = "dolby_layer", DOLBY_COMPOSED = "dolby_composed",
             DOLBY_OUTPUT = "dolby_output", APP = "app", APP_MEMORY = "app_memory",
             VIDEO_CODEC = "video_codec", VIDEO_WIDTH = "video_width", VIDEO_HEIGHT = "video_height",
-            VIDEO_RATE = "video_rate", DROPPED = "dropped", WIFI = "wifi", HDCP = "hdcp";
+            VIDEO_RATE = "video_rate", DROPPED = "dropped", WIFI = "wifi", HDCP = "hdcp",
+            INPUT_RESOLUTION = "input_resolution", INPUT_RATE = "input_rate", INPUT_COLOR = "input_color",
+            DELAY = "delay";
 
     private static final String HDMI = "/sys/class/amhdmitx/amhdmitx0/";
+    private static final String INPUT = "/sys/class/hdmirx/hdmirx0/";
+    private static final String INPUT_SHOWN = "/sys/class/video/tvin_source_type";
+    /** From when a picture of the input has come in until it is shown, in ms, as the driver counts it. */
+    private static final String INPUT_DELAY = "/sys/class/video/vframe_walk_delay";
     private static final String DOLBY_FORMATS = "/sys/class/amdolby_vision/src_format";
     private static final String DECODERS = "/sys/class/vdec/vdec_status";
     private static final String DVFEL = "/sys/kernel/debug/dvfel/stats";
@@ -54,6 +60,7 @@ final class Sensors {
     private boolean dolbyPlays;
     private int logTries;
     private final Front front;
+    private final Input input = new Input();
     private final Kodi kodi = new Kodi();
     private boolean isKodi;
     /** The ways out for sound. */
@@ -103,7 +110,10 @@ final class Sensors {
         if ((items & Item.FREQUENCY) != 0) frequency(values);
         if ((items & Item.LOAD) != 0) load(values);
         if ((items & Item.RAM) != 0) memory(values);
-        if ((items & Item.APP) != 0) front(values);
+        boolean isInput = (items & (Item.INPUT | Item.DELAY | Item.APP)) != 0 && Input.isShown(read(INPUT_SHOWN));
+        if ((items & Item.APP) != 0) front(values, isInput);
+        if (isInput) input(values, items);
+        else input.forget();
         if ((items & (Item.AUDIO | Item.DOLBY)) != 0) kodi();
         if ((items & (Item.DISPLAY | Item.COLOR | Item.AUDIO)) != 0) hdmi(values, items);
         if ((items & (Item.VIDEO | Item.DROPPED)) != 0) video(values);
@@ -176,11 +186,31 @@ final class Sensors {
         cpuTime = time;
     }
 
-    private void front(Bundle values) {
+    private void front(Bundle values, boolean isInput) {
+        try {
+            if (isInput && Input.APP.equals(front.app())) return;
+        } catch (RemoteException e) {
+            return;
+        }
         front.look();
         if (front.name == null) return;
         values.putString(APP, front.name);
         if (front.memory > 0) values.putLong(APP_MEMORY, front.memory);
+    }
+
+    private void input(Bundle values, int items) {
+        if ((items & Item.INPUT) != 0) {
+            input.read(read(INPUT + "mode"), read(INPUT + "hdmi_hdr_status"), read(INPUT + "info"));
+            if (!input.resolution.isEmpty()) {
+                values.putString(INPUT_RESOLUTION, input.resolution);
+                values.putDouble(INPUT_RATE, input.rate);
+                values.putString(INPUT_COLOR, input.color);
+            }
+        }
+        if ((items & Item.DELAY) != 0) {
+            long delay = number(INPUT_DELAY, 0);
+            if (delay > 0) values.putInt(DELAY, (int) delay);
+        }
     }
 
     private void memory(Bundle values) {

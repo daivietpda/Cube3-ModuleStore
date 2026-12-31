@@ -73,11 +73,17 @@ final class Video {
 
     /** The length of a frame is a whole number, so the rate from it is a little off. */
     private static double rate(double measured) {
+        double usual = usual(measured, 0.0005);
+        return usual > 0 ? usual : measured;
+    }
+
+    /** The usual rate that is off by no more than this part of what was measured, or 0. */
+    static double usual(double measured, double off) {
         double nearest = RATES[0];
         for (double rate : RATES) {
             if (Math.abs(rate - measured) < Math.abs(nearest - measured)) nearest = rate;
         }
-        return Math.abs(nearest - measured) < measured * 0.0005 ? nearest : measured;
+        return Math.abs(nearest - measured) < measured * off ? nearest : 0;
     }
 
     private static int number(String text) {

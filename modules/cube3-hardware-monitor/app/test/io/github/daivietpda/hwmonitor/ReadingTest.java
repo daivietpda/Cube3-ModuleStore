@@ -54,6 +54,7 @@ public final class ReadingTest {
         is(Reading.audio("audio type: Dobly Digital+\n"), "Dolby Digital+");
         sound();
         packedSound();
+        input();
         is(Reading.audio(""), "");
 
         is(Reading.speed(EN, 65, true), "65 B/s");
@@ -120,6 +121,63 @@ public final class ReadingTest {
     private static String film(String status) {
         Video video = Video.of(status);
         return Video.text(EN, video.codec, video.width, video.height, video.rate) + "/" + video.dropped;
+    }
+
+    /** As the driver writes it, here with an onn 4K Pro at the input. */
+    private static String info(String space, int depth, int rate) {
+        return "HDMI info\n\nColor Space: " + space + "\nDvi: 0\nInterlace: 0\nHtotal: 4400\nHactive: 3840\nVtotal: 2250\n"
+                + "Vactive: 2160\nRepetition: 0\nColor Depth: " + depth + "\nFrame Rate: " + rate + "\nSkip frame: 0\n"
+                + "TMDS clock: 148312500\nHDR EOTF: SDR\nDolby Vision: 0\n";
+    }
+
+    private static String text(Input input) {
+        return Input.text(EN, input.resolution, input.rate, input.color);
+    }
+
+    private static void input() {
+        is(Input.isShown("tvin_source_type:2\n"), true);
+        is(Input.isShown("tvin_source_type:0\n"), false);
+        is(Input.isShown(""), false);
+
+        Input input = new Input();
+        input.read("2160p60hz", "SDR", info("2-YUV444", 8, 5993));
+        is(text(input), "2160p 59.94Hz \u00b7 SDR \u00b7 444 8bit");
+        input.read("2160p60hz\n", "DolbyVision-Std\n", info("0-RGB", 8, 5992));
+        is(text(input), "2160p 59.94Hz \u00b7 Dolby Vision \u00b7 RGB 8bit");
+        // Now and then it is off for a moment, also two times in a row.
+        for (int rate : new int[]{5993, 5982, 5981, 5992, 5990, 5982}) {
+            input.read("2160p60hz", "SDR", info("2-YUV444", 8, rate));
+            is(text(input), "2160p 59.94Hz \u00b7 SDR \u00b7 444 8bit");
+        }
+        input.read("2160p24hz", "HDR10-GAMMA_ST2084", info("1-YUV422", 12, 2398));
+        is(text(input), "2160p 23.98Hz \u00b7 HDR10 \u00b7 422 12bit");
+        input.read("2160p24hz", "HDR10Plus-VSIF", info("3-YUV420", 10, 2400));
+        input.read("2160p24hz", "HDR10Plus-VSIF", info("3-YUV420", 10, 2400));
+        input.read("2160p24hz", "HDR10Plus-VSIF", info("3-YUV420", 10, 2400));
+        is(text(input), "2160p 24Hz \u00b7 HDR10+ \u00b7 420 10bit");
+        input.read("1080i50hz", "HDR10-GAMMA_HLG", info("3-YUV420", 10, 5000));
+        is(text(input), "1080i 50Hz \u00b7 HLG \u00b7 420 10bit");
+        // The first look was off; and a rate that only a PC has.
+        input.forget();
+        input.read("1080p60hz", "SDR", info("0-RGB", 8, 5982));
+        input.read("1080p60hz", "SDR", info("0-RGB", 8, 5993));
+        is(text(input), "1080p 59.94Hz \u00b7 SDR \u00b7 RGB 8bit");
+        input.forget();
+        for (int rate : new int[]{7480, 7503, 7503}) input.read("1080p75hz", "SDR", info("0-RGB", 8, rate));
+        is(text(input), "1080p 75.03Hz \u00b7 SDR \u00b7 RGB 8bit");
+        // From 60 to 59.94, which the driver gives the same name.
+        input.forget();
+        for (int i = 0; i < 5; i++) input.read("1080p60hz", "SDR", info("0-RGB", 8, 5999));
+        is(text(input), "1080p 60Hz \u00b7 SDR \u00b7 RGB 8bit");
+        for (int i = 0; i < 3; i++) input.read("1080p60hz", "SDR", info("0-RGB", 8, 5993));
+        is(text(input), "1080p 59.94Hz \u00b7 SDR \u00b7 RGB 8bit");
+        input.read("1080p60hz", "", info("", 0, 0));
+        is(text(input), "1080p 59.94Hz");
+        input.read("invalid", "SDR", info("0-RGB", 0, 0));
+        is(input.resolution, "");
+        is(input.rate, 0.0);
+        input.read("", "", "");
+        is(input.resolution, "");
     }
 
     private static int lines;

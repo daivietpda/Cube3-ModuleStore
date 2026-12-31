@@ -35,8 +35,10 @@ final class Overlay {
         FREQUENCY(Item.FREQUENCY, R.string.processor, R.drawable.frequency),
         LOAD(Item.LOAD, R.string.processor, R.drawable.load),
         RAM(Item.RAM, R.string.processor, R.drawable.ram),
-        APP(Item.APP, R.string.processor, R.drawable.app),
-        APP_MEMORY(Item.APP, R.string.processor, R.drawable.app_memory),
+        APP(Item.APP, R.string.processor, R.drawable.app, true),
+        APP_MEMORY(Item.APP, R.string.processor, R.drawable.app_memory, true),
+        INPUT(Item.INPUT, R.string.other, R.drawable.input, true),
+        DELAY(Item.DELAY, R.string.other, R.drawable.delay, true),
         DISPLAY(Item.DISPLAY, R.string.other, R.drawable.display),
         COLOR(Item.COLOR, R.string.other, R.drawable.color),
         AUDIO(Item.AUDIO, R.string.other, R.drawable.audio),
@@ -87,6 +89,10 @@ final class Overlay {
                     return values.getString(Sensors.APP);
                 case APP_MEMORY:
                     return values.containsKey(Sensors.APP_MEMORY) ? Reading.memory(locale, values.getLong(Sensors.APP_MEMORY)) : null;
+                case INPUT:
+                    return Overlay.input(context, values, locale);
+                case DELAY:
+                    return values.containsKey(Sensors.DELAY) ? context.getString(R.string.delay_time, values.getInt(Sensors.DELAY)) : null;
                 case DISPLAY:
                     return Overlay.display(values, locale);
                 case COLOR:
@@ -139,6 +145,13 @@ final class Overlay {
     static String display(Bundle values, Locale locale) {
         String resolution = values.getString(Sensors.RESOLUTION);
         return resolution == null ? null : Reading.display(locale, resolution, values.getDouble(Sensors.RATE));
+    }
+
+    /** Null when the input is not on the screen. */
+    private static String input(Context context, Bundle values, Locale locale) {
+        String resolution = values.getString(Sensors.INPUT_RESOLUTION);
+        return resolution == null ? null : context.getString(R.string.input_signal, Input.text(locale, resolution,
+                values.getDouble(Sensors.INPUT_RATE), values.getString(Sensors.INPUT_COLOR)));
     }
 
     static String audio(Context context, Bundle values) {
@@ -255,8 +268,12 @@ final class Overlay {
             String text = lines.get(i).text(context, values, locale, bytes);
             if (lines.get(i).comesAndGoes) {
                 int visible = text == null ? View.GONE : View.VISIBLE;
-                changed |= texts.get(i).getVisibility() != visible;
-                texts.get(i).setVisibility(visible);
+                if (texts.get(i).getVisibility() != visible) {
+                    texts.get(i).setVisibility(visible);
+                    // It may have been the longest.
+                    place.width = 0;
+                    changed = true;
+                }
             }
             if (text == null) text = "…";
             if (text.contentEquals(texts.get(i).getText())) continue;

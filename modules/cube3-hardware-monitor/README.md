@@ -27,6 +27,8 @@ action in Magisk or the Cube3 Module Store.
 | CPU load | `32%` | `/proc/stat`, all cores |
 | RAM in use | `1.09 GB/1.93 GB` | `/proc/meminfo` |
 | App in front, and its RAM | `com.nuvio.tv.test`, `312 MB` | Android; the RAM of all its processes, every 5 seconds, as the TOTAL of `dumpsys meminfo` |
+| HDMI input signal | `HDMI in: 2160p 59.94Hz · Dolby Vision · RGB 8bit` | the driver of the HDMI input; see below |
+| HDMI input delay | `Delay: 72 ms` | the same; see below |
 | Display mode | `2160p 59.94Hz` | the HDMI driver |
 | HDMI colors | `HDR10 420 8bit` | the HDMI driver |
 | HDMI sound | `PCM stereo 48kHz`, `DTS:X` | see below; `No sound` when nothing plays |
@@ -42,6 +44,21 @@ sound changes (off at first); its color, place, time, size and background can be
 
 HDMI lines tell what goes to the TV; the lines for video tell what the film is. An app that decodes the
 film by itself, without the decoders of the Cube, has no line for video.
+
+### HDMI input
+
+While a device at the HDMI input is on the screen, the window has two lines for it, right above what goes
+to the TV, so any change that the Cube makes to the picture can be seen. The lines for the app in front and
+its RAM are gone then: the app is always Amazon's `com.amazon.tv.inputpreference.service`. When the input is
+left, the lines change back, also when the device stays plugged in and on.
+
+- The signal is what comes in, not what the film is. A device can send a film with 24 pictures in a second at
+  60 Hz, and the line then says 59.94 or 60 Hz.
+- Dolby Vision for the TV to work on comes in as `RGB 8bit`; that is only how HDMI carries it.
+- The delay is from when a picture has come in until the Cube shows it, as the driver counts it, in steps of
+  4 ms. The Cube holds the picture back to go with the sound, so it changes. What the device before the Cube
+  and the TV after it take is not in it.
+- Codec, dropped frames and the kind of the Dolby Vision film are only known to the device that plays it.
 
 ### Sound
 
@@ -140,11 +157,15 @@ On two Cubes with Fire OS 7.7.1.8 and Magisk 30.7.
   Dolby Digital; one film after another, and other tracks within a film. With it on: DTS:X, DTS-HD MA,
   Dolby TrueHD with Atmos. A VC-1 film for which Nuvio changes to its player MPV: `PCM 5.1`, as MPV decodes
   DTS-HD MA itself.
+- v0.5.0, second Cube, with an onn 4K Pro at the HDMI input: its home screen (SDR) and a Dolby Vision film,
+  against the driver of the input; the two lines come with the input and go on the home screen, while the onn
+  stays on, and the app and its RAM the other way round; the settings after the update. The Cube's delay was
+  56 to 108 ms by its driver; it was not measured in another way.
 
-Not tested: other codecs than AV1, HEVC and H.264, other players than Nuvio and Kodi for Dolby Vision,
-`player-led`, HDR10+, DTS-HD HRA in Nuvio, a change of the display mode made in the settings of the
-Cube, the message for a change of the sound, the Menu button of the real remote, other versions of Fire
-OS 7.
+Not tested: an HDMI input with HDR10, HDR10+, HLG, 24 Hz or 50 Hz, or without a signal, other codecs than
+AV1, HEVC and H.264, other players than Nuvio and Kodi for Dolby Vision, `player-led`, HDR10+, DTS-HD HRA
+in Nuvio, a change of the display mode made in the settings of the Cube, the message for a change of the
+sound, the Menu button of the real remote, other versions of Fire OS 7.
 
 ## How it works
 
@@ -154,6 +175,8 @@ OS 7.
 - `Dolby.java` and `Sound.java` put together what is known of the film. It is read from files, as another
   process each second could cost the film pictures; only when a film or its sound starts, `logcat` runs
   once or twice.
+- `Input.java` puts together the signal at the HDMI input. The driver measures its rate, which now and then
+  is off for a moment, so the usual rate next to it is shown.
 - `Kodi.java` asks Kodi for the kind of sound and the Dolby Vision profile, on one connection that stays
   open while Kodi is in front.
 - The app only draws: `Overlay.java`, `Message.java` and the settings. It is in `/system/priv-app`

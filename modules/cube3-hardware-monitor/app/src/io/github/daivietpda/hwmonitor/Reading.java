@@ -62,7 +62,11 @@ final class Reading {
 
     /** From disp_mode: 2160p, or 4096x2160p for the wider kind. Empty when nothing goes out. */
     static String resolution(String mode) {
-        String name = field(mode, "sname");
+        return size(field(mode, "sname"));
+    }
+
+    /** From the driver's name of a mode, such as 2160p60hz. */
+    static String size(String name) {
         if (name.startsWith("smpte")) return "4096x2160p";
         Matcher parts = MODE.matcher(name);
         if (!parts.matches()) return name.equals("invalid") || name.equals("null") ? "" : name;

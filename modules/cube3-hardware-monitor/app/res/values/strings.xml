@@ -24,6 +24,10 @@
     <string name="app">App in front, with its RAM</string>
 
     <string name="other">Other</string>
+    <string name="input">HDMI input signal</string>
+    <string name="input_signal">HDMI in: %s</string>
+    <string name="delay">HDMI input delay</string>
+    <string name="delay_time">Delay: %d ms</string>
     <string name="display">Display mode</string>
     <string name="color">HDMI colors</string>
     <string name="dolby">Dolby Vision film</string>
