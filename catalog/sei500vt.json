@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "modules": [
     {
       "id": "sei500vt_google_voice",
@@ -20,11 +20,11 @@
         "en": "Made by daivietpda. Google Voice Search belongs to Google and is part of the box's ROM.",
         "vi": "Tác giả daivietpda. Google Voice Search là của Google và có sẵn trong ROM của box."
       },
-      "version": "v0.4.1",
-      "versionCode": 5,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/sei500vt-google-voice-v0.4.1/sei500vt-google-voice-v0.4.1.zip",
-      "sha256": "a724f45edf059e27c886b501888e35f820b0316ad988263913d47c0ead91ccfe",
-      "size": 415375,
+      "version": "v0.4.2",
+      "versionCode": 6,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/sei500vt-google-voice-v0.4.2/sei500vt-google-voice-v0.4.2.zip",
+      "sha256": "f1c90521e5a144d4e6131715294106c7d16c17c33320d61c1541ac515315521d",
+      "size": 415703,
       "devices": [
         "SEI500VT",
         "tai"
