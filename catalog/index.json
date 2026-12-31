@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "modules": [
     {
       "id": "firetv_passthrough",
@@ -290,11 +290,11 @@
         "en": "Made by daivietpda.",
         "vi": "Tác giả daivietpda."
       },
-      "version": "v0.4.3",
-      "versionCode": 8,
-      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-hardware-monitor-v0.4.3/cube3-hardware-monitor-v0.4.3.zip",
-      "sha256": "3da939518696d820c3906db659111629cb4718c285342cf29e0940d6a4e8aa3f",
-      "size": 135012,
+      "version": "v0.4.4",
+      "versionCode": 9,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/cube3-hardware-monitor-v0.4.4/cube3-hardware-monitor-v0.4.4.zip",
+      "sha256": "b1f0724c6b5d5a3d0980b965c01408f97fb7e0cc6e64cf46c43a6f757210394e",
+      "size": 135310,
       "devices": ["gazelle"],
       "requires": [],
       "conflicts": [],
