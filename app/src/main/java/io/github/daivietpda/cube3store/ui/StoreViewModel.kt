@@ -33,7 +33,7 @@ import java.io.File
 
 /** The names of the one device that this build of the store is for. */
 val SUPPORTED_DEVICES: List<String> = BuildConfig.DEVICES.asList()
-const val MIN_MAGISK = 30000
+const val MIN_MAGISK = BuildConfig.MIN_MAGISK
 const val APK_NAME = BuildConfig.APK_NAME
 
 sealed interface Screen {

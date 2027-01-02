@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The words of the main strings that name the device. -->
+<resources>
+    <string name="app_name">DV8535 Module Store</string>
+    <string name="checks_title">Checking your DV8535</string>
+    <string name="check_device_bad">This app only supports the DV8535 box.</string>
+    <string name="check_magisk_bad">Magisk 27.0 or newer is needed. This box needs a ROM with Magisk first.</string>
+    <string name="app_update_available">DV8535 Module Store %1$s is available.</string>
+    <string name="phase_done">Done. Restart the box to apply the change.</string>
+    <string name="failure_network">the box could not connect to the download server, even after several tries. Check the network, or try a phone hotspot or another DNS (such as 1.1.1.1), then try again. (%1$s)</string>
+    <string name="failure_certificate">the secure connection could not be verified. Check that the date and time on the box are right, and that this network does not ask you to sign in first. (%1$s)</string>
+    <string name="reboot_banner">Restart the box to apply your module changes.</string>
+    <string name="reboot_confirm_title">Restart the box now?</string>
+    <string name="warning_body">Magisk modules change how Android works. A bad module can stop the box from starting.\n\n• Keep ADB debugging on, so you can recover with: adb shell magisk --remove-modules\n• Turn modules off before you change firmware.\n• Modules marked Experimental may not work on every box.</string>
+    <string name="root_no_su">su was not found: Magisk is not installed or not active on this box.</string>
+    <string name="magisk_mismatch">The Magisk app is %1$s but the Magisk core running on this box is %2$s. When they differ, Magisk may not show the root prompt. The core comes with the ROM of this box, so do not update it with Direct install: remove the Magisk app and restart the box, and the ROM brings the app that fits.</string>
+    <string name="root_denied_steps">Try these in the Magisk app, then press Request root again:\n1. Superuser tab: if DV8535 Module Store is listed, turn it on.\n2. Settings, Superuser access: pick another option, then pick Apps and ADB again, so the choice is saved.\n3. Settings, Automatic response: choose Prompt.\n4. If you just updated Magisk, restart the box.</string>
+    <string name="root_denied_adb">Still refused? If adb shell on this box already runs as root, you can allow this app (user id %1$d) from a computer:</string>
+    <string name="root_timed_out_versions">If no prompt appeared at all, open Magisk: on its home screen the installed Magisk and the App should show the same version. If they differ, remove the Magisk app and restart the box: the ROM brings the version that fits. Do not use Direct install.</string>
+</resources>

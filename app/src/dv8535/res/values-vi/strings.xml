@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The words of the main strings that name the device. -->
+<resources>
+    <string name="app_name">DV8535 Module Store</string>
+    <string name="checks_title">Đang kiểm tra DV8535 của bạn</string>
+    <string name="check_device_bad">App này chỉ hỗ trợ box DV8535.</string>
+    <string name="check_magisk_bad">Cần Magisk 27.0 trở lên. Hãy nạp ROM có sẵn Magisk cho box trước.</string>
+    <string name="app_update_available">Đã có DV8535 Module Store %1$s.</string>
+    <string name="phase_done">Xong. Khởi động lại box để áp dụng thay đổi.</string>
+    <string name="failure_network">box không kết nối được tới máy chủ tải, dù đã thử lại nhiều lần. Hãy kiểm tra mạng, hoặc thử phát 4G từ điện thoại hay đổi DNS (ví dụ 1.1.1.1), rồi thử lại. (%1$s)</string>
+    <string name="failure_certificate">không xác minh được kết nối bảo mật. Hãy kiểm tra ngày giờ trên box, và xem mạng này có bắt đăng nhập trước không. (%1$s)</string>
+    <string name="reboot_banner">Khởi động lại box để áp dụng các thay đổi module.</string>
+    <string name="reboot_confirm_title">Khởi động lại box ngay bây giờ?</string>
+    <string name="warning_body">Module Magisk thay đổi cách Android hoạt động. Một module lỗi có thể làm box không khởi động được.\n\n• Hãy để bật ADB debugging để có thể cứu máy bằng lệnh: adb shell magisk --remove-modules\n• Tắt module trước khi đổi firmware.\n• Module có nhãn Thử nghiệm có thể không chạy trên mọi box.</string>
+    <string name="root_no_su">Không tìm thấy su: Magisk chưa được cài hoặc chưa chạy trên box này.</string>
+    <string name="magisk_mismatch">App Magisk là bản %1$s nhưng lõi Magisk đang chạy trên box này là bản %2$s. Khi hai bản lệch nhau, Magisk có thể không hiện hộp thoại xin root. Lõi đi kèm ROM của box, nên đừng cập nhật bằng Direct install: hãy gỡ app Magisk rồi khởi động lại box, ROM sẽ cài lại đúng bản.</string>
+    <string name="root_denied_steps">Thử các bước sau trong app Magisk, rồi bấm Xin root lại:\n1. Thẻ Superuser: nếu thấy DV8535 Module Store thì bật lên.\n2. Settings, Superuser access: chọn một mục khác, rồi chọn lại Apps and ADB để lựa chọn được lưu.\n3. Settings, Automatic response: chọn Prompt.\n4. Nếu vừa cập nhật Magisk, hãy khởi động lại box.</string>
+    <string name="root_denied_adb">Vẫn bị từ chối? Nếu adb shell trên box này đã chạy bằng root, bạn có thể cho phép app này (user id %1$d) từ máy tính:</string>
+    <string name="root_timed_out_versions">Nếu hộp thoại không hề hiện ra, mở Magisk: ở màn hình chính, bản Magisk đã cài và bản App phải giống nhau. Nếu khác, hãy gỡ app Magisk rồi khởi động lại box, ROM sẽ cài lại đúng bản. Đừng dùng Direct install.</string>
+</resources>

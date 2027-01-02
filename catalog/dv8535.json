@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "updated": "2027-01-02",
+  "modules": [
+    {
+      "id": "dv8535_google_voice",
+      "name": {
+        "en": "Google Voice Search and karaoke",
+        "vi": "Tìm kiếm giọng nói và karaoke"
+      },
+      "description": {
+        "en": "Adds to the box's own Google Voice Search. Say \"karaoke\" and a song's name and a page with only karaoke videos from YouTube opens, in rows of four. TV channels open in FPT Play, VTVgo, TV360, MyTV or TiviMate, films in Nuvio or Netflix, if installed. Say \"open\" and the name of an app to open it, or make commands of your own.",
+        "vi": "Bổ sung cho Google Voice Search có sẵn của box. Nói \"karaoke\" kèm tên bài là mở trang chỉ có các bài karaoke trên YouTube, xếp thành nhiều hàng. Kênh TV mở trong FPT Play, VTVgo, TV360, MyTV, TiviMate; phim mở trong Nuvio, Netflix, nếu đã cài app đó. Nói \"mở\" và tên app là app mở ngay, hoặc tự đặt lệnh riêng."
+      },
+      "category": "system",
+      "author": "daivietpda",
+      "license": "MIT",
+      "source": "https://github.com/daivietpda/Cube3-ModuleStore/tree/main/modules/dv8535-google-voice",
+      "credits": {
+        "en": "Made by daivietpda. Google Voice Search belongs to Google and is part of the box's ROM.",
+        "vi": "Tác giả daivietpda. Google Voice Search là của Google và có sẵn trong ROM của box."
+      },
+      "version": "v0.4.3",
+      "versionCode": 7,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/dv8535-google-voice-v0.4.3/dv8535-google-voice-v0.4.3.zip",
+      "sha256": "621e57053374c7524bbc3d8f7e3de4146e2752ba7b00349f1b7b3fc03ed3536b",
+      "size": 415769,
+      "devices": [
+        "VTTV-SD4K-20"
+      ],
+      "requires": [],
+      "conflicts": [],
+      "minMagisk": 27000,
+      "notes": {
+        "en": "For the ROM with Android TV for this box (Android 12), which brings this module already. Needs Google Voice Search 2.2, also in that ROM; a newer one opens Google Assistant instead. Say \"tìm kiếm giọng nói\" or run the module's Action for the settings. With karaoke set to \"Any song\", say \"movie …\" to look for a film. The words you say are sent to YouTube, and for films to the catalogue Cinemeta. The rows for TiviMate, TV360, MyTV, Netflix and Nuvio are untested on this box.",
+        "vi": "Dùng cho ROM Android TV của box này (Android 12), ROM đã có sẵn module. Cần Google Voice Search 2.2, cũng có sẵn trong ROM; bản mới hơn sẽ mở Google Assistant. Nói \"tìm kiếm giọng nói\" hoặc chạy Action của module để mở cài đặt. Khi karaoke để \"Mọi tên bài\", muốn tìm phim thì nói \"phim …\". Câu bạn nói được gửi tới YouTube, và tới danh mục Cinemeta khi tìm phim. Các hàng TiviMate, TV360, MyTV, Netflix, Nuvio chưa được thử trên box này."
+      },
+      "status": "experimental"
+    },
+    {
+      "id": "dv8535_recent_apps",
+      "name": {
+        "en": "Recent Apps",
+        "vi": "App gần đây"
+      },
+      "description": {
+        "en": "Press HOME twice for a window with the apps you used, each with a picture of its screen. Go back to an app, close one, or close all to free memory. Buttons of the remote that do nothing yet can open an app that you choose.",
+        "vi": "Bấm HOME hai lần là hiện cửa sổ các app vừa dùng, mỗi app có ảnh màn hình của nó. Mở lại app, đóng một app hoặc đóng tất cả để giải phóng RAM. Nút nào trên remote còn trống thì gán được cho app bạn chọn."
+      },
+      "category": "system",
+      "author": "daivietpda",
+      "license": "MIT",
+      "source": "https://github.com/daivietpda/Cube3-ModuleStore/tree/main/modules/dv8535-recent-apps",
+      "credits": {
+        "en": "Made by daivietpda.",
+        "vi": "Tác giả daivietpda."
+      },
+      "version": "v0.2.1",
+      "versionCode": 4,
+      "zipUrl": "https://github.com/daivietpda/Cube3-ModuleStore/releases/download/dv8535-recent-apps-v0.2.1/dv8535-recent-apps-v0.2.1.zip",
+      "sha256": "0b657a55c50a858e00286c118a0ec7fa4cf800608655e6f0481b8ed52eee4df1",
+      "size": 103429,
+      "devices": [
+        "VTTV-SD4K-20"
+      ],
+      "requires": [],
+      "conflicts": [],
+      "minMagisk": 27000,
+      "notes": {
+        "en": "For Android 12 on this box; the ROM with Android TV brings this module already. Restart the box after installing, then press HOME twice. Left/Right: choose, OK: open, Up: close, Down then OK: close all, Menu or holding OK: settings, where HOME twice can be turned off and buttons get their apps. The buttons that the ROM itself uses, such as Game and Movies, stay as they are. The module takes a picture of the screen when you leave an app; the pictures stay on the box, only root can read them, and closing an app deletes its picture.",
+        "vi": "Dùng cho Android 12 trên box này; ROM Android TV đã có sẵn module. Khởi động lại box sau khi cài rồi bấm HOME hai lần. Trái/Phải: chọn app, OK: mở lại, Lên: đóng app, Xuống rồi OK: đóng tất cả, Menu hoặc giữ OK: cài đặt, trong đó tắt được HOME hai lần và gán app cho các nút. Các nút ROM đã dùng, như Game và Phim, giữ nguyên. Module chụp màn hình khi bạn rời một app; ảnh chỉ nằm trên box, chỉ quyền root đọc được, và bị xoá khi bạn đóng app đó."
+      },
+      "status": "experimental"
+    }
+  ]
+}

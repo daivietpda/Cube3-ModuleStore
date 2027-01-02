@@ -24,12 +24,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests and debug APK
-        run: ./gradlew --no-daemon testCube3DebugUnitTest testSei500vtDebugUnitTest assembleDebug
+        run: ./gradlew --no-daemon testCube3DebugUnitTest testSei500vtDebugUnitTest testDv8535DebugUnitTest assembleDebug
 
       - name: Rename APKs
         run: |
           cp app/build/outputs/apk/cube3/debug/app-cube3-debug.apk Cube3ModuleStore-debug.apk
           cp app/build/outputs/apk/sei500vt/debug/app-sei500vt-debug.apk SEI500VTModuleStore-debug.apk
+          cp app/build/outputs/apk/dv8535/debug/app-dv8535-debug.apk DV8535ModuleStore-debug.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -41,4 +42,10 @@ jobs:
         with:
           name: SEI500VTModuleStore-debug
           path: SEI500VTModuleStore-debug.apk
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DV8535ModuleStore-debug
+          path: DV8535ModuleStore-debug.apk
           retention-days: 30

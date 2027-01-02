@@ -53,6 +53,14 @@ Its modules, both by daivietpda under the MIT license: [Google Voice Search and 
 
 *SEI500VT Module Store là bản dành riêng cho box SEI500VT (Android 9 hoặc Android 10 của SEI500C), chỉ hiện module của box này.*
 
+## The DV8535 box (ViettelTV 4K BOX)
+
+`DV8535ModuleStore.apk`, in the same releases, is this store for the DV8535 with Android 12, where the box calls itself `VTTV-SD4K-20`. It needs a ROM with Magisk 27 or newer. It has its own catalog and shows only modules for that box. It always is at `https://github.com/daivietpda/Cube3-ModuleStore/releases/latest/download/DV8535ModuleStore.apk`.
+
+Its modules, both by daivietpda under the MIT license: [Google Voice Search and karaoke](modules/dv8535-google-voice) and [Recent Apps](modules/dv8535-recent-apps).
+
+*DV8535 Module Store là bản dành riêng cho box DV8535 (ViettelTV 4K BOX, Android 12), chỉ hiện module của box này.*
+
 ## If a module stops the Cube from starting
 
 Keep ADB debugging on. From a computer:
@@ -65,13 +73,13 @@ adb wait-for-device shell magisk --remove-modules
 
 - Kotlin, Jetpack Compose for TV, [libsu](https://github.com/topjohnwu/libsu) for root, OkHttp, kotlinx.serialization.
 - `minSdk 28` (Fire OS 7), `targetSdk 35`. Package `io.github.daivietpda.cube3store`.
-- `./gradlew testCube3DebugUnitTest testSei500vtDebugUnitTest assembleDebug`
-- Two stores come from this code: `cube3` (`catalog/index.json`) and `sei500vt` (`catalog/sei500vt.json`), see `productFlavors` in `app/build.gradle.kts`. Each shows only the modules whose `devices` name its own device.
+- `./gradlew testCube3DebugUnitTest testSei500vtDebugUnitTest testDv8535DebugUnitTest assembleDebug`
+- Three stores come from this code: `cube3` (`catalog/index.json`), `sei500vt` (`catalog/sei500vt.json`) and `dv8535` (`catalog/dv8535.json`), see `productFlavors` in `app/build.gradle.kts`. Each shows only the modules whose `devices` name its own device.
 - `python3 scripts/check_catalog.py catalog/index.json` checks the catalog and verifies every zip.
 
 ### Releasing
 
-Push a tag like `v0.1.0`. The **Release** workflow builds a signed `Cube3ModuleStore.apk` and `SEI500VTModuleStore.apk` and attaches them to a GitHub Release. It needs these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+Push a tag like `v0.1.0`. The **Release** workflow builds a signed `Cube3ModuleStore.apk`, `SEI500VTModuleStore.apk` and `DV8535ModuleStore.apk` and attaches them to a GitHub Release. It needs these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 The stable download link for the newest release (for the Downloader code) is:
 
@@ -79,7 +87,7 @@ The stable download link for the newest release (for the Downloader code) is:
 
 ### Adding a module to the catalog
 
-Add an entry to `catalog/index.json`, or `catalog/sei500vt.json` for the SEI500VT box, with the release zip URL and its SHA-256, then let the **Catalog check** workflow confirm the zip downloads, matches, and that its `module.prop` id and versionCode agree. Only add modules whose author agrees and whose license allows it.
+Add an entry to `catalog/index.json`, `catalog/sei500vt.json` for the SEI500VT box or `catalog/dv8535.json` for the DV8535, with the release zip URL and its SHA-256, then let the **Catalog check** workflow confirm the zip downloads, matches, and that its `module.prop` id and versionCode agree. Only add modules whose author agrees and whose license allows it.
 
 ---
 

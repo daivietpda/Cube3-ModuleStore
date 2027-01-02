@@ -40,6 +40,12 @@ class CatalogTest {
         assertEquals(cube.modules, cube.forDevice("gazelle").modules)
         assertTrue(cube.forDevice("SEI500VT").modules.isEmpty())
         assertTrue(cube.forDevice("tai").modules.isEmpty())
+        val viettel = CatalogParser.parse(File("../catalog/dv8535.json").readText())
+        assertEquals(listOf("dv8535_google_voice", "dv8535_recent_apps"), viettel.forDevice("VTTV-SD4K-20").modules.map { it.id })
+        assertTrue(viettel.forDevice("SEI500VT").modules.isEmpty())
+        assertTrue(viettel.forDevice("gazelle").modules.isEmpty())
+        assertTrue(box.forDevice("VTTV-SD4K-20").modules.isEmpty())
+        assertTrue(cube.forDevice("VTTV-SD4K-20").modules.isEmpty())
     }
 
     /** The store that is being built has modules for every name of its device. */
@@ -48,6 +54,17 @@ class CatalogTest {
         val own = CatalogParser.parse(File("../catalog/" + BuildConfig.CATALOG_URL.substringAfterLast('/')).readText())
         assertTrue(BuildConfig.DEVICES.isNotEmpty())
         for (device in BuildConfig.DEVICES) assertTrue(device, own.forDevice(device).modules.isNotEmpty())
+    }
+
+    /** Whoever may enter the store can install its modules: none asks for a newer Magisk than some box has. */
+    @Test
+    fun oldestMagiskOfThisStoreIsEnough() {
+        val own = CatalogParser.parse(File("../catalog/" + BuildConfig.CATALOG_URL.substringAfterLast('/')).readText())
+        val device = BuildConfig.DEVICES.first()
+        val state = DeviceState(device, BuildConfig.MIN_MAGISK, zygiskEnabled = false, dvfelPresent = false, installed = emptyList())
+        for (m in own.forDevice(device).modules) {
+            assertTrue(m.id, Requirements.blocking(Requirements.evaluate(m, state)).isEmpty())
+        }
     }
 
     @Test

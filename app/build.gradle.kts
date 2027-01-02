@@ -30,10 +30,13 @@ android {
     // several names, one for each firmware.
     flavorDimensions += "device"
     productFlavors {
-        fun com.android.build.api.dsl.ApplicationProductFlavor.store(devices: List<String>, catalog: String, apk: String) {
+        fun com.android.build.api.dsl.ApplicationProductFlavor.store(
+            devices: List<String>, catalog: String, apk: String, minMagisk: Int = 30000
+        ) {
             dimension = "device"
             buildConfigField("String[]", "DEVICES", devices.joinToString(", ", "{", "}") { "\"$it\"" })
             buildConfigField("String", "APK_NAME", "\"$apk\"")
+            buildConfigField("int", "MIN_MAGISK", "$minMagisk")
             buildConfigField(
                 "String", "CATALOG_URL",
                 "\"https://raw.githubusercontent.com/daivietpda/Cube3-ModuleStore/main/catalog/$catalog\""
@@ -46,6 +49,11 @@ android {
             applicationId = "io.github.daivietpda.sei500vtstore"
             // With the Android 10 of its sister SEI500C the box calls itself tai.
             store(listOf("SEI500VT", "tai"), "sei500vt.json", "SEI500VTModuleStore.apk")
+        }
+        create("dv8535") {
+            applicationId = "io.github.daivietpda.dv8535store"
+            // The ViettelTV 4K BOX. Its ROM has Magisk 27007, and all that the store asks of Magisk is there.
+            store(listOf("VTTV-SD4K-20"), "dv8535.json", "DV8535ModuleStore.apk", minMagisk = 27000)
         }
     }
 

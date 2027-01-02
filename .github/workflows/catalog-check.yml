@@ -26,3 +26,4 @@ jobs:
         run: |
           python3 scripts/check_catalog.py catalog/index.json
           python3 scripts/check_catalog.py catalog/sei500vt.json
+          python3 scripts/check_catalog.py catalog/dv8535.json
