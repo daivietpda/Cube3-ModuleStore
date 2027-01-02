@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<searchable xmlns:android="http://schemas.android.com/apk/res/android"
+    android:hint="@string/row_nuvio"
+    android:includeInGlobalSearch="true"
+    android:label="@string/row_nuvio"
+    android:searchSuggestAuthority="io.github.daivietpda.voicesearch"
+    android:searchSuggestIntentAction="android.intent.action.VIEW"
+    android:searchSuggestPath="nuvio"
+    android:searchSuggestThreshold="1" />
